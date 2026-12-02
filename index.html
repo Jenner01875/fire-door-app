@@ -559,7 +559,7 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
   <div id="view-survey">
     <form id="survey-form" autocomplete="off" novalidate>
     <div hidden>
-      <input type="hidden" id="f-site"><input type="hidden" id="f-ref"><input type="hidden" id="f-loc"><input type="hidden" id="f-group">
+      <input type="hidden" id="f-site"><input type="hidden" id="f-ref"><input type="hidden" id="f-loc"><input type="hidden" id="f-group"><input type="hidden" id="f-block">
       <input type="hidden" id="f-type"><input type="hidden" id="f-rating"><input type="hidden" id="f-handing">
       <input type="hidden" id="f-width"><input type="hidden" id="f-width2"><input type="hidden" id="f-height"><input type="hidden" id="f-thick">
       <input type="hidden" id="f-frame"><input type="hidden" id="f-material"><input type="hidden" id="f-wall"><input type="hidden" id="f-cert">
@@ -578,6 +578,7 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
           <div class="fld">Postcode<span class="pcrow"><input type="text" id="s-postcode" placeholder="e.g. CT2 7NP" autocapitalize="characters"><button type="button" class="btn sm" id="s-lookup">Find</button></span><span class="hint" id="s-pcmsg"></span></div>
           <label class="f">Address<textarea id="s-address" placeholder="Building, street, town"></textarea></label>
           <label class="f">Client<input type="text" id="s-client" placeholder="e.g. University of Kent"></label>
+          <div class="fld">Blocks <span class="hint">Only if the building is split into blocks, e.g. Keynes College. Leave empty otherwise.</span><div class="chips" id="s-blocks"></div><span class="pcrow"><input type="text" id="s-newblock" placeholder="e.g. Block A"><button type="button" class="btn sm" id="s-addblock">Add</button></span></div>
           <div class="fld">Inspection frequency<div class="chips" id="s-freqchips"></div></div>
           <label class="f">Notes<textarea id="s-notes" placeholder="Access, keys, contacts, anything for the next visit"></textarea></label>
           <div class="fld">Floor plans <span class="hint">Photos or PDFs of the drawings</span><div class="plans" id="s-plans"></div><label class="btn sm" style="align-self:flex-start;position:relative">+ Add floor plan<input type="file" id="s-planfile" accept="image/*,application/pdf" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
@@ -858,7 +859,7 @@ function certFromEvidence(ev){ev=ev||[];return ev.includes("Manufacturer label i
 function hasDoorMedia(){return state.photos.some(p=>["faceA","faceB","frame"].includes(p.shot))}
 function scanReady(){const has=k=>state.photos.some(p=>p.shot===k);return has("frame")||(has("faceA")&&has("faceB"))}
 function numField(id){const v=$("#f-"+id).value;return v===""||isNaN(v)?null:Number(v)}
-function doorFields(d){return{site:d.site,ref:d.doorRef,loc:d.location,group:d.group||"",type:d.doorType,rating:d.rating,handing:d.handing||"",width:d.leafWidth??"",width2:d.leafWidth2??"",height:d.leafHeight??"",thick:d.leafThickness??"",
+function doorFields(d){return{site:d.site,ref:d.doorRef,loc:d.location,group:d.group||"",block:d.block||"",type:d.doorType,rating:d.rating,handing:d.handing||"",width:d.leafWidth??"",width2:d.leafWidth2??"",height:d.leafHeight??"",thick:d.leafThickness??"",
   frame:d.frameMaterial||"",material:d.material||"",wall:d.wallType||"",cert:d.certification||"",evother:d.evidenceOther||"",tag:d.qrTag||""}}
 function sizeText(w,w2,h,t){if(!w&&!h)return"";return `${w||"?"}${w2?" + "+w2:""} × ${h||"?"}${t?" × "+t:""} mm`}
 function doorsetText(d){return [cfgName(d.doorType),d.handing,sizeText(d.leafWidth,d.leafWidth2,d.leafHeight,d.leafThickness),d.frameMaterial&&`${d.frameMaterial} frame`,d.wallType&&`${d.wallType} wall`].filter(Boolean).join(" · ")}
@@ -874,7 +875,7 @@ function genQr(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomVa
 const doorUrl=d=>`${APP_URL}#t-${encodeURIComponent(d.qr)}`;
 function sameSite(x,name,id){return (!!id&&x.siteId===id)||String(x.site||"").trim().toLowerCase()===String(name||"").trim().toLowerCase()}
 function matchRow(d,r){return (!!r.doorId&&r.doorId===d.id)||(!!d.qr&&!!r.qrTag&&r.qrTag===d.qr)||keyOf(r)===doorKey(d.site,d.ref)}
-function rowToDoor(r){return{id:"L:"+keyOf(r),legacy:true,site:r.site,siteId:r.siteId||null,ref:r.doorRef,loc:r.location||"",group:r.group||"",rating:r.rating||"",type:r.doorType||"",handing:r.handing||"",
+function rowToDoor(r){return{id:"L:"+keyOf(r),legacy:true,site:r.site,siteId:r.siteId||null,ref:r.doorRef,loc:r.location||"",group:r.group||"",block:r.block||"",rating:r.rating||"",type:r.doorType||"",handing:r.handing||"",
   height:r.leafHeight??"",width:r.leafWidth??"",width2:r.leafWidth2??"",thick:r.leafThickness??"",material:r.material||"",frame:r.frameMaterial||"",wall:r.wallType||"",features:{...(r.features||{})},featDone:true,
   evidence:[...(r.evidence||[])],evDone:true,evother:r.evidenceOther||"",photos:(r.photos||[]).filter(p=>p.shot==="faceA"||p.shot==="faceB"),qr:r.qrTag||"",plan:r.plan||null,sched:r.doorSchedule?JSON.parse(JSON.stringify(r.doorSchedule)):{},schedDone:!!r.doorSchedule}}
 let _ad=null,_adRows=null,_adDoors=null;
@@ -925,11 +926,11 @@ function renderHome(){renderSite();renderOutbox();renderTagBanner();
 function siteDoorList(){const name=$("#f-site").value.trim(),st=currentSite();return name?allDoors().filter(d=>sameSite(d,name,st?.id)):[]}
 function renderDoorList(){const name=$("#f-site").value.trim(),list=siteDoorList(),q=$("#door-q").value.trim().toLowerCase();
   $("#door-q").hidden=list.length<6&&!q;
-  const shown=list.filter(d=>!q||[d.ref,d.loc,d.group,d.qr].join(" ").toLowerCase().includes(q)).sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
+  const shown=list.filter(d=>!q||[d.ref,d.block,d.loc,d.group,d.qr].join(" ").toLowerCase().includes(q)).sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
   $("#door-list").innerHTML=!name?`<div class="empty" style="padding:24px">Choose or add a site to see its doors.</div>`:!list.length?`<div class="empty" style="padding:24px">No doors at ${esc(name)} yet.<br>Tap <b>+ Add door</b> to add the first one.</div>`:
     `<div class="muted" style="font-size:13px">${list.length} door${list.length===1?"":"s"} at this site</div>`+shown.map(d=>{const last=doorRows(d)[0];
       const pill=!last?`<span class="pill p-na">Not surveyed</span>`:last.outcome==="fail"?`<span class="pill p-fail">${last.defectCount} fault${last.defectCount===1?"":"s"}</span>`:`<span class="pill p-pass">Pass</span>`;
-      return `<button type="button" class="drow" data-door="${esc(d.id)}"><span class="ic">${ic("door")}</span><span class="tx"><b>${esc(d.ref)}${d.loc?` — ${esc(d.loc)}`:""}</b><small>${esc([rDisp(d.rating),cfgName(d.type),last?`last ${last.date}`:"",d.qr?`#${d.qr}`:"no QR yet"].filter(Boolean).join(" · "))}</small></span>${pill}</button>`}).join("");
+      return `<button type="button" class="drow" data-door="${esc(d.id)}"><span class="ic">${ic("door")}</span><span class="tx"><b>${esc(d.ref)}${d.loc?` — ${esc(d.loc)}`:""}</b><small>${esc([d.block,rDisp(d.rating),cfgName(d.type),last?`last ${last.date}`:"",d.qr?`#${d.qr}`:"no QR yet"].filter(Boolean).join(" · "))}</small></span>${pill}</button>`}).join("");
   $("#door-list").querySelectorAll("[data-door]").forEach(b=>b.onclick=()=>{const d=findDoor(b.dataset.door);if(d)openDoor(d)});}
 function renderTagBanner(){const el=$("#tagbanner");if(!pendingTag){el.hidden=true;return}el.hidden=false;
   el.innerHTML=`<div><b>New QR tag ${esc(pendingTag)}</b><div class="muted" style="font-size:13px">This tag isn't on a door yet.${$("#f-site").value.trim()?"":" Choose the site first."}</div></div>
@@ -962,7 +963,7 @@ let delArmD=0,startArm=0;
 function renderDoorPage(){const el=$("#scr-door"),d=findDoor(ui.doorId);if(!d){ui.screen="home";lsSet("fds-ui",ui);renderScreen();return}
   const hist=doorRows(d),last=hist[0],st=siteOf(d),here=!!state.started&&!state.ro&&state.doorId===d.id;
   const ph=(d.photos||[]).filter(p=>p.shot==="faceA"||p.shot==="faceB");
-  const kv=[["Location",d.loc],["Group",d.group],["Fire rating",rDisp(d.rating)],["Configuration",cfgName(d.type)],["Handing",handName(d.handing)],["Leaf size",dimText(k=>d[k]??"")],
+  const kv=[["Block",d.block],["Location",d.loc],["Group",d.group],["Fire rating",rDisp(d.rating)],["Configuration",cfgName(d.type)],["Handing",handName(d.handing)],["Leaf size",dimText(k=>d[k]??"")],
     ["Materials",[d.material&&`${d.material} leaf`,d.frame&&`${d.frame} frame`,d.wall&&`${d.wall} wall`].filter(Boolean).join(", ")],["Special features",featureText(d.features,d.featDone)],["Evidence",d.evDone||(d.evidence||[]).length?evText(d.evidence,d.evother):""],
     ["Floor plan",d.plan?(st?.plans?.[d.plan.idx]?.name||"Placed on a plan"):""]].filter(x=>x[1]);
   el.innerHTML=`<div class="tbar"><button type="button" class="back" id="dp-back" aria-label="Back to doors">${ic("back")}</button><div class="tt"><b>${esc(d.ref)}</b><span>${esc([d.loc,d.site].filter(Boolean).join(" · "))}</span></div><button type="button" class="act" id="dp-edit" aria-label="Edit door">${ic("pen")}</button>${d.legacy?"":`<button type="button" class="act" id="dp-del" aria-label="Delete door">${ic("bin")}</button>`}</div>
@@ -1040,7 +1041,7 @@ function addEd(d,cur,edit,skipped){const ed={mode:"add",cur,edit,skipped:skipped
   rmPhoto:shot=>{d.photos=(d.photos||[]).filter(p=>p.shot!==shot)},plan:()=>d.plan||null,setPlan:p=>{d.plan=p},site:()=>siteOf(d),
   save:()=>saveAdd(),changed:()=>{saveAdd();renderAdd()},ro:()=>false};return ed}
 function edSecs(ed){return[
-  {k:"door",label:"Door",ic:"door",sheet:1,done:()=>!!ed.get("ref"),val:()=>[ed.get("ref"),ed.get("loc")].filter(Boolean).join(" — ")},
+  {k:"door",label:"Door",ic:"door",sheet:1,done:()=>!!ed.get("ref"),val:()=>[ed.get("ref"),ed.get("block"),ed.get("loc")].filter(Boolean).join(" — ")},
   {k:"rating",label:"Fire Rating",ic:"fire",sheet:1,done:()=>!!ed.get("rating"),val:()=>rDisp(ed.get("rating"))},
   {k:"type",label:"Configuration",ic:"gear",sheet:1,done:()=>!!ed.get("type"),val:()=>cfgName(ed.get("type"))},
   {k:"handing",label:"Handing",ic:"swap",sheet:1,done:()=>!!ed.get("handing"),val:()=>handName(ed.get("handing"))},
@@ -1125,6 +1126,7 @@ function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.n
   const grps=[...new Set(allDoors().filter(d=>sameSite(d,site)).map(d=>d.group).filter(Boolean))].slice(0,6);
   openSheet("Door",`<label class="f">Door ID<input type="text" id="sh-ref" value="${esc(ed.get("ref")||sugg)}" placeholder="e.g. D1" autocapitalize="characters"></label>
     ${!ed.get("ref")&&sugg?`<span class="muted" style="font-size:12.5px;margin-top:-4px">Suggested next ID. Change it if the door has its own number.</span>`:""}
+    <div class="fld" id="sh-blockfld"></div>
     <label class="f">Location<input type="text" id="sh-loc" value="${esc(ed.get("loc"))}" placeholder="e.g. Top floor, east wing"></label>
     <div class="chips"><span class="lbl">Floor</span>${FLOORS.map(f=>chip("data-sfl",f,f,false)).join("")}<span class="lbl">Area</span>${AREAS.map(a=>chip("data-sar",a,a,false)).join("")}</div>
     <label class="f">Group <span class="muted" style="font-weight:400">(optional)</span><input type="text" id="sh-grp" value="${esc(ed.get("group"))}" placeholder="e.g. Corridor doors"></label>
@@ -1132,8 +1134,17 @@ function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.n
     [["Done",()=>{const ref=$("#sh-ref").value.trim();if(!ref){toast("Enter the door ID");$("#sh-ref").focus();return false}
       const dup=allDoors().find(x=>x.id!==(ed.mode==="add"?ed.d.id:state.doorId)&&sameSite(x,site)&&String(x.ref).trim().toLowerCase()===ref.toLowerCase());
       if(dup){toast(`${site} already has a door ${dup.ref}`);return false}
-      ed.set("ref",ref);ed.set("loc",$("#sh-loc").value.trim());ed.set("group",$("#sh-grp").value.trim());setTimeout(()=>picked(ed,i),0);}]]);
-  const body=$("#sh-body");body.querySelectorAll("[data-sref]").forEach(b=>b.onclick=()=>{$("#sh-ref").value=b.dataset.sref});
+      ed.set("ref",ref);ed.set("loc",$("#sh-loc").value.trim());ed.set("group",$("#sh-grp").value.trim());ed.set("block",selB);setTimeout(()=>picked(ed,i),0);}]]);
+  const body=$("#sh-body");
+  // Block: only shown when the site has blocks (or this door already has one); "+ Add a block" adds one on the spot
+  let selB=ed.get("block")||"",showB=false;
+  const drawBlocks=()=>{const st=ed.site(),list=[...(st?.blocks||[])];if(selB&&!list.includes(selB))list.push(selB);const fld=$("#sh-blockfld");
+    if(!list.length&&!showB){fld.innerHTML=`<button type="button" class="linkbtn" id="sh-showb" style="align-self:flex-start">+ Add a block (only if this building has blocks)</button>`;$("#sh-showb").onclick=()=>{showB=true;drawBlocks();$("#sh-newblock")?.focus()};return}
+    fld.innerHTML=`<span>Block</span>${list.length?`<div class="chips">${list.map(b=>chip("data-sbk",b,b,b===selB)).join("")}</div>`:""}<div class="pcrow"><input type="text" id="sh-newblock" placeholder="New block, e.g. Block C"><button type="button" class="btn sm" id="sh-addblock">Add</button></div>`;
+    fld.querySelectorAll("[data-sbk]").forEach(b=>b.onclick=()=>{selB=selB===b.dataset.sbk?"":b.dataset.sbk;drawBlocks()});
+    const add=()=>{const v=$("#sh-newblock").value.trim().replace(/\s+/g," ");if(!v)return;const ex=list.find(x=>x.toLowerCase()===v.toLowerCase());selB=ex||v;if(!ex)addSiteBlock(ed.site(),v);drawBlocks()};
+    $("#sh-addblock").onclick=add;$("#sh-newblock").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}}};
+  drawBlocks();body.querySelectorAll("[data-sref]").forEach(b=>b.onclick=()=>{$("#sh-ref").value=b.dataset.sref});
   // daily improvement 1 Dec: floor / area chips keep anything typed (e.g. "Room 12"), a second tap removes the chip, and the chosen ones light up
   const locParts=()=>{const p=$("#sh-loc").value.split(" · ").map(s=>s.trim()).filter(Boolean);return{f:p.find(x=>FLOORS.includes(x))||"",a:p.find(x=>AREAS.includes(x))||"",rest:p.filter(x=>!FLOORS.includes(x)&&!AREAS.includes(x))}};
   const markLoc=()=>{const{f,a}=locParts();body.querySelectorAll("[data-sfl]").forEach(b=>b.classList.toggle("on",b.dataset.sfl===f));body.querySelectorAll("[data-sar]").forEach(b=>b.classList.toggle("on",b.dataset.sar===a))};
@@ -1146,6 +1157,8 @@ function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.n
   body.querySelectorAll("[data-sgr]").forEach(b=>b.onclick=()=>{$("#sh-grp").value=$("#sh-grp").value.trim()===b.dataset.sgr?"":b.dataset.sgr;markGrp()});
   $("#sh-grp").addEventListener("input",markGrp);markGrp();
 }
+function addSiteBlock(st,name){if(!st||!name)return;const cur=st.blocks||[];if(cur.some(x=>x.toLowerCase()===name.toLowerCase()))return;
+  const rec={...st,blocks:[...cur,name],updatedAt:new Date().toISOString(),pending:true};sites=sites.map(x=>x.id===st.id?rec:x);lsSet("fds-sites",sites);flushSites();}
 function suggestRef(site,siteId,exclude){const list=allDoors().filter(d=>d.id!==exclude&&sameSite(d,site,siteId));if(!list.length)return"D1";
   const recent=[...list].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0];let n=nextRef(recent.ref||"");
   while(n&&list.some(d=>String(d.ref).toLowerCase()===n.toLowerCase()))n=nextRef(n);return n}
@@ -1165,7 +1178,7 @@ function openAdd(door){
   const name=$("#f-site").value.trim();if(!door&&!name){toast("Choose or add the site first");setUi({screen:"home"});return}
   const st=currentSite();let d;
   if(door)d=JSON.parse(JSON.stringify(door));
-  else{d={site:name,siteId:st?.id||null,ref:"",loc:"",group:"",rating:"",type:"",handing:"",height:"",width:"",width2:"",thick:"",material:"",frame:"",wall:"",features:{},evidence:[],evother:"",photos:[],plan:null,qr:pendingTag||"",sched:{acoustic:"N/A"}};
+  else{d={site:name,siteId:st?.id||null,ref:"",loc:"",group:"",block:lastDoorAt(name,st?.id,null)?.block||"",rating:"",type:"",handing:"",height:"",width:"",width2:"",thick:"",material:"",frame:"",wall:"",features:{},evidence:[],evother:"",photos:[],plan:null,qr:pendingTag||"",sched:{acoustic:"N/A"}};
     const ev=siteEvDefault(name);if(ev){d.evidence=[...ev.evidence];d.evother=ev.other||"";d.evDone=true}}
   E=addEd(d,door?-1:0,!!door);saveAdd();setUi({screen:"add"});window.scrollTo({top:0});
   if(!door)setTimeout(()=>openSec(E,0),200);}
@@ -1175,7 +1188,7 @@ function renderAdd(){if(!E){ui.screen="home";lsSet("fds-ui",ui);renderScreen();r
   $("#ad-site").innerHTML=`${ic("site")}<b>${esc(d.site||"No site")}</b><span class="spc">${esc(st?.postcode||"")}</span>`;
   const prev=!E.edit?lastDoorAt(d.site,d.siteId,d.id):null;
   $("#ad-copy").innerHTML=(d.qr&&!E.edit?`<div class="notice">QR tag <b>${esc(d.qr)}</b> will open this door.</div>`:"")+(prev&&E.cur<=4?`<button type="button" class="copychip" id="ad-copybtn">Same as <b>${esc(prev.ref)}</b>: ${esc([rDisp(prev.rating),cfgName(prev.type),prev.height&&prev.width?`${prev.height}×${prev.width}`:"",prev.material,prev.frame,prev.wall].filter(Boolean).join(" · "))}<br><small>Tap to copy its details. You still set the ID, handing and photos.</small></button>`:"");
-  const cb=$("#ad-copybtn");if(cb)cb.onclick=()=>{["rating","type","height","width","width2","thick","material","frame","wall","evother"].forEach(k=>{if(prev[k]!=null&&prev[k]!=="")d[k]=prev[k]});
+  const cb=$("#ad-copybtn");if(cb)cb.onclick=()=>{["block","rating","type","height","width","width2","thick","material","frame","wall","evother"].forEach(k=>{if(prev[k]!=null&&prev[k]!=="")d[k]=prev[k]});
     d.features=JSON.parse(JSON.stringify(prev.features||{}));d.featDone=true;d.evidence=[...(prev.evidence||[])];d.evDone=true;
     if(prev.sched){const sc=JSON.parse(JSON.stringify(prev.sched));delete sc.comments;d.sched=sc;d.schedDone=!!prev.schedDone}
     const S=edSecs(E);E.cur=!d.ref?0:S.findIndex(s=>s.k==="handing");saveAdd();renderAdd();setTimeout(()=>openSec(E,E.cur),150);};
@@ -1203,7 +1216,7 @@ function saveDoor(){if(!E)return;const d=E.d;
   const msg=E.edit?"Door saved":`Door ${rec.ref} added with QR code #${rec.qr}`;E=null;lsSet("fds-add",null);pendingTag=null;toast(msg);setUi({screen:"door",doorId:rec.id});window.scrollTo({top:0});}
 
 /* ---------- survey ---------- */
-function loadDoorFields(d){const m={ref:d.ref,loc:d.loc,group:d.group,type:d.type||"Single leaf",rating:d.rating,handing:d.handing,width:d.width,width2:d.width2,height:d.height,thick:d.thick,frame:d.frame,material:d.material,wall:d.wall,evother:d.evother,tag:d.qr};
+function loadDoorFields(d){const m={ref:d.ref,loc:d.loc,group:d.group,block:d.block||"",type:d.type||"Single leaf",rating:d.rating,handing:d.handing,width:d.width,width2:d.width2,height:d.height,thick:d.thick,frame:d.frame,material:d.material,wall:d.wall,evother:d.evother,tag:d.qr};
   Object.entries(m).forEach(([k,v])=>{const el=$("#f-"+k);if(el)el.value=v??""});
   state.features=JSON.parse(JSON.stringify(d.features||{}));state.featDone=!!d.featDone||Object.keys(state.features).length>0;state.evidence=[...(d.evidence||[])];state.evDone=!!d.evDone||state.evidence.length>0;
   state.plan=d.plan?{...d.plan}:null;state.sched=JSON.parse(JSON.stringify(d.sched||{acoustic:"N/A"}));state.schedDone=!!d.schedDone;state.doorId=d.id;state.site={name:d.site,id:d.siteId||null};}
@@ -1717,7 +1730,7 @@ function renderScanSummary(){
 }
 
 /* ---------- draft: everything is saved on the phone as you go ---------- */
-const FIELDS=["site","ref","loc","group","type","rating","handing","width","width2","height","thick","frame","material","wall","cert","evother","tag","surveyor","date","action","priority","freq","remedial"];
+const FIELDS=["site","ref","loc","group","block","type","rating","handing","width","width2","height","thick","frame","material","wall","cert","evother","tag","surveyor","date","action","priority","freq","remedial"];
 function saveDraft(){if(state.ro)return;try{const f={};FIELDS.forEach(k=>{const el=$("#f-"+k);if(el)f[k]=el.value});f.drop=$("#f-dropseal").checked;
   localStorage.setItem("fds-draft",JSON.stringify({f,state,editingId}))}catch{}}
 function loadDraft(){try{const d=JSON.parse(localStorage.getItem("fds-draft")||"null");if(!d)return false;
@@ -1774,14 +1787,14 @@ async function submitSurvey(){if(state.ro)return;
     status:"submitted",updatedAt:new Date().toISOString(),
     scan:state.scan||null,scanFlags:state.scan?Object.values(state.scan.items).filter(x=>x.verdict==="fail").length+(state.scan.issues||[]).filter(x=>x.severity==="high").length:null,
     overrides,checkerWarnings:W.map(x=>x[0]),videoInfo:state.videoInfo||null,geo:state.geo||null,
-    siteId,group:$("#f-group").value.trim(),handing:$("#f-handing").value,
+    siteId,group:$("#f-group").value.trim(),block:$("#f-block").value.trim(),handing:$("#f-handing").value,
     leafWidth:numField("width"),leafWidth2:$("#f-type").value==="Leaf and a half"?numField("width2"):null,leafHeight:numField("height"),leafThickness:numField("thick"),
     frameMaterial:$("#f-frame").value,wallType:$("#f-wall").value,features,featureList:featureText(features,state.featDone),
     qrTag:$("#f-tag").value.trim(),evidenceOther:(state.evidence||[]).includes("Other")?$("#f-evother").value.trim():"",plan:state.plan||null,siteGeo:siteGeoOf(siteById(siteId)||sites.find(x=>x.name.toLowerCase()===String(site).toLowerCase())),correctionOf:state.correctionOf||null,doorSchedule:JSON.parse(JSON.stringify(state.sched||{}))};
   if(!editingId)doc.createdAt=doc.updatedAt;
   // keep the door record in step with what was found on site
   const old=state.doorId?doors.find(x=>x.id===state.doorId&&!x.deleted):null;
-  const rec={...(old||{id:"dr_"+uid(),createdAt:doc.updatedAt,createdBy:doc.surveyor}),site,siteId,ref:doc.doorRef,loc:doc.location,group:doc.group,rating,type:doc.doorType,handing:doc.handing,
+  const rec={...(old||{id:"dr_"+uid(),createdAt:doc.updatedAt,createdBy:doc.surveyor}),site,siteId,ref:doc.doorRef,loc:doc.location,group:doc.group,block:doc.block,rating,type:doc.doorType,handing:doc.handing,
     height:$("#f-height").value,width:$("#f-width").value,width2:$("#f-width2").value,thick:$("#f-thick").value,material:doc.material,frame:doc.frameMaterial,wall:doc.wallType,
     features:JSON.parse(JSON.stringify(features)),featDone:true,evidence:[...doc.evidence],evDone:true,evother:$("#f-evother").value,qr:doc.qrTag||old?.qr||genQr(),plan:state.plan||old?.plan||null,
     photos:state.photos.filter(p=>p.shot==="faceA"||p.shot==="faceB").map(p=>({...p})),lastSurveyAt:doc.updatedAt,sched:JSON.parse(JSON.stringify(state.sched||{})),schedDone:!!state.schedDone||!!old?.schedDone};
@@ -1878,10 +1891,11 @@ $("#sheet thead").innerHTML="<tr><th class='rn'></th>"+COLS.map(c=>`<th>${c[1]}<
 let jobSel=lsGet("fds-job","");
 function jobRows(){return jobSel?rows.filter(d=>String(d.site||"")===jobSel):rows}
 function filtered(){const q=$("#q").value.toLowerCase(),o=$("#fil-outcome").value,r=$("#fil-review").value,rm=$("#fil-rem").value;
-  return jobRows().filter(d=>(!o||d.outcome===o)&&(!r||d.status===r)&&(!rm||remState(d)===rm)&&(!q||[d.site,d.doorRef,d.location,d.surveyor,d.group,d.qrTag].join(" ").toLowerCase().includes(q)));}
+  return jobRows().filter(d=>(!o||d.outcome===o)&&(!r||d.status===r)&&(!rm||remState(d)===rm)&&(!q||[d.site,d.block,d.doorRef,d.location,d.surveyor,d.group,d.qrTag].join(" ").toLowerCase().includes(q)));}
 function cell(d,k){
   if(k==="outcome")return d.outcome==="fail"?`<span class="pill p-fail">Non-compliant</span>`:`<span class="pill p-pass">Compliant</span>`;
   if(k==="status"){const s=STATUS[d.status]||STATUS.submitted;return `<span class="pill ${s[1]}">${s[0]}</span>`;}
+  if(k==="location")return esc([d.block,d.location].filter(Boolean).join(" · "));
   if(k==="action")return esc(ACTION[d.action]||"");
   if(k==="rem"){const rs=remState(d);if(rs==="none")return`<span class="muted">–</span>`;const l=REMLABEL[rs];return `<span class="pill ${l[1]}">${l[0]}</span>${rs==="open"||rs==="overdue"?` <span class="muted">due ${esc(remDue(d))}</span>`:""}`;}
   if(k==="scanFlags")return d.scanFlags==null?`<span class="muted">No scan</span>`:esc(d.scanFlags)+((d.overrides||[]).length?` <span class="pill p-warn">${d.overrides.length} overridden</span>`:"");
@@ -2000,7 +2014,7 @@ function dsSheets(){
 function dsHash(){let h=0;const s=JSON.stringify(doors.filter(d=>!d.pending).map(d=>[d.id,d.updatedAt,d.deleted?1:0]).sort());for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
 function buildWorkbook(){
   const latest=uniqueDoors(rows).sort((a,b)=>String(a.site).localeCompare(String(b.site))||String(a.doorRef).localeCompare(String(b.doorRef),undefined,{numeric:true}));
-  const reg=latest.map(d=>({"Door ref":d.doorRef,"Open in app":`${APP_URL}#r-${doorKey(d.site,d.doorRef).slice(2)}`,"Site":d.site,"Location":d.location,"Group":d.group||"",
+  const reg=latest.map(d=>({"Door ref":d.doorRef,"Open in app":`${APP_URL}#r-${doorKey(d.site,d.doorRef).slice(2)}`,"Site":d.site,"Block":d.block||"","Location":d.location,"Group":d.group||"",
     "Door configuration":xlCfg(d.doorType),"Handing":d.handing||"","Leaf width (mm)":d.leafWidth??"","2nd leaf width (mm)":d.leafWidth2??"","Leaf height (mm)":d.leafHeight??"","Leaf thickness (mm)":d.leafThickness??"",
     "Rating":d.rating,"Frame material":d.frameMaterial||"","Door material":d.material||"Timber","Wall construction":d.wallType||"","Special features":d.featureList||"","QR tag":d.qrTag||"","Certification":d.certification,
     "Latitude":d.geo?.lat??d.siteGeo?.lat??siteGeoOf(siteById(d.siteId))?.lat??"","Longitude":d.geo?.lon??d.siteGeo?.lon??siteGeoOf(siteById(d.siteId))?.lon??"","Map":(g=>g?mapUrl(g):"")(d.geo||d.siteGeo||siteGeoOf(siteById(d.siteId))),"Evidence held":(d.evidence||[]).map(e=>e==="Other"&&d.evidenceOther?`Other: ${d.evidenceOther}`:e).join("; ")||"None recorded",
@@ -2350,7 +2364,7 @@ async function buildSiteReport(list){
       for(const d of groups.get(g)){if(y>192){page("landscape");y=ovHead()}
         if(alt++%2){pdf.setFillColor(238,240,237);pdf.rect(M,y,297-2*M,5.5,"F")}
         font(7.2,"bold");ink();pdf.text(pdf.splitTextToSize(String(d.doorRef||""),21)[0],cx[0]+1,y+3.9);font(7.2);
-        [d.qrTag||"",d.location||"",rDisp(d.rating),xlCfg(d.doorType)].forEach((v,i)=>pdf.text(pdf.splitTextToSize(String(v),[21,47,21,23][i])[0]||"",cx[i+1]+1,y+3.9));
+        [d.qrTag||"",[d.block,d.location].filter(Boolean).join(" · "),rDisp(d.rating),xlCfg(d.doorType)].forEach((v,i)=>pdf.text(pdf.splitTextToSize(String(v),[21,47,21,23][i])[0]||"",cx[i+1]+1,y+3.9));
         const comps=rptComps(d);font(6.8,"bold");
         RPT_COLS.forEach(([k],i)=>{const v=d.checks?.[k],s=RPT_ST[v],x=c0+i*cw+cw/2;if(s&&(comps.includes(k)||v!=="na")){pdf.setTextColor(...s[2]);pdf.text(s[0],x,y+3.9,{align:"center"})}else{grey();pdf.text(comps.includes(k)?"-":"N/A",x,y+3.9,{align:"center"})}});
         y+=5.5}}
@@ -2378,7 +2392,7 @@ async function buildSiteReport(list){
     await savePdf(pdf,`Fire Door Inspection Report - ${fileSafe(siteName)} - ${d1}.pdf`);
 
     /* one door: gap diagram, details, QR, component status, defects and actions; photos on the next page */
-    async function rptDoor(d,small){const pn=pdf.getNumberOfPages(),title=[d.doorRef,d.location].filter(Boolean).join(" - ");
+    async function rptDoor(d,small){const pn=pdf.getNumberOfPages(),title=[d.doorRef,d.block,d.location].filter(Boolean).join(" - ");
       foot[pn]=`Survey ${String(d.id||"").slice(0,10)} · Submitted ${rptDate(d.date)}${d.surveyor?" · "+d.surveyor:""}`;
       font(8);grey();pdf.text(String(siteName||""),M,11);pdf.text(rptDate(d.date),196,11,{align:"right"});
       font(18,"bold");ink();pdf.text(pdf.splitTextToSize(title,150)[0],M,22);
@@ -2506,7 +2520,7 @@ function renderSite(){
   sum.hidden=!showSum;pick.hidden=showSum||!!siteEditing;
   if(showSum){const n=siteDoors(st,name).length;
     sum.innerHTML=`<div style="min-width:0;flex:1"><b>${esc(name)}</b><div class="meta">${esc(st?[st.address&&st.address.split("\n")[0],st.postcode].filter(Boolean).join(", ")||"No address yet":"Not set up yet: add the address, client and floor plans")}</div>
-      <div class="meta">${esc([st?.client,st?.freq?`inspect every ${st.freq} months`:"",`${n} door${n===1?"":"s"} surveyed`,st?.plans?.length?`${st.plans.length} floor plan${st.plans.length>1?"s":""}`:""].filter(Boolean).join(" · "))}</div>
+      <div class="meta">${esc([st?.client,st?.freq?`inspect every ${st.freq} months`:"",`${n} door${n===1?"":"s"} surveyed`,st?.plans?.length?`${st.plans.length} floor plan${st.plans.length>1?"s":""}`:"",st?.blocks?.length?`Blocks: ${st.blocks.join(", ")}`:""].filter(Boolean).join(" · "))}</div>
       ${st?.lat!=null?`<div class="meta">📍 ${esc(st.lat.toFixed(5))}, ${esc(st.lon.toFixed(5))} · <a href="${esc(mapUrl(st))}" target="_blank" rel="noopener">Open map</a></div>`:st?.postcode?`<div class="meta">📍 Location will be added from the postcode when there's signal</div>`:""}
       ${st?.notes?`<div class="meta" style="white-space:pre-wrap">${esc(st.notes)}</div>`:""}${st?.plans?.length?`<div class="plans" style="margin-top:6px">${plansHtml(st.plans,false)}</div>`:""}</div>
       <div style="display:flex;gap:6px"><button type="button" class="btn sm" id="site-change">Change</button><button type="button" class="btn sm" id="site-edit">${st?"Edit":"Set up"}</button></div>`;
@@ -2518,12 +2532,14 @@ function renderSite(){
     $("#site-add").onclick=()=>openSiteForm({});}
   if(siteEditing)renderSiteForm();
 }
-function openSiteForm(st){siteEditing={id:st.id||null,name:st.name||"",postcode:st.postcode||"",address:st.address||"",client:st.client||"",freq:st.freq||12,notes:st.notes||"",plans:[...(st.plans||[])],lat:st.lat??null,lon:st.lon??null,geoPc:st.geoPc||null};
+function openSiteForm(st){siteEditing={id:st.id||null,name:st.name||"",postcode:st.postcode||"",address:st.address||"",client:st.client||"",freq:st.freq||12,notes:st.notes||"",plans:[...(st.plans||[])],lat:st.lat??null,lon:st.lon??null,geoPc:st.geoPc||null,blocks:[...(st.blocks||[])]};
   ["name","postcode","address","client","notes"].forEach(k=>$("#s-"+k).value=siteEditing[k]);$("#s-pcmsg").textContent="";$("#s-save").textContent=siteEditing.id?"Save site":"Create site";
   renderSite();setTimeout(()=>{$("#card-site").scrollIntoView({behavior:"smooth",block:"start"});if(siteEditing&&!siteEditing.name)$("#s-name").focus({preventScroll:true})},50);}
 function renderSiteForm(){
   $("#s-freqchips").innerHTML=[[3,"3 months"],[6,"6 months"],[12,"12 months"]].map(([v,l])=>chip("data-sfreq",v,l,Number(siteEditing.freq)===v)).join("");
   $("#s-freqchips").querySelectorAll("[data-sfreq]").forEach(b=>b.onclick=()=>{siteEditing.freq=Number(b.dataset.sfreq);renderSiteForm()});
+  $("#s-blocks").innerHTML=(siteEditing.blocks||[]).map((b,i)=>`<button type="button" data-rmblock="${i}" aria-label="Remove ${esc(b)}">${esc(b)} ✕</button>`).join("");
+  $("#s-blocks").querySelectorAll("[data-rmblock]").forEach(b=>b.onclick=()=>{siteEditing.blocks.splice(Number(b.dataset.rmblock),1);renderSiteForm()});
   $("#s-plans").innerHTML=plansHtml(siteEditing.plans,true);
   $("#s-plans").querySelectorAll("[data-delplan]").forEach(b=>b.onclick=e=>{e.preventDefault();siteEditing.plans.splice(Number(b.dataset.delplan),1);renderSiteForm()});}
 const PC_RE=/^([A-Z]{1,2}\d[A-Z\d]?) ?(\d[A-Z]{2})$/;
@@ -2552,7 +2568,7 @@ $("#s-planfile").addEventListener("change",async e=>{const fs=[...e.target.files
       const p=await storeBlob(blob,"plan");p.name=f.name.slice(0,80);p.type=f.type||"application/octet-stream";siteEditing.plans.push(p);renderSiteForm();}
     catch(ex){toast("Couldn't add the plan: "+(ex?.message||"error"))}}
   $("#s-pcmsg").textContent="";});
-$("#s-save").onclick=()=>{const st=siteEditing;["name","postcode","address","client","notes"].forEach(k=>st[k]=$("#s-"+k).value.trim());
+$("#s-save").onclick=()=>{if($("#s-newblock").value.trim())addFormBlock();const st=siteEditing;["name","postcode","address","client","notes"].forEach(k=>st[k]=$("#s-"+k).value.trim());
   if(!st.name){toast("Give the site a name");$("#s-name").focus();return}
   if(st.postcode)st.postcode=fmtPostcode(st.postcode);
   {const old0=st.id?siteById(st.id):null,pcChanged=st.geoPc?st.geoPc!==st.postcode:!!old0&&(old0.postcode||"")!==st.postcode;
@@ -2565,6 +2581,9 @@ $("#s-save").onclick=()=>{const st=siteEditing;["name","postcode","address","cli
   sites=[rec,...sites.filter(x=>x.id!==rec.id)];lsSet("fds-sites",sites);
   siteEditing=null;chooseSite(rec.name,rec.id);toast(old?"Site saved":"Site created. Now add its doors");flushSites();softRender();};
 $("#s-cancel").onclick=()=>{siteEditing=null;renderSite()};
+function addFormBlock(){const i=$("#s-newblock"),v=i.value.trim().replace(/\s+/g," ");if(!v||!siteEditing)return;siteEditing.blocks=siteEditing.blocks||[];
+  if(!siteEditing.blocks.some(x=>x.toLowerCase()===v.toLowerCase()))siteEditing.blocks.push(v);i.value="";renderSiteForm();i.focus()}
+$("#s-addblock").onclick=addFormBlock;$("#s-newblock").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addFormBlock()}});
 async function flushSites(){if(siteSyncing||!db||!navigator.onLine)return;siteSyncing=true;
   try{for(const st of sites.filter(x=>x.pending)){
       for(const p of st.plans||[]){if(!p.local||!assets)continue;const b=await IDB.get(p.local);if(!b){p.missing=true;continue}const r=await assets.upload(b);p.id=r.id;await IDB.del(p.local);delete p.local;}
