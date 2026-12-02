@@ -283,12 +283,12 @@
     async uploadDrop(building, block, file, onProgress) {
       if (!navigator.onLine) throw err("unavailable", "No signal");
       if (file.size > this.maxBytes) throw err("too_large", "Files over 200 MB are too big for the drop box");
-      const dir = ["dropbox", clean1(building) || "No building", clean1(block)].filter(Boolean).join("/");
+      const dir = ["dropbox", clean1(building), clean1(building) ? clean1(block) : ""].filter(Boolean).join("/");   // no building: straight into the drop box
       const name0 = clean1(file.name) || "file", dot = name0.lastIndexOf("."), stem = dot > 0 ? name0.slice(0, dot) : name0, ext = dot > 0 ? name0.slice(dot) : "";
       const t = await loadTree(true), taken = new Set(t.items.map(x => x.path)), used = nm => taken.has(`${dir}/${nm}`) || t.items.some(x => x.path.startsWith(`${dir}/${nm}.parts/`));
       let name = name0, n = 2;
       while (used(name)) name = `${stem} (${n++})${ext}`;
-      const shown = `${dir}/${name}`.slice(8);   // path inside dropbox/, as the register lists it
+      const shown = `${dir}/${name}`.slice(8);   // path inside dropbox/, as the register lists it   // path inside dropbox/, as the register lists it
       if (file.size <= this.partBytes) { onProgress && onProgress(0, 1); await writeFile(`${dir}/${name}`, await b64.fromBlob(file), `drop box: ${shown}`); return shown; }
       const parts = Math.ceil(file.size / this.partBytes), pdir = `${dir}/${name}.parts`;
       for (let i = 0; i < parts; i++) {
