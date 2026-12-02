@@ -528,6 +528,10 @@ details.outsum > .grid2{margin-top:12px}
 /* daily improvement 1 Dec: wider − / + buttons on the gap boxes (were about 30px wide at 375px), so a gloved tap doesn't land on the reading */
 .stp{grid-template-columns:minmax(36px,auto) minmax(0,1fr) minmax(36px,auto)}
 .stp button.v{font-size:14.5px;letter-spacing:-.02em}
+/* daily improvement 2 Dec: on phones the register's door detail is scrolled into view below the sticky header; bigger floor-plan remove targets for gloved taps */
+aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
+.plans .plan button{min-width:32px;min-height:32px;font-size:14px;display:grid;place-items:center}
+[data-planrm]{min-height:40px;padding:4px 6px}
 
 </style>
 <style>.mic{display:none!important}body{margin:0;padding-top:env(safe-area-inset-top)}img{max-width:100%}</style>
@@ -1131,7 +1135,10 @@ function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.n
   body.querySelectorAll("[data-sfl]").forEach(b=>b.onclick=()=>{const{f,a,rest}=locParts();setLoc(f===b.dataset.sfl?"":b.dataset.sfl,a,rest)});
   body.querySelectorAll("[data-sar]").forEach(b=>b.onclick=()=>{const{f,a,rest}=locParts();setLoc(f,a===b.dataset.sar?"":b.dataset.sar,rest)});
   $("#sh-loc").addEventListener("input",markLoc);markLoc();
-  body.querySelectorAll("[data-sgr]").forEach(b=>b.onclick=()=>{$("#sh-grp").value=b.dataset.sgr});
+  // daily improvement 2 Dec: group chips light up when chosen and a second tap clears them, like the floor / area chips
+  const markGrp=()=>{const v=$("#sh-grp").value.trim();body.querySelectorAll("[data-sgr]").forEach(b=>b.classList.toggle("on",b.dataset.sgr===v))};
+  body.querySelectorAll("[data-sgr]").forEach(b=>b.onclick=()=>{$("#sh-grp").value=$("#sh-grp").value.trim()===b.dataset.sgr?"":b.dataset.sgr;markGrp()});
+  $("#sh-grp").addEventListener("input",markGrp);markGrp();
 }
 function suggestRef(site,siteId,exclude){const list=allDoors().filter(d=>d.id!==exclude&&sameSite(d,site,siteId));if(!list.length)return"D1";
   const recent=[...list].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0];let n=nextRef(recent.ref||"");
@@ -1764,7 +1771,7 @@ async function submitSurvey(){if(state.ro)return;
     siteId,group:$("#f-group").value.trim(),handing:$("#f-handing").value,
     leafWidth:numField("width"),leafWidth2:$("#f-type").value==="Leaf and a half"?numField("width2"):null,leafHeight:numField("height"),leafThickness:numField("thick"),
     frameMaterial:$("#f-frame").value,wallType:$("#f-wall").value,features,featureList:featureText(features,state.featDone),
-    qrTag:$("#f-tag").value.trim(),evidenceOther:(state.evidence||[]).includes("Other")?$("#f-evother").value.trim():"",plan:state.plan||null,correctionOf:state.correctionOf||null,doorSchedule:JSON.parse(JSON.stringify(state.sched||{}))};
+    qrTag:$("#f-tag").value.trim(),evidenceOther:(state.evidence||[]).includes("Other")?$("#f-evother").value.trim():"",plan:state.plan||null,siteGeo:siteGeoOf(siteById(siteId)||sites.find(x=>x.name.toLowerCase()===String(site).toLowerCase())),correctionOf:state.correctionOf||null,doorSchedule:JSON.parse(JSON.stringify(state.sched||{}))};
   if(!editingId)doc.createdAt=doc.updatedAt;
   // keep the door record in step with what was found on site
   const old=state.doorId?doors.find(x=>x.id===state.doorId&&!x.deleted):null;
@@ -1886,7 +1893,7 @@ function renderRegister(){
   $("#empty").hidden=f.length>0;
   if(rows.length&&!f.length)$("#empty").textContent="No inspections match these filters.";
   $("#sheet tbody").innerHTML=f.map((d,i)=>`<tr data-id="${esc(d.id)}" class="${selected===d.id?"sel":""}" tabindex="0"><td class="rn">${i+2}</td>${COLS.map(([k])=>`<td class="${["date","nextDue","defectCount","doorRef","scanFlags"].includes(k)?"mono":""}">${cell(d,k)}</td>`).join("")}</tr>`).join("");
-  $("#sheet tbody").querySelectorAll("tr").forEach(tr=>{const open=()=>{selected=tr.dataset.id;renderRegister()};tr.onclick=open;tr.onkeydown=e=>{if(e.key==="Enter")open()}});
+  $("#sheet tbody").querySelectorAll("tr").forEach(tr=>{const open=()=>{selected=tr.dataset.id;renderRegister();if(innerWidth<1100)setTimeout(()=>$("#detail").scrollIntoView({behavior:"smooth",block:"start"}),60)};tr.onclick=open;tr.onkeydown=e=>{if(e.key==="Enter")open()}});
   renderDetail();
 }
 ["#q","#fil-outcome","#fil-review","#fil-rem"].forEach(s=>$(s).addEventListener("input",()=>{renderRegister();if(!$("#bompanel").hidden)renderBom()}));
@@ -1914,7 +1921,7 @@ function renderDetail(){
      <textarea id="d-note" placeholder="Review comments (optional)"></textarea>
      <div class="actions" style="justify-content:flex-start"><button class="btn primary sm" data-st="reviewed">Approve as reviewed</button><button class="btn sm" data-st="returned">Return to surveyor</button><button class="btn sm" id="d-edit">Open in form</button></div>
    </div>`;
-  $("#d-close").onclick=()=>{selected=null;renderRegister()};
+  $("#d-close").onclick=()=>{const was=selected;selected=null;renderRegister();if(innerWidth<1100){const tr=[...document.querySelectorAll("#sheet tbody tr")].find(r=>r.dataset.id===was);if(tr)tr.scrollIntoView({block:"center"})}};
   wireFixButtons(el);
   $("#d-pdf").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Building PDF…";
     try{const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});await drawDoor(pdf,d,6,900);await savePdf(pdf,`Fire Door Report - ${fileSafe(d.site)} - ${fileSafe(d.doorRef)} - ${d.date}.pdf`);}
@@ -1976,7 +1983,7 @@ function buildWorkbook(){
   const reg=latest.map(d=>({"Door ref":d.doorRef,"Open in app":`${APP_URL}#r-${doorKey(d.site,d.doorRef).slice(2)}`,"Site":d.site,"Location":d.location,"Group":d.group||"",
     "Door configuration":xlCfg(d.doorType),"Handing":d.handing||"","Leaf width (mm)":d.leafWidth??"","2nd leaf width (mm)":d.leafWidth2??"","Leaf height (mm)":d.leafHeight??"","Leaf thickness (mm)":d.leafThickness??"",
     "Rating":d.rating,"Frame material":d.frameMaterial||"","Door material":d.material||"Timber","Wall construction":d.wallType||"","Special features":d.featureList||"","QR tag":d.qrTag||"","Certification":d.certification,
-    "Latitude":d.geo?.lat??"","Longitude":d.geo?.lon??"","Map":d.geo?mapUrl(d.geo):"","Evidence held":(d.evidence||[]).map(e=>e==="Other"&&d.evidenceOther?`Other: ${d.evidenceOther}`:e).join("; ")||"None recorded",
+    "Latitude":d.geo?.lat??d.siteGeo?.lat??siteGeoOf(siteById(d.siteId))?.lat??"","Longitude":d.geo?.lon??d.siteGeo?.lon??siteGeoOf(siteById(d.siteId))?.lon??"","Map":(g=>g?mapUrl(g):"")(d.geo||d.siteGeo||siteGeoOf(siteById(d.siteId))),"Evidence held":(d.evidence||[]).map(e=>e==="Other"&&d.evidenceOther?`Other: ${d.evidenceOther}`:e).join("; ")||"None recorded",
     "Inspection date":d.date,"Surveyor":d.surveyor,"Result":d.outcome==="fail"?"Non-compliant":"Compliant","Defects":d.defectCount||0,
     "Remedials":REMLABEL[remState(d)][0],"Remedials due":(d.defects||[]).length?remDue(d):"",
     "Scan flags":d.scanFlags==null?"No scan":d.scanFlags,"Scan overrides":(d.overrides||[]).map(x=>`${x.q}: ${x.reason}`).join("; "),"Action":ACTION[d.action],"Priority":d.priority,
@@ -2267,7 +2274,7 @@ async function buildSiteReport(list){
     /* 1. cover */
     font(26,"bold");ink();pdf.text("Jenner",105,48,{align:"center"});font(17,"bold");pdf.text("FIRE DOOR INSPECTION REPORT",105,60,{align:"center"});
     pdf.setFillColor(179,38,30);pdf.rect(80,65,50,1.2,"F");
-    let y=150;const kv=[["Site:",siteName],["Address:",[st?.client,...addr].filter(Boolean).join(", ")],["Postcode:",st?.postcode||""],["Inspected:",d0===d1?rptDate(d0):`${rptDate(d0)} to ${rptDate(d1)}`],["Lead inspector:",lead],["Reference:",REF]].filter(x=>x[1]);
+    let y=150;const kv=[["Site:",siteName],["Address:",[st?.client,...addr].filter(Boolean).join(", ")],["Postcode:",st?.postcode||""],["Location:",st?.lat!=null?`${st.lat.toFixed(5)}, ${st.lon.toFixed(5)}`:""],["Inspected:",d0===d1?rptDate(d0):`${rptDate(d0)} to ${rptDate(d1)}`],["Lead inspector:",lead],["Reference:",REF]].filter(x=>x[1]);
     for(const[k,v]of kv){font(10.5,"bold");ink();pdf.text(k,40,y);font(10.5);const L=pdf.splitTextToSize(String(v),110);pdf.text(L,82,y);y+=L.length*5.2+1.6}
     y=Math.max(y+10,200);const bw=48,gap=(210-2*28-3*bw)/2;
     statBox(28,y,bw,30,n,"Surveyed");statBox(28+bw+gap,y,bw,30,pass,"Compliant",[30,122,75]);statBox(28+2*(bw+gap),y,bw,30,fails,"Non-compliant",[179,38,30]);
@@ -2480,6 +2487,7 @@ function renderSite(){
   if(showSum){const n=siteDoors(st,name).length;
     sum.innerHTML=`<div style="min-width:0;flex:1"><b>${esc(name)}</b><div class="meta">${esc(st?[st.address&&st.address.split("\n")[0],st.postcode].filter(Boolean).join(", ")||"No address yet":"Not set up yet: add the address, client and floor plans")}</div>
       <div class="meta">${esc([st?.client,st?.freq?`inspect every ${st.freq} months`:"",`${n} door${n===1?"":"s"} surveyed`,st?.plans?.length?`${st.plans.length} floor plan${st.plans.length>1?"s":""}`:""].filter(Boolean).join(" · "))}</div>
+      ${st?.lat!=null?`<div class="meta">📍 ${esc(st.lat.toFixed(5))}, ${esc(st.lon.toFixed(5))} · <a href="${esc(mapUrl(st))}" target="_blank" rel="noopener">Open map</a></div>`:st?.postcode?`<div class="meta">📍 Location will be added from the postcode when there's signal</div>`:""}
       ${st?.notes?`<div class="meta" style="white-space:pre-wrap">${esc(st.notes)}</div>`:""}${st?.plans?.length?`<div class="plans" style="margin-top:6px">${plansHtml(st.plans,false)}</div>`:""}</div>
       <div style="display:flex;gap:6px"><button type="button" class="btn sm" id="site-change">Change</button><button type="button" class="btn sm" id="site-edit">${st?"Edit":"Set up"}</button></div>`;
     $("#site-change").onclick=()=>{sitePickOpen=true;renderSite()};
@@ -2490,7 +2498,7 @@ function renderSite(){
     $("#site-add").onclick=()=>openSiteForm({});}
   if(siteEditing)renderSiteForm();
 }
-function openSiteForm(st){siteEditing={id:st.id||null,name:st.name||"",postcode:st.postcode||"",address:st.address||"",client:st.client||"",freq:st.freq||12,notes:st.notes||"",plans:[...(st.plans||[])],lat:st.lat??null,lon:st.lon??null};
+function openSiteForm(st){siteEditing={id:st.id||null,name:st.name||"",postcode:st.postcode||"",address:st.address||"",client:st.client||"",freq:st.freq||12,notes:st.notes||"",plans:[...(st.plans||[])],lat:st.lat??null,lon:st.lon??null,geoPc:st.geoPc||null};
   ["name","postcode","address","client","notes"].forEach(k=>$("#s-"+k).value=siteEditing[k]);$("#s-pcmsg").textContent="";$("#s-save").textContent=siteEditing.id?"Save site":"Create site";
   renderSite();setTimeout(()=>{$("#card-site").scrollIntoView({behavior:"smooth",block:"start"});if(siteEditing&&!siteEditing.name)$("#s-name").focus({preventScroll:true})},50);}
 function renderSiteForm(){
@@ -2500,13 +2508,21 @@ function renderSiteForm(){
   $("#s-plans").querySelectorAll("[data-delplan]").forEach(b=>b.onclick=e=>{e.preventDefault();siteEditing.plans.splice(Number(b.dataset.delplan),1);renderSiteForm()});}
 const PC_RE=/^([A-Z]{1,2}\d[A-Z\d]?) ?(\d[A-Z]{2})$/;
 const fmtPostcode=v=>{const t=String(v||"").toUpperCase().replace(/\s+/g,"").trim(),m=t.match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/);return m?`${m[1]} ${m[2]}`:String(v||"").trim().toUpperCase()};
+/* every building is geotagged from its postcode (postcodes.io), by itself, when the site is saved with signal */
+async function geoPostcode(pc){pc=fmtPostcode(pc);if(!PC_RE.test(pc))return null;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),7000);
+  try{const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(pc),{signal:ctl.signal});const j=await r.json();
+    if(j.status!==200||!j.result||j.result.latitude==null)return null;const x=j.result;
+    return{lat:+x.latitude.toFixed(6),lon:+x.longitude.toFixed(6),area:[x.admin_ward,x.admin_district].filter(Boolean).join(", ")}}finally{clearTimeout(tm)}}
+const siteGeoOf=st=>st&&st.lat!=null&&st.lon!=null?{lat:st.lat,lon:st.lon,src:"postcode"}:null;
+let geoTried=new Set();
 $("#s-lookup").onclick=async()=>{const msg=$("#s-pcmsg"),pc=fmtPostcode($("#s-postcode").value);
   if(!PC_RE.test(pc)){msg.textContent="That doesn't look like a UK postcode";return}
   $("#s-postcode").value=pc;msg.textContent="Looking up…";
   try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),7000);
     const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(pc),{signal:ctl.signal});clearTimeout(tm);const j=await r.json();
     if(j.status!==200||!j.result){msg.textContent="Postcode not found. Check it, or type the address";return}
-    const x=j.result,area=[x.admin_ward,x.admin_district].filter(Boolean).join(", ");siteEditing.lat=x.latitude??null;siteEditing.lon=x.longitude??null;
+    const x=j.result,area=[x.admin_ward,x.admin_district].filter(Boolean).join(", ");siteEditing.lat=x.latitude??null;siteEditing.lon=x.longitude??null;siteEditing.geoPc=pc;
     const a=$("#s-address");if(!a.value.trim())a.value=`${area}\n${pc}`;else if(!a.value.toUpperCase().includes(pc))a.value=a.value.trim()+"\n"+pc;
     msg.textContent=`Found ${area}. Add the building name and street on the first line.`;
   }catch{msg.textContent="Couldn't look the postcode up from here. Type the address instead."}};
@@ -2519,6 +2535,8 @@ $("#s-planfile").addEventListener("change",async e=>{const fs=[...e.target.files
 $("#s-save").onclick=()=>{const st=siteEditing;["name","postcode","address","client","notes"].forEach(k=>st[k]=$("#s-"+k).value.trim());
   if(!st.name){toast("Give the site a name");$("#s-name").focus();return}
   if(st.postcode)st.postcode=fmtPostcode(st.postcode);
+  {const old0=st.id?siteById(st.id):null,pcChanged=st.geoPc?st.geoPc!==st.postcode:!!old0&&(old0.postcode||"")!==st.postcode;
+   if(!st.postcode||pcChanged){st.lat=null;st.lon=null;st.geoPc=null}}
   if(sites.some(x=>x.name.toLowerCase()===st.name.toLowerCase()&&x.id!==st.id)){toast("A site with that name already exists");return}
   const old=st.id?siteById(st.id):null,now=new Date().toISOString();
   const rec={...(old||{}),...st,id:st.id||("s_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),updatedAt:now,pending:true};
@@ -2531,10 +2549,14 @@ async function flushSites(){if(siteSyncing||!db||!navigator.onLine)return;siteSy
   try{for(const st of sites.filter(x=>x.pending)){
       for(const p of st.plans||[]){if(!p.local||!assets)continue;const b=await IDB.get(p.local);if(!b){p.missing=true;continue}const r=await assets.upload(b);p.id=r.id;await IDB.del(p.local);delete p.local;}
       st.plans=(st.plans||[]).filter(p=>!p.missing);
+      if(st.postcode&&st.lat==null){const g=await geoPostcode(st.postcode).catch(()=>null);if(g){st.lat=g.lat;st.lon=g.lon;st.geoPc=fmtPostcode(st.postcode);setTimeout(renderSite,0)}}
       const{pending,...data}=st;await db.doc("sites/"+st.id).set(data);st.pending=false;lsSet("fds-sites",sites);renderOutbox();}
   }catch{}finally{siteSyncing=false}}
 function watchSites(){try{db.collection("sites").limit(500).onSnapshot(snap=>{const remote=snap.docs.map(x=>({id:x.id,...x.data()})),pend=sites.filter(x=>x.pending);
     sites=[...pend,...remote.filter(r=>!pend.some(p=>p.id===r.id))].sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));lsSet("fds-sites",sites);
+    // sites set up before geotagging (or saved with no signal) get their postcode location now
+    const need=sites.filter(x=>!x.pending&&x.postcode&&x.lat==null&&!geoTried.has(x.id));
+    if(need.length&&navigator.onLine){need.forEach(x=>{geoTried.add(x.id);x.pending=true});flushSites();}
     hydrateLocal(sites.flatMap(x=>x.plans||[])).then(()=>renderSite());renderSite();},()=>{});}catch{}}
 
 /* Enter in a text box shouldn't try to submit the whole inspection */
