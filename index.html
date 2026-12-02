@@ -532,6 +532,11 @@ details.outsum > .grid2{margin-top:12px}
 aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
 .plans .plan button{min-width:32px;min-height:32px;font-size:14px;display:grid;place-items:center}
 [data-planrm]{min-height:40px;padding:4px 6px}
+/* each job (building) kept separate in the register */
+.jobbar{margin-bottom:14px}
+.jobbar button{min-height:38px;padding:6px 14px;font-size:13.5px;font-weight:600}
+.jobbar button small{font-weight:400;opacity:.8;margin-left:4px}
+.sheet tr.grp td{background:var(--sunk);font-weight:700;font-family:var(--f-display);font-size:14.5px;color:var(--fg);cursor:default;position:sticky;left:0}
 
 </style>
 <style>.mic{display:none!important}body{margin:0;padding-top:env(safe-area-inset-top)}img{max-width:100%}</style>
@@ -647,6 +652,7 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
         <span class="live" id="live"><i></i><span>Connecting…</span></span></div>
       <div class="actions" style="align-items:center"><span class="pill p-na" id="xlstat" hidden>Excel</span><button class="btn" id="btn-bulkok">Approve all compliant</button><button class="btn" id="btn-labels">QR labels</button><button class="btn" id="btn-blanktags">Blank QR tags</button><button class="btn" id="btn-sitepdf">Site report (PDF)</button><button class="btn" id="btn-bom">Bill of materials</button><button class="btn primary" id="btn-xlsx">Download Excel</button></div>
     </div>
+    <div class="chips jobbar" id="jobbar" aria-label="Jobs"></div>
     <div class="stats" id="stats"></div>
     <div class="filters">
       <input type="text" id="q" placeholder="Search site, ref, location, surveyor">
@@ -1869,8 +1875,10 @@ const COLS=[["doorRef","Door ref"],["site","Site"],["location","Location"],["rat
 const ACTION={none:"None",remedial:"Remedial works",replace:"Replace door set"};
 const STATUS={submitted:["Awaiting review","p-warn"],reviewed:["Reviewed","p-pass"],returned:["Returned","p-fail"]};
 $("#sheet thead").innerHTML="<tr><th class='rn'></th>"+COLS.map(c=>`<th>${c[1]}</th>`).join("")+"</tr>";
+let jobSel=lsGet("fds-job","");
+function jobRows(){return jobSel?rows.filter(d=>String(d.site||"")===jobSel):rows}
 function filtered(){const q=$("#q").value.toLowerCase(),o=$("#fil-outcome").value,r=$("#fil-review").value,rm=$("#fil-rem").value;
-  return rows.filter(d=>(!o||d.outcome===o)&&(!r||d.status===r)&&(!rm||remState(d)===rm)&&(!q||[d.site,d.doorRef,d.location,d.surveyor,d.group,d.qrTag].join(" ").toLowerCase().includes(q)));}
+  return jobRows().filter(d=>(!o||d.outcome===o)&&(!r||d.status===r)&&(!rm||remState(d)===rm)&&(!q||[d.site,d.doorRef,d.location,d.surveyor,d.group,d.qrTag].join(" ").toLowerCase().includes(q)));}
 function cell(d,k){
   if(k==="outcome")return d.outcome==="fail"?`<span class="pill p-fail">Non-compliant</span>`:`<span class="pill p-pass">Compliant</span>`;
   if(k==="status"){const s=STATUS[d.status]||STATUS.submitted;return `<span class="pill ${s[1]}">${s[0]}</span>`;}
@@ -1880,20 +1888,32 @@ function cell(d,k){
   if(k==="nextDue"){const over=d.nextDue&&d.nextDue<today();return `<span class="${over?"res bad":""}">${esc(d.nextDue||"")}${over?" · overdue":""}</span>`;}
   return esc(d[k]);
 }
+function renderJobBar(){const counts=new Map();rows.forEach(d=>{const k=String(d.site||"");counts.set(k,(counts.get(k)||0)+1)});
+  if(jobSel&&!counts.has(jobSel)&&rowsLoaded){jobSel="";lsSet("fds-job","")}
+  const jobs=[...counts.keys()].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),el=$("#jobbar");
+  el.hidden=jobs.length<1;
+  el.innerHTML=`<button type="button" data-job="" class="${jobSel?"":"on"}">All jobs<small>${rows.length}</small></button>`+jobs.map(j=>`<button type="button" data-job="${esc(j)}" class="${jobSel===j?"on":""}">${esc(j||"No site")}<small>${counts.get(j)}</small></button>`).join("");
+  el.querySelectorAll("[data-job]").forEach(b=>b.onclick=()=>{jobSel=b.dataset.job;lsSet("fds-job",jobSel);selected=null;renderRegister();if(!$("#bompanel").hidden)renderBom()});}
 function renderRegister(){
-  const f=filtered();
-  const tot=rows.length,fail=rows.filter(d=>d.outcome==="fail").length,await_=rows.filter(d=>d.status==="submitted").length,over=rows.filter(d=>d.nextDue&&d.nextDue<today()).length;
+  renderJobBar();
+  const f=filtered(),base=jobRows();
+  const tot=base.length,fail=base.filter(d=>d.outcome==="fail").length,await_=base.filter(d=>d.status==="submitted").length,over=base.filter(d=>d.nextDue&&d.nextDue<today()).length;
   $("#stats").innerHTML=`<div class="stat"><span class="eyebrow">Doors inspected</span><b>${tot}</b></div>
     <div class="stat p"><span class="eyebrow">Compliant</span><b>${tot-fail}</b></div>
     <div class="stat f"><span class="eyebrow">Non-compliant</span><b>${fail}</b></div>
     <div class="stat w"><span class="eyebrow">Awaiting Dave's review</span><b>${await_}</b></div>
     <div class="stat"><span class="eyebrow">Re-inspection overdue</span><b>${over}</b></div>
-    <div class="stat w"><span class="eyebrow">Remedials open</span><b>${rows.filter(d=>["open","overdue"].includes(remState(d))).length}</b></div>
-    <div class="stat f"><span class="eyebrow">Remedials overdue</span><b>${rows.filter(d=>remState(d)==="overdue").length}</b></div>`;
+    <div class="stat w"><span class="eyebrow">Remedials open</span><b>${base.filter(d=>["open","overdue"].includes(remState(d))).length}</b></div>
+    <div class="stat f"><span class="eyebrow">Remedials overdue</span><b>${base.filter(d=>remState(d)==="overdue").length}</b></div>`;
   $("#empty").hidden=f.length>0;
   if(rows.length&&!f.length)$("#empty").textContent="No inspections match these filters.";
-  $("#sheet tbody").innerHTML=f.map((d,i)=>`<tr data-id="${esc(d.id)}" class="${selected===d.id?"sel":""}" tabindex="0"><td class="rn">${i+2}</td>${COLS.map(([k])=>`<td class="${["date","nextDue","defectCount","doorRef","scanFlags"].includes(k)?"mono":""}">${cell(d,k)}</td>`).join("")}</tr>`).join("");
-  $("#sheet tbody").querySelectorAll("tr").forEach(tr=>{const open=()=>{selected=tr.dataset.id;renderRegister();if(innerWidth<1100)setTimeout(()=>$("#detail").scrollIntoView({behavior:"smooth",block:"start"}),60)};tr.onclick=open;tr.onkeydown=e=>{if(e.key==="Enter")open()}});
+  // with all jobs showing, each job gets its own block of rows under a heading
+  const rowHtml=(d,i)=>`<tr data-id="${esc(d.id)}" class="${selected===d.id?"sel":""}" tabindex="0"><td class="rn">${i+2}</td>${COLS.map(([k])=>`<td class="${["date","nextDue","defectCount","doorRef","scanFlags"].includes(k)?"mono":""}">${cell(d,k)}</td>`).join("")}</tr>`;
+  if(jobSel)$("#sheet tbody").innerHTML=f.map(rowHtml).join("");
+  else{const groups=new Map();f.forEach(d=>{const k=String(d.site||"");if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)});let n=0;
+    $("#sheet tbody").innerHTML=[...groups.keys()].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(k=>{const g=groups.get(k),fl=g.filter(d=>d.outcome==="fail").length;
+      return `<tr class="grp"><td colspan="${COLS.length+1}">${esc(k||"No site")} · ${g.length} inspection${g.length===1?"":"s"}${fl?` · ${fl} non-compliant`:""}</td></tr>`+g.map(d=>rowHtml(d,n++)).join("")}).join("");}
+  $("#sheet tbody").querySelectorAll("tr[data-id]").forEach(tr=>{const open=()=>{selected=tr.dataset.id;renderRegister();if(innerWidth<1100)setTimeout(()=>$("#detail").scrollIntoView({behavior:"smooth",block:"start"}),60)};tr.onclick=open;tr.onkeydown=e=>{if(e.key==="Enter")open()}});
   renderDetail();
 }
 ["#q","#fil-outcome","#fil-review","#fil-rem"].forEach(s=>$(s).addEventListener("input",()=>{renderRegister();if(!$("#bompanel").hidden)renderBom()}));
