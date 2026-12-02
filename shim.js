@@ -277,17 +277,28 @@
   /* ---------- drop box: any file for Dave's door schedules, saved under dropbox/<Building>/<Block>/ ---------- */
   const clean1 = s => String(s || "").replace(/[\\/:*?"<>|#%]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 80);
   window.JennerRepo = {
-    maxBytes: 25 * 1024 * 1024,
-    async uploadDrop(building, block, file) {
+    // GitHub takes about 40 MB per upload from a browser, so files over 20 MB go up in 20 MB pieces
+    // (<name>.parts/001.part …, then manifest.json last); Dave's register builder joins them back together.
+    maxBytes: 200 * 1024 * 1024, partBytes: 20 * 1024 * 1024,
+    async uploadDrop(building, block, file, onProgress) {
       if (!navigator.onLine) throw err("unavailable", "No signal");
-      if (file.size > this.maxBytes) throw err("too_large", "Files over 25 MB are too big to upload from here");
+      if (file.size > this.maxBytes) throw err("too_large", "Files over 200 MB are too big for the drop box");
       const dir = ["dropbox", clean1(building) || "No building", clean1(block)].filter(Boolean).join("/");
-      const name = clean1(file.name) || "file", dot = name.lastIndexOf("."), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : "";
-      const t = await loadTree(true), taken = new Set(t.items.map(x => x.path));
-      let path = `${dir}/${name}`, n = 2;
-      while (taken.has(path)) path = `${dir}/${stem} (${n++})${ext}`;
-      await writeFile(path, await b64.fromBlob(file), `drop box: ${path.slice(8)}`);
-      return path.slice(8);   // path inside dropbox/, as the register lists it
+      const name0 = clean1(file.name) || "file", dot = name0.lastIndexOf("."), stem = dot > 0 ? name0.slice(0, dot) : name0, ext = dot > 0 ? name0.slice(dot) : "";
+      const t = await loadTree(true), taken = new Set(t.items.map(x => x.path)), used = nm => taken.has(`${dir}/${nm}`) || t.items.some(x => x.path.startsWith(`${dir}/${nm}.parts/`));
+      let name = name0, n = 2;
+      while (used(name)) name = `${stem} (${n++})${ext}`;
+      const shown = `${dir}/${name}`.slice(8);   // path inside dropbox/, as the register lists it
+      if (file.size <= this.partBytes) { onProgress && onProgress(0, 1); await writeFile(`${dir}/${name}`, await b64.fromBlob(file), `drop box: ${shown}`); return shown; }
+      const parts = Math.ceil(file.size / this.partBytes), pdir = `${dir}/${name}.parts`;
+      for (let i = 0; i < parts; i++) {
+        onProgress && onProgress(i, parts);
+        const piece = file.slice(i * this.partBytes, Math.min(file.size, (i + 1) * this.partBytes));
+        await writeFile(`${pdir}/${String(i + 1).padStart(3, "0")}.part`, await b64.fromBlob(piece), `drop box: ${shown} part ${i + 1} of ${parts}`);
+      }
+      const man = JSON.stringify({ name, size: file.size, parts, type: file.type || "" });
+      await writeFile(`${pdir}/manifest.json`, b64.fromText(man), `drop box: ${shown} (all ${parts} parts)`);
+      return shown;
     },
     async dropStatus() {
       const r = await gh("GET", `/contents/out/dropbox.csv?ref=${enc(BRANCH)}`, undefined, { accept: "application/vnd.github.raw" });

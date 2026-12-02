@@ -2491,7 +2491,7 @@ function parseCsv(t){const out=[];let row=[],cur="",q=false;
 async function loadDrop(){if(!DROP||!navigator.onLine)return;
   try{dropRows=parseCsv(await DROP.dropStatus()).filter(r=>r.File);dropLoaded=true;const have=new Set(dropRows.map(r=>r.File));
     dropPending=dropPending.filter(p=>!have.has(p.file)&&Date.now()-p.at<36e5);lsSet("fds-drop-pending",dropPending);renderDrop()}catch{}}
-const dropPill=st=>/^Read/i.test(st)?["p-pass","Read automatically"]:/^Converted/i.test(st)?["p-pass","Converted"]:/^Needs converting/i.test(st)?["p-fail","Needs converting"]:/^No building/i.test(st)?["p-warn","No building"]:["p-na",st||"–"];
+const dropPill=st=>/^Read/i.test(st)?["p-pass","Read automatically"]:/^Converted/i.test(st)?["p-pass","Converted"]:/^Needs converting/i.test(st)?["p-fail","Needs converting"]:/^No building/i.test(st)?["p-warn","No building"]:/^Upload damaged/i.test(st)?["p-fail","Upload damaged: upload again"]:/^Uploading/i.test(st)?["p-scan",st.replace(/^Uploading:\s*/i,"Uploading · ")]:["p-na",st||"–"];
 function renderDrop(){const btn=$("#btn-drop");if(!DROP){btn.hidden=true;return}btn.hidden=false;
   const need=dropRows.filter(r=>/^Needs converting/i.test(r.Status)).length;btn.textContent=`Drop box${need?` · ${need} to convert`:""}`;
   const el=$("#dropcard");if(el.hidden)return;
@@ -2503,7 +2503,7 @@ function renderDrop(){const btn=$("#btn-drop");if(!DROP){btn.hidden=true;return}
    <p class="muted" style="margin:0;font-size:13px">Excel and CSV door lists go into that building's door schedule by themselves, within a minute or two. Anything else (PDFs, photos, drawings) shows as <b>Needs converting</b>: ask Claude to turn it into a door schedule. Doors surveyed in the app always keep the app's details.</p>
    <div class="grid2"><label class="f">Building<select id="dp-site">${names.map(n=>`<option ${n===dropSite?"selected":""}>${esc(n)}</option>`).join("")}${dropSite&&!names.includes(dropSite)?`<option selected>${esc(dropSite)}</option>`:""}</select></label>
      ${blocks.length?`<label class="f">Block<select id="dp-block"><option value="">Whole building</option>${blocks.map(b=>`<option>${esc(b)}</option>`).join("")}</select></label>`:""}</div>
-   <div class="actions" style="justify-content:flex-start;align-items:center"><label class="btn primary" style="position:relative">${dropBusy?"Uploading…":"Choose files to upload"}<input type="file" id="dp-file" multiple ${dropBusy?"disabled":""} style="position:absolute;width:1px;height:1px;opacity:0"></label><span class="muted" id="dp-msg" style="font-size:13px">${navigator.onLine?"Up to 25 MB each":"Needs signal to upload"}</span></div>
+   <div class="actions" style="justify-content:flex-start;align-items:center"><label class="btn primary" style="position:relative">${dropBusy?"Uploading…":"Choose files to upload"}<input type="file" id="dp-file" multiple ${dropBusy?"disabled":""} style="position:absolute;width:1px;height:1px;opacity:0"></label><span class="muted" id="dp-msg" style="font-size:13px">${navigator.onLine?"Up to 200 MB each. Big files take a while on mobile data":"Needs signal to upload"}</span></div>
    ${show.length?`<div class="dlist">${show.map(r=>{const[p,l]=r.wait?["p-scan","Waiting for the register"]:dropPill(r.Status),n=Number(r["Doors in file"])||0;
       return `<div class="row"><span class="pill ${p}" title="${esc(r.Status||"")}">${esc(l)}</span><div><b style="overflow-wrap:anywhere">${esc(String(r.File).split("/").pop())}</b><small>${esc([r.Building,r.Block,n?`${n} door${n===1?"":"s"}`:""].filter(Boolean).join(" · "))}</small></div></div>`}).join("")}</div>`
      :`<span class="muted" style="font-size:13px">${dropLoaded?"Nothing in the drop box"+(jobSel?" for this job":"")+" yet.":"Loading…"}</span>`}`;
@@ -2512,8 +2512,9 @@ function renderDrop(){const btn=$("#btn-drop");if(!DROP){btn.hidden=true;return}
     if(!navigator.onLine){toast("The drop box needs signal to upload");return}
     const building=$("#dp-site").value,block=$("#dp-block")?.value||"";if(!building){toast("Choose the building first");return}
     dropBusy=true;renderDrop();let ok=0;
-    for(const f of fs){try{const path=await DROP.uploadDrop(building,block,f);dropPending.push({file:path,building,block,at:Date.now()});ok++}catch(ex){toast(`${f.name}: ${ex?.message||"couldn't upload"}`)}}
+    for(const f of fs){try{const path=await DROP.uploadDrop(building,block,f,(i,n)=>{const m=$("#dp-msg");if(m)m.textContent=n>1?`Uploading ${f.name}: part ${i+1} of ${n} (keep the app open)`:`Uploading ${f.name}…`});dropPending.push({file:path,building,block,at:Date.now()});ok++}catch(ex){toast(`${f.name}: ${ex?.message||"couldn't upload"}`)}}
     lsSet("fds-drop-pending",dropPending);dropBusy=false;renderDrop();
+    if(fs.some(f=>f.size>20*1024*1024))toast("Big files are split into 20 MB pieces and joined again in Dave's register");
     if(ok){toast(`${ok} file${ok===1?"":"s"} in the drop box. The register updates in a minute or two`);[25000,50000,90000].forEach(t=>setTimeout(loadDrop,t))}};}
 $("#btn-drop").onclick=()=>{const el=$("#dropcard");el.hidden=!el.hidden;if(!el.hidden){renderDrop();loadDrop()}};
 setInterval(()=>{if(DROP&&!$("#dropcard").hidden&&!document.hidden)loadDrop()},30000);
