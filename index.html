@@ -1959,7 +1959,7 @@ function renderDetail(){
   $("#d-close").onclick=()=>{const was=selected;selected=null;renderRegister();if(innerWidth<1100){const tr=[...document.querySelectorAll("#sheet tbody tr")].find(r=>r.dataset.id===was);if(tr)tr.scrollIntoView({block:"center"})}};
   wireFixButtons(el);
   $("#d-pdf").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Building PDF…";
-    try{const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});await drawDoor(pdf,d,6,900);await savePdf(pdf,`Fire Door Report - ${fileSafe(d.site)} - ${fileSafe(d.doorRef)} - ${d.date}.pdf`);}
+    try{const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});await drawDoor(pdf,d,99,1000);await savePdf(pdf,`Fire Door Report - ${fileSafe(d.site)} - ${fileSafe(d.doorRef)} - ${d.date}.pdf`);}
     catch(ex){toast("Couldn't build the PDF: "+(ex?.message||ex))}finally{b.disabled=false;b.textContent="PDF report"}};
   $("#d-qr").onclick=async()=>{try{await savePdf(labelsPdf([rowLabel(d)]),`QR label - ${fileSafe(d.doorRef)}.pdf`,{upload:false})}catch(ex){toast("Couldn't make the label: "+(ex?.message||ex))}};
   $("#d-reinspect").onclick=()=>{const dd=allDoors().find(x=>matchRow(x,d))||rowToDoor(d);openDoor(dd);location.hash="#survey";};
@@ -2205,8 +2205,8 @@ function labelsPdf(items){
 
 /* ---------- PDF reports ---------- */
 async function imgData(p,max,q){try{return(await shrink(await getBlob(p),max,q)).data}catch{return null}}
-function pickReportPhotos(d,n){const ph=d.photos||[],ci=d.scan?.coverageImg||{},picked=[];const add=p=>{if(p&&!picked.includes(p)&&picked.length<n)picked.push(p)};
-  ph.filter(p=>p.shot&&p.shot!=="frame").forEach(add);Object.values(ci).forEach(k=>add(ph.find(p=>pkey(p)===k)));(d.defects||[]).forEach(x=>x.after&&add(x.after));ph.filter(p=>p.shot==="frame").forEach(add);return picked;}
+function pickReportPhotos(d,n,noFrames){const ph=d.photos||[],ci=d.scan?.coverageImg||{},picked=[];const add=p=>{if(p&&!picked.includes(p)&&picked.length<n)picked.push(p)};
+  ph.filter(p=>p.shot&&p.shot!=="frame").forEach(add);Object.values(ci).forEach(k=>add(ph.find(p=>pkey(p)===k)));(d.defects||[]).forEach(x=>x.after&&add(x.after));if(!noFrames)ph.filter(p=>p.shot==="frame").forEach(add);return picked;}
 function pdfHeader(pdf,title){pdf.setFillColor(29,35,32);pdf.rect(0,0,210,24,"F");pdf.setFillColor(179,38,30);pdf.rect(0,24,210,1.2,"F");
   pdf.setTextColor(255,255,255);pdf.setFont("helvetica","bold");pdf.setFontSize(14);pdf.text(title,14,11);
   pdf.setFont("helvetica","normal");pdf.setFontSize(8.5);pdf.text(`Jenner Group · BS 8214:2026 / BM TRADA guidance · Generated ${new Date().toLocaleDateString("en-GB")}`,14,18);}
@@ -2231,7 +2231,7 @@ async function drawDoor(pdf,d,maxPhotos,imgMax){
     y+=1.5}
   pdf.setTextColor(20,20,20);
   if(d.remedial){const t=pdf.splitTextToSize(d.remedial,W-2*M);y+=2;ensure(t.length*4.5+8);pdf.setFont("helvetica","bold");pdf.setFontSize(11);pdf.text("Remedial actions",M,y);y+=6;pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.text(t,M,y);y+=t.length*4.5}
-  const ph=pickReportPhotos(d,maxPhotos);
+  const ph=pickReportPhotos(d,maxPhotos,maxPhotos>8);
   if(ph.length){y+=5;ensure(54);pdf.setFont("helvetica","bold");pdf.setFontSize(11);pdf.text("Photos",M,y);y+=4;let col=0;const bw=58,bh=43.5;
     for(const p of ph){const data=await imgData(p,imgMax,.6);if(!data)continue;if(col===3){col=0;y+=bh+3}ensure(bh+2);
       try{const pr=pdf.getImageProperties(data),sc=Math.min(bw/pr.width,bh/pr.height),w=pr.width*sc,h=pr.height*sc;pdf.addImage(data,"JPEG",M+col*(bw+4)+(bw-w)/2,y+(bh-h)/2,w,h,undefined,"FAST")}catch{}col++}
@@ -2285,7 +2285,7 @@ function rptDefects(d){// [{k,name,defs:[...],rems:[...],note}] for every compon
     return{k,name:COMPMAP[k].name,defs:(d.defectsFound[k]||[]).map(x=>/specify in notes/i.test(x)&&note?note:x),rems:((d.remedialActions||{})[k]||[]).map(x=>/specify in notes/i.test(x)&&note?note:x),note:/specify in notes/i.test([...(d.defectsFound[k]||[]),...((d.remedialActions||{})[k]||[])].join(" "))?"":note}});
   return(d.defects||[]).map(x=>({k:x.k,name:x.q,defs:x.note?[x.note]:[],rems:[],note:""}))}
 
-async function buildSiteReport(list){
+async function buildSiteReport(list,allPhotos){
   const btn=$("#btn-sitepdf");btn.disabled=true;btn.textContent="Building report…";
   try{
     if(!window.jspdf)throw new Error("The PDF tools didn't load. Reload the page");
@@ -2438,8 +2438,8 @@ async function buildSiteReport(list){
       if(notes.length){const L=pdf.splitTextToSize(notes.join("\n\n"),178);need(L.length*3.9+10);font(10.5,"bold");ink();pdf.text("Surveyor notes",M,y);y+=5;font(8.5);pdf.text(L,M,y);y+=L.length*3.9+3}
       if(!defs.length&&!notes.length){need(10);font(9.5);pdf.setTextColor(30,122,75);pdf.text("No defects recorded. Door compliant at the time of inspection.",M,y);y+=6}
       /* photos */
-      const ph=pickReportPhotos(d,small?2:4);
-      if(ph.length){const imgs=[];for(const p of ph){const data=await imgData(p,small?520:760,small?.55:.62);if(data)imgs.push([p,data])}
+      const ph=allPhotos?pickReportPhotos(d,99,true):pickReportPhotos(d,small?2:4);
+      if(ph.length){const imgs=[];for(const p of ph){const data=await imgData(p,small?560:760,small?.5:.62);if(data)imgs.push([p,data])}
         if(imgs.length){const bw2=88,bh2=small?72:62;let py;if(y+bh2+14<=282&&imgs.length<=2){py=y+4}else{py=cont();}
           font(10.5,"bold");ink();pdf.text("Photos",M,py);py+=3;
           imgs.forEach(([p,data],i)=>{const col=i%2;if(i&&!col)py+=bh2+8;if(py+bh2>284){py=cont()+3}
@@ -2449,8 +2449,11 @@ async function buildSiteReport(list){
   }catch(ex){toast("Couldn't build the report: "+(ex?.message||ex))}finally{btn.disabled=false;btn.textContent="Site report (PDF)"}}
 $("#btn-sitepdf").onclick=()=>{const all=uniqueDoors(filtered());if(!all.length){toast("No doors to report on");return}
   const names=[...new Set(all.map(d=>d.site))].sort();
-  if(names.length===1)return buildSiteReport(all);
-  openPick("Report for which site?",[[null,names.map(s=>[s,`${s} (${all.filter(d=>d.site===s).length} door${all.filter(d=>d.site===s).length===1?"":"s"})`])]],"",s=>buildSiteReport(all.filter(d=>d.site===s)));};
+  // ask how many photos: all of them (bigger file) or a few per door (smaller, easier to email)
+  const askPhotos=docs=>{const nPh=docs.reduce((a,d)=>a+pickReportPhotos(d,99,true).length,0);
+    openPick(`Photos in the report (${nPh} taken)`,[[null,[["all",`All ${nPh} photos (bigger file)`],["few","Up to 4 per door (smaller file, easier to email)"]]]],lsGet("fds-rpt-photos","all"),v=>{lsSet("fds-rpt-photos",v);buildSiteReport(docs,v==="all")})};
+  if(names.length===1)return askPhotos(all);
+  openPick("Report for which site?",[[null,names.map(s=>[s,`${s} (${all.filter(d=>d.site===s).length} door${all.filter(d=>d.site===s).length===1?"":"s"})`])]],"",s=>setTimeout(()=>askPhotos(all.filter(d=>d.site===s)),200));};
 
 /* ---------- Dave: approve every compliant door awaiting review in one go ---------- */
 let bulkArm=0;
