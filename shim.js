@@ -274,6 +274,29 @@
     },
   };
 
+  /* ---------- drop box: any file for Dave's door schedules, saved under dropbox/<Building>/<Block>/ ---------- */
+  const clean1 = s => String(s || "").replace(/[\\/:*?"<>|#%]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 80);
+  window.JennerRepo = {
+    maxBytes: 25 * 1024 * 1024,
+    async uploadDrop(building, block, file) {
+      if (!navigator.onLine) throw err("unavailable", "No signal");
+      if (file.size > this.maxBytes) throw err("too_large", "Files over 25 MB are too big to upload from here");
+      const dir = ["dropbox", clean1(building) || "No building", clean1(block)].filter(Boolean).join("/");
+      const name = clean1(file.name) || "file", dot = name.lastIndexOf("."), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : "";
+      const t = await loadTree(true), taken = new Set(t.items.map(x => x.path));
+      let path = `${dir}/${name}`, n = 2;
+      while (taken.has(path)) path = `${dir}/${stem} (${n++})${ext}`;
+      await writeFile(path, await b64.fromBlob(file), `drop box: ${path.slice(8)}`);
+      return path.slice(8);   // path inside dropbox/, as the register lists it
+    },
+    async dropStatus() {
+      const r = await gh("GET", `/contents/out/dropbox.csv?ref=${enc(BRANCH)}`, undefined, { accept: "application/vnd.github.raw" });
+      if (r.status === 404) return "";
+      if (!r.ok) throw err("server", `GitHub error ${r.status}`);
+      return (await r.text()).replace(/^﻿/, "");
+    },
+  };
+
   const caps = { db, assets, downloads };
   window.claude = { use: name => Promise.resolve(caps[name] || null) };
 

@@ -1,7 +1,7 @@
 /* Jenner Fire Door Survey: offline support (GitHub version).
    Keeps the app on the device so it opens with no signal, and loads photos
    from the private data repo using the device's Jenner key. */
-const VERSION = "fds-gh-1fa34e4934";
+const VERSION = "fds-gh-13f4eeb155";
 const BASE = new URL("./", self.location).href;
 const SHELL = ["", "index.html", "config.js", "shim.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(p => BASE + p);
 const LIBS = [
