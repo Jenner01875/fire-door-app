@@ -1892,7 +1892,9 @@ $("#sheet thead").innerHTML="<tr><th class='rn'></th>"+COLS.map(c=>`<th>${c[1]}<
 let jobSel=lsGet("fds-job","");
 function jobRows(){return jobSel?rows.filter(d=>String(d.site||"")===jobSel):rows}
 function filtered(){const q=$("#q").value.toLowerCase(),o=$("#fil-outcome").value,r=$("#fil-review").value,rm=$("#fil-rem").value;
-  return jobRows().filter(d=>(!o||d.outcome===o)&&(!r||d.status===r)&&(!rm||remState(d)===rm)&&(!q||[d.site,d.block,d.doorRef,d.location,d.surveyor,d.group,d.qrTag].join(" ").toLowerCase().includes(q)));}
+  // door-number order whoever surveyed them (2 before 6 before 10, "door 11" with 10 and 21); newest first for repeat surveys of one door
+  const nc=(x,y)=>String(x||"").localeCompare(String(y||""),undefined,{numeric:true,sensitivity:"base"});
+  return jobRows().filter(d=>(!o||d.outcome===o)&&(!r||d.status===r)&&(!rm||remState(d)===rm)&&(!q||[d.site,d.block,d.doorRef,d.location,d.surveyor,d.group,d.qrTag].join(" ").toLowerCase().includes(q))).sort((x,y)=>nc(x.site,y.site)||nc(x.block,y.block)||nc(String(x.doorRef||"").replace(/^door\s*/i,""),String(y.doorRef||"").replace(/^door\s*/i,""))||(newer(x,y)?-1:newer(y,x)?1:0));}
 function cell(d,k){
   if(k==="outcome")return d.outcome==="fail"?`<span class="pill p-fail">Non-compliant</span>`:`<span class="pill p-pass">Compliant</span>`;
   if(k==="status"){const s=STATUS[d.status]||STATUS.submitted;return `<span class="pill ${s[1]}">${s[0]}</span>`;}
