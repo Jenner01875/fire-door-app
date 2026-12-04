@@ -355,7 +355,7 @@ details.outsum > .grid2{margin-top:12px}
 .evcam svg{width:20px;height:20px}
 .evcam img{width:100%;height:100%;object-fit:cover}
 .evcam input{position:absolute;width:1px;height:1px;opacity:0}
-.imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.imgs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .imgtile{position:relative;aspect-ratio:3/4;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;color:var(--fg);font-size:15px;font-weight:400}
 .imgtile svg{width:34px;height:34px}
 .imgtile small{color:var(--muted);font-size:12.5px}
@@ -809,7 +809,7 @@ const MICSVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const GAPS=[["hinge","Hinge side"],["head","Head"],["lock","Lock / leading edge"],["meeting","Meeting stiles"],["threshold","Threshold"]];
 const G12=[["head","Head"],["left","Left jamb"],["right","Right jamb"],["threshold","Threshold"],["meeting","Meeting stiles"]];
 const SHOTS=[["label","Certification label","Close enough to read the text"],["faceA","Door photo 1","Whole door"],["faceB","Door photo 2","Whole door, other side"],["hinge","Hinge edge",""],["lock","Lock edge & latch",""],["head","Head & closer",""],["threshold","Threshold",""]];
-const SHOTNAME={...Object.fromEntries(SHOTS.map(s=>[s[0],s[1]])),evidence:"Evidence photo"};
+const SHOTNAME={...Object.fromEntries(SHOTS.map(s=>[s[0],s[1]])),faceC:"Door photo 3",evidence:"Evidence photo"};
 const ICONS={door:'<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12" r=".8"/>',fire:'<path d="M12 22c4 0 7-2.7 7-7 0-4-3-6-4-9-1.5 2-2.5 3-4 3 0-2-1-4-2-5-2 4-4 6.5-4 11 0 4.3 3 7 7 7z"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',swap:'<path d="M4 8h15l-3-3M20 16H5l3 3"/>',ruler:'<rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 7v4M10 7v3M14 7v4M18 7v3"/>',
  layers:'<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
@@ -891,7 +891,7 @@ function docRecompute(doc){
 function scanFor(k){return state.scan?.items?.[k]||null}
 function conflict(k){const s=scanFor(k);return !!(s&&s.verdict==="fail"&&state.checks[k]==="pass")}
 function certFromEvidence(ev){ev=ev||[];return ev.includes("Manufacturer label identified")?"Manufacturer's label":ev.length?"Other evidence held":"None recorded"}
-function hasDoorMedia(){return state.photos.some(p=>["faceA","faceB","frame"].includes(p.shot))}
+function hasDoorMedia(){return state.photos.some(p=>["faceA","faceB","faceC","frame"].includes(p.shot))}
 function scanReady(){const has=k=>state.photos.some(p=>p.shot===k);return has("frame")||(has("faceA")&&has("faceB"))}
 function numField(id){const v=$("#f-"+id).value;return v===""||isNaN(v)?null:Number(v)}
 function doorFields(d){return{site:d.site,ref:d.doorRef,loc:d.location,group:d.group||"",block:d.block||"",type:d.doorType,rating:d.rating,handing:d.handing||"",width:d.leafWidth??"",width2:d.leafWidth2??"",height:d.leafHeight??"",thick:d.leafThickness??"",height2:d.leafHeight2??"",thick2:d.leafThickness2??"",
@@ -912,7 +912,7 @@ function sameSite(x,name,id){return (!!id&&x.siteId===id)||String(x.site||"").tr
 function matchRow(d,r){return (!!r.doorId&&r.doorId===d.id)||(!!d.qr&&!!r.qrTag&&r.qrTag===d.qr)||keyOf(r)===doorKey(d.site,d.ref)}
 function rowToDoor(r){return{id:"L:"+keyOf(r),legacy:true,site:r.site,siteId:r.siteId||null,ref:r.doorRef,loc:r.location||"",group:r.group||"",block:r.block||"",rating:r.rating||"",type:r.doorType||"",handing:r.handing||"",
   height:r.leafHeight??"",width:r.leafWidth??"",width2:r.leafWidth2??"",thick:r.leafThickness??"",height2:r.leafHeight2??"",thick2:r.leafThickness2??"",material:r.material||"",frame:r.frameMaterial||"",wall:r.wallType||"",features:{...(r.features||{})},featDone:true,
-  evidence:[...(r.evidence||[])],evDone:true,evother:r.evidenceOther||"",photos:(r.photos||[]).filter(p=>p.shot==="faceA"||p.shot==="faceB"||p.shot==="label"),qr:r.qrTag||"",plan:r.plan||null,sched:r.doorSchedule?JSON.parse(JSON.stringify(r.doorSchedule)):{},schedDone:!!r.doorSchedule}}
+  evidence:[...(r.evidence||[])],evDone:true,evother:r.evidenceOther||"",photos:(r.photos||[]).filter(p=>["faceA","faceB","faceC","label"].includes(p.shot)),qr:r.qrTag||"",plan:r.plan||null,sched:r.doorSchedule?JSON.parse(JSON.stringify(r.doorSchedule)):{},schedDone:!!r.doorSchedule}}
 let _ad=null,_adRows=null,_adDoors=null;
 function allDoors(){if(_ad&&_adRows===rows&&_adDoors===doors)return _ad;
   const live=doors.filter(d=>!d.deleted),legacy=uniqueDoors(rows).filter(r=>!doors.some(d=>matchRow(d,r))).map(rowToDoor);
@@ -997,7 +997,7 @@ $("#f-qrscan").addEventListener("change",async e=>{const f=e.target.files[0];e.t
 let delArmD=0,startArm=0;
 function renderDoorPage(){const el=$("#scr-door"),d=findDoor(ui.doorId);if(!d){ui.screen="home";lsSet("fds-ui",ui);renderScreen();return}
   const hist=doorRows(d),last=hist[0],st=siteOf(d),here=!!state.started&&!state.ro&&state.doorId===d.id;
-  const ph=(d.photos||[]).filter(p=>p.shot==="faceA"||p.shot==="faceB");
+  const ph=(d.photos||[]).filter(p=>["faceA","faceB","faceC"].includes(p.shot));
   const kv=[["Block",d.block],["Location",d.loc],["Group",d.group],["Fire rating",rDisp(d.rating)],["Configuration",cfgName(d.type)],["Handing",handName(d.handing)],["Leaf size",dimText(k=>d[k]??"")],
     ["Materials",[d.material&&`${d.material} leaf`,d.frame&&`${d.frame} frame`,d.wall&&`${d.wall} wall`].filter(Boolean).join(", ")],["Special features",featureText(d.features,d.featDone)],["Evidence",d.evDone||(d.evidence||[]).length?evText(d.evidence,d.evother):""],
     ["Floor plan",d.plan?(st?.plans?.[d.plan.idx]?.name||"Placed on a plan"):""]].filter(x=>x[1]);
@@ -1085,7 +1085,7 @@ function edSecs(ed){return[
   {k:"features",label:"Special Features",ic:"star",done:()=>ed.featDone(),val:()=>featureText(ed.feat(),true)},
   {k:"evidence",label:"Evidence",ic:"doc",done:()=>ed.evDone(),val:()=>evText(ed.ev(),ed.get("evother"))},
   {k:"sched",label:"Door Schedule",ic:"ruler",done:()=>ed.schedDone(),val:()=>schedText(ed.sched())},
-  {k:"images",label:"Overall Door Images",ic:"cam",always:1,done:()=>ed.photos().some(p=>p.shot==="faceA"||p.shot==="faceB")},
+  {k:"images",label:"Overall Door Images",ic:"cam",always:1,done:()=>ed.photos().some(p=>["faceA","faceB","faceC"].includes(p.shot))},
   {k:"plan",label:"Floor Plan Location",ic:"map",always:1,done:()=>!!ed.plan()}]}
 const secIdx=k=>edSecs(SED).findIndex(s=>s.k===k);
 function renderEditor(host,ed){const S=edSecs(ed),last=ed.cur<0?S.length-1:Math.min(ed.cur,S.length-1);
@@ -1111,7 +1111,7 @@ function secBody(s,ed,done){const g=ed.get,closeBtn=ed.mode==="survey"&&done&&ed
       ${SCHED.map(row=>{const h=row.map(fld).join("");return h?`<div class="schrow ${row.length>1?"two":""}">${h}</div>`:""}).join("")}
       ${gl?"":`<div class="muted" style="font-size:12.5px">Vision panel details appear when Glazing is ticked in Special Features.</div>`}
       <label class="fld"><span>Comments (additional builder work)</span><textarea data-sch="comments" placeholder="e.g. 300x300 intumescent vent">${esc(sc.comments||"")}</textarea></label>`}
-  if(s.k==="images"){const ph=ed.photos();return `<h3>Overall Door Images</h3><p class="sub">Photos of the entire door (max 2)</p><div class="imgs">${["faceA","faceB"].map((sh,n)=>{const p=ph.find(x=>x.shot===sh);
+  if(s.k==="images"){const ph=ed.photos();return `<h3>Overall Door Images</h3><p class="sub">Photos of the entire door (max 3)</p><div class="imgs">${["faceA","faceB","faceC"].map((sh,n)=>{const p=ph.find(x=>x.shot===sh);
       return `<label class="imgtile ${p?"has":""}">${p?`<img alt="Door image ${n+1}" src="${esc(photoSrc(p))}"><button type="button" class="rm" data-rmimg="${sh}" aria-label="Remove image ${n+1}">✕</button>`:`${ic("cam")}<span>Image ${n+1}</span><small>Tap to capture</small>`}<input type="file" accept="image/*" capture="environment" data-img="${sh}" aria-label="Take door image ${n+1}"></label>`}).join("")}</div>`}
   if(s.k==="plan"){const st=ed.site(),plans=st?.plans||[],pl=ed.plan();
     return `<h3>Floor Plan Location</h3><p class="sub">Optional: place this door on a floor plan</p>${!plans.length?`<div class="planbox">${ic("map")}<b>No floor plans available</b><small>Add floor plans from the site details on the Doors screen</small></div>`
@@ -1873,7 +1873,7 @@ async function submitSurvey(){if(state.ro)return;
   const rec={...(old||{id:"dr_"+uid(),createdAt:doc.updatedAt,createdBy:doc.surveyor}),site,siteId,ref:doc.doorRef,loc:doc.location,group:doc.group,block:doc.block,rating,type:doc.doorType,handing:doc.handing,
     height:$("#f-height").value,width:$("#f-width").value,width2:$("#f-width2").value,thick:$("#f-thick").value,height2:$("#f-height2").value,thick2:$("#f-thick2").value,material:doc.material,frame:doc.frameMaterial,wall:doc.wallType,
     features:JSON.parse(JSON.stringify(features)),featDone:true,evidence:[...doc.evidence],evDone:true,evother:$("#f-evother").value,qr:doc.qrTag||old?.qr||genQr(),plan:state.plan||old?.plan||null,
-    photos:state.photos.filter(p=>p.shot==="faceA"||p.shot==="faceB"||p.shot==="label").map(p=>({...p})),lastSurveyAt:doc.updatedAt,sched:JSON.parse(JSON.stringify(state.sched||{})),schedDone:!!state.schedDone||!!old?.schedDone};
+    photos:state.photos.filter(p=>["faceA","faceB","faceC","label"].includes(p.shot)).map(p=>({...p})),lastSurveyAt:doc.updatedAt,sched:JSON.parse(JSON.stringify(state.sched||{})),schedDone:!!state.schedDone||!!old?.schedDone};
   delete rec.deleted;doc.qrTag=rec.qr;doc.doorId=rec.id;saveDoorRec(rec);
   lsSet("fds-recent-sites",[doc.site,...lsGet("fds-recent-sites",[]).filter(s=>s!==doc.site)].slice(0,8));
   lsSet("fds-recent-surveyors",[doc.surveyor,...lsGet("fds-recent-surveyors",[]).filter(s=>s!==doc.surveyor)].slice(0,4));
