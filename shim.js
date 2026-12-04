@@ -339,11 +339,20 @@
   if ("serviceWorker" in navigator) window.addEventListener("load", async () => {
     let reg; try { reg = await navigator.serviceWorker.register("sw.js"); } catch { return; }
     const hadController = !!navigator.serviceWorker.controller;
+    /* Update by itself when it is safe: just after the app is opened or brought back, with nothing being
+       typed and no photo being taken in the last 2 minutes. Surveys and doors are saved on the phone as you go. */
+    let shownAt = Date.now(), camAt = 0;
+    document.addEventListener("click", e => { const t = e.target; if (t && t.closest && (t.closest('input[type="file"]') || t.closest("label")?.querySelector('input[type="file"]'))) camAt = Date.now(); }, true);
+    document.addEventListener("change", e => { if (e.target && e.target.type === "file") camAt = Date.now(); }, true);
+    const safe = () => { const a = document.activeElement, busy = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !["button", "checkbox", "radio", "file"].includes(a.type)) || a.isContentEditable);
+      return !busy && Date.now() - camAt > 120000 && Date.now() - shownAt < 15000 && document.visibilityState === "visible"; };
     const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { shownAt = Date.now(); check();
+      if (document.getElementById("jupd")) setTimeout(() => { if (safe()) location.reload(); }, 1500); } });   // update waiting from before: take it now
     setInterval(check, 30 * 60 * 1000);
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!hadController || document.getElementById("jupd")) return;     // first install: nothing to refresh
+      if (safe()) { location.reload(); return; }
       const b = document.createElement("button"); b.id = "jupd"; b.type = "button";
       b.textContent = "A new version of Ardeo is ready \u2013 tap to update";
       b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;background:#16191a;color:#fff;border:1px solid #e2461c;border-radius:99px;padding:11px 18px;font:600 14px system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:92vw";
