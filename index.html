@@ -1132,7 +1132,6 @@ function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.n
   const grps=[...new Set(allDoors().filter(d=>sameSite(d,site)).map(d=>d.group).filter(Boolean))].slice(0,6);
   openSheet("Door",`<label class="f">Door ID<input type="text" id="sh-ref" value="${esc(ed.get("ref")||sugg)}" placeholder="e.g. D1"></label>
     ${!ed.get("ref")&&sugg?`<span class="muted" style="font-size:12.5px;margin-top:-4px">Suggested next ID. Change it if the door has its own number.</span>`:""}
-    <div class="fld" id="sh-blockfld"></div>
     <label class="f">Location<input type="text" id="sh-loc" value="${esc(ed.get("loc"))}" placeholder="e.g. Top floor, east wing"></label>
     <div class="chips"><span class="lbl">Floor</span>${FLOORS.map(f=>chip("data-sfl",f,f,false)).join("")}<span class="lbl">Area</span>${AREAS.map(a=>chip("data-sar",a,a,false)).join("")}</div>
     <label class="f">Group <span class="muted" style="font-weight:400">(optional)</span><input type="text" id="sh-grp" value="${esc(ed.get("group"))}" placeholder="e.g. Corridor doors"></label>
@@ -1150,7 +1149,7 @@ function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.n
     fld.querySelectorAll("[data-sbk]").forEach(b=>b.onclick=()=>{selB=selB===b.dataset.sbk?"":b.dataset.sbk;drawBlocks()});
     const add=()=>{const v=$("#sh-newblock").value.trim().replace(/\s+/g," ");if(!v)return;const ex=list.find(x=>x.toLowerCase()===v.toLowerCase());selB=ex||v;if(!ex)addSiteBlock(ed.site(),v);drawBlocks()};
     $("#sh-addblock").onclick=add;$("#sh-newblock").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}}};
-  drawBlocks();body.querySelectorAll("[data-sref]").forEach(b=>b.onclick=()=>{$("#sh-ref").value=b.dataset.sref});
+  body.querySelectorAll("[data-sref]").forEach(b=>b.onclick=()=>{$("#sh-ref").value=b.dataset.sref});
   // daily improvement 1 Dec: floor / area chips keep anything typed (e.g. "Room 12"), a second tap removes the chip, and the chosen ones light up
   const locParts=()=>{const p=$("#sh-loc").value.split(" · ").map(s=>s.trim()).filter(Boolean);return{f:p.find(x=>FLOORS.includes(x))||"",a:p.find(x=>AREAS.includes(x))||"",rest:p.filter(x=>!FLOORS.includes(x)&&!AREAS.includes(x))}};
   const markLoc=()=>{const{f,a}=locParts();body.querySelectorAll("[data-sfl]").forEach(b=>b.classList.toggle("on",b.dataset.sfl===f));body.querySelectorAll("[data-sar]").forEach(b=>b.classList.toggle("on",b.dataset.sar===a))};
@@ -1184,7 +1183,7 @@ function openAdd(door){
   const name=$("#f-site").value.trim();if(!door&&!name){toast("Choose or add the site first");setUi({screen:"home"});return}
   const st=currentSite();let d;
   if(door)d=JSON.parse(JSON.stringify(door));
-  else{d={site:name,siteId:st?.id||null,ref:"",loc:"",group:"",block:lastDoorAt(name,st?.id,null)?.block||"",rating:"",type:"",handing:"",height:"",width:"",width2:"",thick:"",material:"",frame:"",wall:"",features:{},evidence:[],evother:"",photos:[],plan:null,qr:pendingTag||"",sched:{acoustic:"N/A"}};
+  else{d={site:name,siteId:st?.id||null,ref:"",loc:"",group:"",block:"",rating:"",type:"",handing:"",height:"",width:"",width2:"",thick:"",material:"",frame:"",wall:"",features:{},evidence:[],evother:"",photos:[],plan:null,qr:pendingTag||"",sched:{acoustic:"N/A"}};
     const ev=siteEvDefault(name);if(ev){d.evidence=[...ev.evidence];d.evother=ev.other||"";d.evDone=true}}
   E=addEd(d,door?-1:0,!!door);saveAdd();setUi({screen:"add"});window.scrollTo({top:0});
   if(!door)setTimeout(()=>openSec(E,0),200);}
@@ -1194,7 +1193,7 @@ function renderAdd(){if(!E){ui.screen="home";lsSet("fds-ui",ui);renderScreen();r
   $("#ad-site").innerHTML=`${ic("site")}<b>${esc(d.site||"No site")}</b><span class="spc">${esc(st?.postcode||"")}</span>`;
   const prev=!E.edit?lastDoorAt(d.site,d.siteId,d.id):null;
   $("#ad-copy").innerHTML=(d.qr&&!E.edit?`<div class="notice">QR tag <b>${esc(d.qr)}</b> will open this door.</div>`:"")+(prev&&E.cur<=4?`<button type="button" class="copychip" id="ad-copybtn">Same as <b>${esc(prev.ref)}</b>: ${esc([rDisp(prev.rating),cfgName(prev.type),prev.height&&prev.width?`${prev.height}×${prev.width}`:"",prev.material,prev.frame,prev.wall].filter(Boolean).join(" · "))}<br><small>Tap to copy its details. You still set the ID, handing and photos.</small></button>`:"");
-  const cb=$("#ad-copybtn");if(cb)cb.onclick=()=>{["block","rating","type","height","width","width2","thick","material","frame","wall","evother"].forEach(k=>{if(prev[k]!=null&&prev[k]!=="")d[k]=prev[k]});
+  const cb=$("#ad-copybtn");if(cb)cb.onclick=()=>{["rating","type","height","width","width2","thick","material","frame","wall","evother"].forEach(k=>{if(prev[k]!=null&&prev[k]!=="")d[k]=prev[k]});
     d.features=JSON.parse(JSON.stringify(prev.features||{}));d.featDone=true;d.evidence=[...(prev.evidence||[])];d.evDone=true;
     if(prev.sched){const sc=JSON.parse(JSON.stringify(prev.sched));delete sc.comments;d.sched=sc;d.schedDone=!!prev.schedDone}
     const S=edSecs(E);E.cur=!d.ref?0:S.findIndex(s=>s.k==="handing");saveAdd();renderAdd();setTimeout(()=>openSec(E,E.cur),150);};
