@@ -424,6 +424,37 @@ details.outsum > .grid2{margin-top:12px}
 .gdoor.rh .hg{left:auto;right:-4px}
 .gdoor .meet{position:absolute;left:50%;top:5px;bottom:5px;border-left:1.5px solid var(--muted)}
 .gcap{font-size:12px;color:var(--muted);font-weight:600;text-align:center}
+.gdoor.dbl .hg{left:-4px;right:auto} .gdoor.dbl .hg.r{left:auto;right:-4px}
+.gw{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gtag{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.gtag.ok{color:var(--pass)} .gtag.bad{color:var(--fail)}
+.gw.cur .gtag{color:var(--warn);font-weight:800}
+.gw.cur .stp{border-color:var(--warn);border-width:2.5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 30%,transparent)}
+.gguide{border:2px solid var(--warn);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.gg-now{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--warn)}
+.gg-what{font-size:19px;font-weight:800;line-height:1.25}
+.gg-hint{font-size:13.5px;color:var(--muted)}
+.gg-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--warn);vertical-align:-1px}
+.gguide>svg{width:100%;max-width:300px;align-self:center;height:auto;margin:4px 0}
+.gguide .fr{fill:none;stroke:var(--fg);stroke-width:5}
+.gguide .lf{fill:var(--bg);stroke:var(--muted);stroke-width:1.5}
+.gguide .fl{stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4}
+.gguide .hgm{fill:var(--muted)}
+.gguide .lbl{font-size:13px;font-weight:600;fill:var(--muted);text-anchor:middle}
+.gguide .gp{stroke-width:2}
+.gguide .gp.unset{fill:var(--bg);stroke:var(--muted)} .gguide .gp.ok{fill:var(--pass);stroke:var(--pass)} .gguide .gp.bad{fill:var(--fail);stroke:var(--fail)}
+.gguide .gp-cur{fill:var(--warn)}
+.gguide .gp-ring{fill:none;stroke:var(--warn);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:gpulse 1.4s ease-out infinite}
+@keyframes gpulse{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+@media (prefers-reduced-motion:reduce){.gguide .gp-ring{animation:none}}
+.gg-key{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12.5px;color:var(--muted)}
+.gg-key span{display:inline-flex;align-items:center;gap:5px}
+.gp-k{width:10px;height:10px;border-radius:50%;display:inline-block;border:2px solid var(--muted)}
+.gp-k.ok{background:var(--pass);border-color:var(--pass)} .gp-k.bad{background:var(--fail);border-color:var(--fail)}
+.gtip{border-left:4px solid var(--warn);background:var(--warn-bg);border-radius:6px;padding:8px 10px;font-size:13.5px;line-height:1.4}
+.gtip svg{width:15px;height:15px;vertical-align:-2px}
+.gtip.hard{border-left-color:var(--fail);background:var(--fail-bg)}
+.notice.ok{border-color:var(--pass);color:var(--pass);background:var(--pass-bg)}
 .gsides{display:grid;grid-template-columns:1fr 1fr;font-size:12px;color:var(--muted);font-weight:600}
 .gsides span:last-child{text-align:right}
 .stp{display:grid;grid-template-columns:minmax(30px,auto) 1fr minmax(30px,auto);align-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);min-height:46px;min-width:0}
@@ -816,8 +847,8 @@ const gDrop=()=>!!(state.features||{}).dropseal;
 function edgeKey(pos){const rh=$("#f-handing").value==="Right hand";return pos==="left"?(rh?"lock":"hinge"):pos==="right"?(rh?"hinge":"lock"):pos}
 const gapPositions=()=>G12.filter(([p])=>p!=="meeting"||isDouble());
 const gv=(p,i)=>{const a=state.g12?.[p];const v=a?a[i]:null;return v==null||v===""||isNaN(v)?null:Number(v)};
-/* an empty gap box starts at the nearest reading already taken on the same edge, else 3.0 */
-const gStart=(p,i)=>{for(const j of [i-1,i+1,i-2,i+2]){if(j<0||j>2)continue;const v=gv(p,j);if(v!=null)return v}return 3};
+/* an empty gap box always starts at 3.0 */
+const gStart=(p,i)=>3;
 function gapCount(){let n=0,t=0;gapPositions().forEach(([p])=>[0,1,2].forEach(i=>{t++;if(gv(p,i)!=null)n++}));return[n,t]}
 const gapsFilled=()=>{const[n,t]=gapCount();return n===t};
 function syncGaps(){
@@ -1264,15 +1295,51 @@ $("#sv-stop").onclick=()=>{if(Date.now()-stopArm>3500){stopArm=Date.now();toast(
 /* step 2: gap measurements */
 function stepper(pos,i,name){const v=gv(pos,i),k=edgeKey(pos),r=v==null?null:gapResult(k,v,$("#f-rating").value,gDrop());
   return `<div class="stp ${v==null?"unset":r?"ok":"bad"}" data-pos="${pos}" data-i="${i}"><button type="button" data-d="-1" aria-label="${name} ${i+1}: less">−</button><button type="button" class="v" data-d="0" aria-label="${name} ${i+1}: ${v==null?"not measured, tap to set "+gStart(pos,i).toFixed(1):v+" mm"}">${v==null?"–":v.toFixed(1)}</button><button type="button" data-d="1" aria-label="${name} ${i+1}: more">+</button></div>`}
-function renderGapsStep(body){const rating=$("#f-rating").value,dbl=isDouble(),rh=$("#f-handing").value==="Right hand",thr=gapLimit("threshold",rating,gDrop()),iss=gapsFilled()?gapIssues():[];const[n,t]=gapCount();
-  body.innerHTML=`<h3 style="font-size:20px">Gap Measurements</h3><p class="muted" style="margin:0;font-size:14px">Measure gaps around the door in millimetres. Tap a box to fill it (3.0, or the last reading on that edge), then − or + in 0.5 steps. Colours are guides: you decide pass or fail.</p>
-   <div class="gapgrid"><div class="gcap">Head</div><div class="grow3">${[0,1,2].map(i=>stepper("head",i,"Head")).join("")}</div>
-     <div class="gmid"><div class="gcol">${[0,1,2].map(i=>stepper("left",i,rh?"Lock side":"Hinge side")).join("")}</div><div class="gdoor ${rh?"rh":""}" aria-hidden="true">${dbl?'<i class="meet"></i>':""}<b class="hg" style="top:10%"></b><b class="hg" style="top:46%"></b><b class="hg" style="top:82%"></b></div><div class="gcol">${[0,1,2].map(i=>stepper("right",i,rh?"Hinge side":"Lock side")).join("")}</div></div>
-     <div class="gsides"><span>${rh?"Lock side":"Hinge side"}</span><span>${rh?"Hinge side":"Lock side"}</span></div>
-     <div class="grow3">${[0,1,2].map(i=>stepper("threshold",i,"Threshold")).join("")}</div><div class="gcap">Threshold</div>
-     ${dbl?`<div class="gcap" style="margin-top:6px">Meeting stiles: top, middle, bottom</div><div class="grow3">${[0,1,2].map(i=>stepper("meeting",i,"Meeting stile")).join("")}</div>`:""}</div>
+/* once every gap is measured: plain advice for gaps that can be put right by adjusting the door */
+function gapTip(p){if(p==="meeting"&&!isDouble())return"";const rating=$("#f-rating").value,drop=gDrop(),dbl=isDouble();
+  const NM=dbl?{head:"Top gap",left:"Left side",right:"Right side",threshold:"Bottom gap",meeting:"Between the doors"}[p]:{head:"Head (top)",hinge:"Hinge side",lock:"Lock side",threshold:"Threshold (bottom)"}[edgeKey(p)];
+  const TIP={
+   head:{tight:"The door is catching at the top. Tighten any loose hinge screws first. If it still catches, ease the top edge slightly, staying within the door maker's limits and keeping the seals intact.",wide:"The top gap is too big. Adjust the hinges to lift the door slightly, then measure again."},
+   threshold:{tight:"The door is dragging on the floor. Tighten loose hinge screws to lift the door. If it still drags, ease the bottom edge.",wide:"The gap under the door is too big. Adjust the hinges to lower the door, or fit a threshold strip or drop-down seal."},
+   side:{taper:"The gap is uneven from top to bottom, so the door has dropped. Tighten or replace loose hinge screws (longer screws into the frame) and re-set the hinges so the gap is even.",tight:"The door is tight on this side. Adjust the hinges to move the door away from this side. If it still rubs, ease the edge within the door maker's limits.",wide:"The gap is too big on this side. Adjust the hinges to move the door across towards this side, then measure again."},
+   meeting:{taper:"The two doors are out of line. Adjust the hinges on one or both doors so the gap between them is even from top to bottom.",tight:"The doors rub where they meet. Adjust the hinges to open the gap slightly, and check the door selector closes them in the right order.",wide:"The gap between the doors is too big. Adjust the hinges to bring the doors closer together, and check the meeting edge seals are in place."}};
+  const L=gapLimit(edgeKey(p),rating,drop),vals=[0,1,2].map(i=>gv(p,i)).filter(v=>v!=null);if(!vals.length)return"";
+  const mx=Math.max(...vals),mn=Math.min(...vals),tight=mn<L.min,wide=mx>L.max,taper=p!=="head"&&p!=="threshold"&&mx-mn>=1.5;
+  if(!tight&&!wide)return"";
+  if(mx>L.max+2)return `<div class="gtip hard"><b>${esc(NM)}: too far out to fix by adjusting.</b> Record it as remedial work in the next step, e.g. a hardwood lipping or a new door leaf.</div>`;
+  const t=TIP[p==="left"||p==="right"?"side":p],tips=[taper&&t.taper,tight&&t.tight,wide&&!taper&&t.wide].filter(Boolean);
+  return `<div class="gtip"><b>${ic("gear")} How to fix ${esc(NM.toLowerCase())}:</b> ${tips.map(esc).join(" ")} <span class="muted">Then measure again.</span></div>`}
+/* double doors: guide the surveyor one spot at a time, in plain words */
+const GORDER=[["head",0],["head",1],["head",2],["left",0],["left",1],["left",2],["right",0],["right",1],["right",2],["meeting",0],["meeting",1],["meeting",2],["threshold",0],["threshold",1],["threshold",2]];
+const GNAME={head:["Top gap, over the left door","Top gap, in the centre where the doors meet","Top gap, over the right door"],left:["Left side, top","Left side, middle","Left side, bottom"],right:["Right side, top","Right side, middle","Right side, bottom"],meeting:["Between the two doors, top","Between the two doors, middle","Between the two doors, bottom"],threshold:["Bottom gap, under the left door","Bottom gap, in the centre","Bottom gap, under the right door"]};
+const GHINT={head:"The gap between the top of the door and the frame above it.",left:"The gap between the edge of the left door and the frame, on the hinge side.",right:"The gap between the edge of the right door and the frame, on the hinge side.",meeting:"The gap between the two doors where they meet in the middle.",threshold:"The gap between the bottom of the door and the floor (or threshold strip)."};
+const GSHORT={head:["Left door","Centre","Right door"],threshold:["Left door","Centre","Right door"],left:["Top","Middle","Bottom"],right:["Top","Middle","Bottom"],meeting:["Top","Middle","Bottom"]};
+function gState(pos,i){const v=gv(pos,i);return v==null?"unset":gapResult(edgeKey(pos),v,$("#f-rating").value,gDrop())?"ok":"bad"}
+function gNext(){return GORDER.find(([p,i])=>gv(p,i)==null)||null}
+function gTagged(pos,i,name,cur){const on=cur&&cur[0]===pos&&cur[1]===i;return `<div class="gw${on?" cur":""}"><span class="gtag ${gState(pos,i)}">${on?"▶ ":""}${GSHORT[pos][i]}</span>${stepper(pos,i,name)}</div>`}
+function gapGuideDouble(cur){const XY={head:[[97,38],[150,38],[203,38]],left:[[46,72],[46,171],[46,270]],right:[[254,72],[254,171],[254,270]],meeting:[[150,72],[150,171],[150,270]],threshold:[[97,303],[150,303],[203,303]]};
+  const dots=GORDER.map(([p,i])=>{const[x,y]=XY[p][i],on=cur&&cur[0]===p&&cur[1]===i;return on?`<circle class="gp-ring" cx="${x}" cy="${y}" r="15"/><circle class="gp-cur" cx="${x}" cy="${y}" r="8"/>`:`<circle class="gp ${gState(p,i)}" cx="${x}" cy="${y}" r="5.5"/>`}).join("");
+  const hinge=y=>`<rect class="hgm" x="41" y="${y}" width="5" height="18" rx="1"/><rect class="hgm" x="254" y="${y}" width="5" height="18" rx="1"/>`;
+  const[n,t]=gapCount();
+  const head=cur?`<div class="gg-now">Measure next</div><div class="gg-what">${esc(GNAME[cur[0]][cur[1]])}</div><div class="gg-hint">${esc(GHINT[cur[0]])} Look for the <span class="gg-dot"></span> on the picture.</div>`
+    :`<div class="gg-what">✓ All ${t} gaps measured</div><div class="gg-hint">Check any red spots below. Green spots are within the guide.</div>`;
+  return `<div class="gguide">${head}<svg viewBox="0 0 300 320" role="img" aria-label="${cur?esc("Measure next: "+GNAME[cur[0]][cur[1]]):"All gaps measured"}">
+   <rect class="fr" x="36" y="30" width="228" height="276"/><rect class="lf" x="46" y="38" width="102" height="265"/><rect class="lf" x="152" y="38" width="102" height="265"/>
+   <line class="fl" x1="14" y1="306" x2="286" y2="306"/>${hinge(63)}${hinge(162)}${hinge(261)}
+   <text class="lbl" x="97" y="180">Left door</text><text class="lbl" x="203" y="180">Right door</text>${dots}</svg>
+   <div class="gg-key"><span><i class="gp-k ok"></i>OK</span><span><i class="gp-k bad"></i>Outside guide</span><span><i class="gp-k unset"></i>Not measured</span><span>${n} of ${t} done</span></div>
+   <div class="gg-hint" style="text-align:center">Close and latch both doors before measuring.</div></div>`}
+function renderGapsStep(body){const rating=$("#f-rating").value,dbl=isDouble(),cur=dbl?gNext():null,SB=(p,i,n)=>dbl?gTagged(p,i,n,cur):stepper(p,i,n),rh=$("#f-handing").value==="Right hand",thr=gapLimit("threshold",rating,gDrop()),iss=gapsFilled()?gapIssues():[];const[n,t]=gapCount();
+  body.innerHTML=`<h3 style="font-size:20px">Gap Measurements</h3><p class="muted" style="margin:0;font-size:14px">Measure gaps around the door in millimetres. Tap a box to fill it (it starts at 3.0), then − or + in 0.5 steps. Colours are guides: you decide pass or fail.</p>
+   ${dbl?gapGuideDouble(cur):""}
+   <div class="gapgrid"><div class="gcap">${dbl?"Top gap":"Head"}</div><div class="grow3">${[0,1,2].map(i=>SB("head",i,"Head")).join("")}</div>${gapTip("head")}
+     <div class="gmid"><div class="gcol">${[0,1,2].map(i=>SB("left",i,dbl?"Left side":rh?"Lock side":"Hinge side")).join("")}</div><div class="gdoor ${rh?"rh":""} ${dbl?"dbl":""}" aria-hidden="true">${dbl?'<i class="meet"></i>':""}<b class="hg" style="top:10%"></b><b class="hg" style="top:46%"></b><b class="hg" style="top:82%"></b>${dbl?'<b class="hg r" style="top:10%"></b><b class="hg r" style="top:46%"></b><b class="hg r" style="top:82%"></b>':""}</div><div class="gcol">${[0,1,2].map(i=>SB("right",i,dbl?"Right side":rh?"Hinge side":"Lock side")).join("")}</div></div>
+     <div class="gsides"><span>${dbl?"Left side":rh?"Lock side":"Hinge side"}</span><span>${dbl?"Right side":rh?"Hinge side":"Lock side"}</span></div>${gapTip("left")}${gapTip("right")}
+     <div class="grow3">${[0,1,2].map(i=>SB("threshold",i,"Threshold")).join("")}</div><div class="gcap">${dbl?"Bottom gap":"Threshold"}</div>${gapTip("threshold")}
+     ${dbl?`<div class="gcap" style="margin-top:6px">Between the two doors</div><div class="grow3">${[0,1,2].map(i=>SB("meeting",i,"Between the doors")).join("")}</div>${gapTip("meeting")}`:""}</div>
    <div class="muted" style="font-size:13px;text-align:center">${n} of ${t} measured</div>
    ${iss.length?`<div class="notice err">Outside the guide: ${esc(iss.join(", "))}. Gap Measurements will be set to Fault in the next step. You can change it there.</div>`:""}
+   ${gapsFilled()&&!iss.length?`<div class="notice ok">✓ All gaps are within the guide. No adjustment needed.</div>`:""}
    <div class="guide">${ic("ruler")}<div><b>Typical gaps (industry best practice)</b><br>2–4 mm head/jambs · 0–${thr.max} mm threshold${isSmoke(rating)&&!gDrop()?" (smoke door, no drop seal)":""}<br><small>ASDMA / BS 4787-1. The door's own evidence takes precedence.</small></div></div>`;}
 
 /* step 3: component inspections */
