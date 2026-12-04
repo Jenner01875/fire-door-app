@@ -735,8 +735,7 @@ const OLD_SECTIONS=[
   ["closer","Self-closer shuts the door fully from any angle","Leaf engages the latch without slamming"],
   ["latch","Latch or lock works, with intumescent protection to mortices",""],
   ["exit","Exit or panic device works and is certified","Mark N/A if none fitted"],
-  ["holdopen","Hold-open / free-swing devices release on fire alarm","Mark N/A if none fitted"],
-  ["coord","Door selector closes leaves in correct order (double doors)","Mark N/A for single doors"]]},
+  ["holdopen","Hold-open / free-swing devices release on fire alarm","Mark N/A if none fitted"]]},
  {t:"Glazing & vents",code:"E",items:[
   ["glazing","Glazing fire-rated and marked, beads and glazing seals secure","Mark N/A if no vision panel"],
   ["vents","Air-transfer grilles fire-rated and intumescent","Mark N/A if none fitted"]]},
@@ -766,8 +765,7 @@ const FEATCOMPS=[
  ["vents","Air Transfer Grille",["Grille not fire-rated","Grille damaged","Grille blocked"],["Replace the grille","Clear the grille"],"grille"],
  ["smokethr","Dropdown Seal",["Seal not dropping","Seal damaged","Seal missing"],["Adjust the drop seal","Replace the drop seal"],"dropseal"],
  ["letter","Letter Plate",["Letter plate not fire-rated","No intumescent liner","Flap not closing"],["Replace the letter plate","Seal and plate over the opening"],"letter"],
- ["access","Access Control",["Doesn't release","Maglock or strike damaged","Not linked to fire alarm"],["Repair access control","Refer to access control contractor"],"access"],
- ["coord","Door Selector",["Leaves close out of order","Selector missing","Selector damaged"],["Adjust the selector","Fit a door selector"],"double"]];
+ ["access","Access Control",["Doesn't release","Maglock or strike damaged","Not linked to fire alarm"],["Repair access control","Refer to access control contractor"],"access"]];
 const SECTIONS=[{t:"Standard components",code:"A",items:COMPONENTS.map(c=>[c[0],c[1],""])},{t:"Special features",code:"B",items:FEATCOMPS.map(c=>[c[0],c[1],""])}];
 const COMPMAP=Object.fromEntries([...COMPONENTS,...FEATCOMPS].map(c=>[c[0],{k:c[0],name:c[1],defs:c[2],rems:c[3],feat:c[4]||null}]));
 const ALLITEMS=SECTIONS.flatMap(s=>s.items.map(i=>({k:i[0],q:i[1],sec:s.t})));
@@ -1302,7 +1300,7 @@ function gapTip(p){if(p==="meeting"&&!isDouble())return"";const rating=$("#f-rat
    head:{tight:"The door is catching at the top. Tighten any loose hinge screws first. If it still catches, ease the top edge slightly, staying within the door maker's limits and keeping the seals intact.",wide:"The top gap is too big. Adjust the hinges to lift the door slightly, then measure again."},
    threshold:{tight:"The door is dragging on the floor. Tighten loose hinge screws to lift the door. If it still drags, ease the bottom edge.",wide:"The gap under the door is too big. Adjust the hinges to lower the door, or fit a threshold strip or drop-down seal."},
    side:{taper:"The gap is uneven from top to bottom, so the door has dropped. Tighten or replace loose hinge screws (longer screws into the frame) and re-set the hinges so the gap is even.",tight:"The door is tight on this side. Adjust the hinges to move the door away from this side. If it still rubs, ease the edge within the door maker's limits.",wide:"The gap is too big on this side. Adjust the hinges to move the door across towards this side, then measure again."},
-   meeting:{taper:"The two doors are out of line. Adjust the hinges on one or both doors so the gap between them is even from top to bottom.",tight:"The doors rub where they meet. Adjust the hinges to open the gap slightly, and check the door selector closes them in the right order.",wide:"The gap between the doors is too big. Adjust the hinges to bring the doors closer together, and check the meeting edge seals are in place."}};
+   meeting:{taper:"The two doors are out of line. Adjust the hinges on one or both doors so the gap between them is even from top to bottom.",tight:"The doors rub where they meet. Adjust the hinges to open the gap slightly.",wide:"The gap between the doors is too big. Adjust the hinges to bring the doors closer together, and check the meeting edge seals are in place."}};
   const L=gapLimit(edgeKey(p),rating,drop),vals=[0,1,2].map(i=>gv(p,i)).filter(v=>v!=null);if(!vals.length)return"";
   const mx=Math.max(...vals),mn=Math.min(...vals),tight=mn<L.min,wide=mx>L.max,taper=p!=="head"&&p!=="threshold"&&mx-mn>=1.5;
   if(!tight&&!wide)return"";
@@ -1422,7 +1420,7 @@ function precheck(){const B=[],W=[],comps=myComps(),rating=$("#f-rating").value;
   {const un=comps.filter(k=>!state.checks[k]);if(un.length)B.push([un.length===1?`Not inspected: ${COMPMAP[un[0]].name}`:`${un.length} components not inspected`,3,un[0]]);}
   comps.filter(k=>state.checks[k]==="fail").forEach(k=>{if(!(state.defs[k]||[]).length)B.push([`${COMPMAP[k].name}: pick the defects found`,3,k]);if(!(state.rems[k]||[]).length)B.push([`${COMPMAP[k].name}: pick the remedial action`,3,k]);});
   if(isSmoke(rating)&&state.checks.smoke==="na")B.push([`${rDisp(rating)} is smoke-rated: smoke seals can't be N/A`,3,"smoke"]);
-  if(isDouble()&&state.checks.coord==="na")B.push(["Double doors: check the door selector, it can't be N/A",3,"coord"]);
+  
   if(!$("#f-surveyor").value.trim())B.push(["Enter the surveyor name",4,"#f-surveyor"]);
   {const ev=evaluate({...state,comps});if(ev.fails.length&&$("#f-action").value==="none")B.push(["Faults recorded but the action is “None – compliant”",4,"#outsum"]);}
   if(!$("#f-handing").value)W.push(["Handing not recorded",1,"handing"]);
@@ -1694,7 +1692,7 @@ ${names.map((n,i)=>`Image ${i+1}: ${n}`).join("\n")}
 Assess each checklist item using ONLY what is visible in the photos. Rules:
 - Be conservative. If anything visible suggests a defect, verdict "fail" with the evidence and image number.
 - Give "pass" only when the relevant area is clearly visible and clearly fine; otherwise "not_visible". Never guess a pass.
-- Items closer, latch, holdopen, coord, access and smokethr need a physical test: give "needs_test" unless a defect is plainly visible (e.g. closer arm detached, door wedged, selector missing), which is "fail".
+- Items closer, latch, holdopen, access and smokethr need a physical test: give "needs_test" unless a defect is plainly visible (e.g. closer arm detached, door wedged, selector missing), which is "fail".
 - Use "na" only when the item is clearly not fitted (e.g. no vision panel, no vents, no hold-open device, single door for coord).
 - Do not state gap sizes as measurements. If a gap looks clearly larger than about 4 mm (or a threshold gap larger than about 10 mm), add it to issues.
 - Note anything else a fire door inspector would flag (e.g. painted-over seals, missing screws, non-fire-rated ironmongery, holes from removed fittings, damaged glazing beads, gaps around the frame, door wedge, missing signage, kick plates over 1/3 leaf height without evidence).
@@ -2329,7 +2327,7 @@ async function savePdf(pdf,filename,opts={}){
 $("#btn-labels").onclick=async()=>{const list=filtered();if(!list.length){toast("No doors to label. Clear the filters or add inspections");return}
   try{await savePdf(labelsPdf(uniqueDoors(list).map(rowLabel)),`QR labels - ${fileSafe($("#q").value||"all doors")} - ${today()}.pdf`,{upload:false})}catch(ex){toast("Couldn't make labels: "+(ex?.message||ex))}};
 /* ---------- site report: cover, contents, executive summary, scope, door overview, materials, then a page per door ---------- */
-const RPT_COLS=[["gapsck","Gaps"],["leaf","Leaf"],["frame","Frame"],["intu","Intumescent"],["smoke","Smoke seals"],["hinges","Hinges"],["closer","Closer"],["latch","Lock / latch"],["nonessential","Handles"],["signage","Signage"],["glazing","Glazing"],["stopping","Linear gap seal"],["smokethr","Drop seal"],["vents","Air grille"],["holdopen","Hold-open"],["letter","Letter plate"],["access","Access control"],["coord","Door selector"],["wall","Wall construction"]];
+const RPT_COLS=[["gapsck","Gaps"],["leaf","Leaf"],["frame","Frame"],["intu","Intumescent"],["smoke","Smoke seals"],["hinges","Hinges"],["closer","Closer"],["latch","Lock / latch"],["nonessential","Handles"],["signage","Signage"],["glazing","Glazing"],["stopping","Linear gap seal"],["smokethr","Drop seal"],["vents","Air grille"],["holdopen","Hold-open"],["letter","Letter plate"],["access","Access control"],["wall","Wall construction"]];
 const RPT_ST={pass:["C","Compliant",[30,122,75]],fail:["N","Non-compliant",[179,38,30]],nv:["NV","Not visible",[196,104,10]],na:["N/A","N/A",[110,116,112]]};
 // What each common defect means, in plain words, for the client reading the report
 const DEFDESC={"Gaps too large":"The gap between leaf and frame is larger than the guide for this door. Fire and smoke can pass through before the seals react.",
