@@ -26,74 +26,89 @@
   color-scheme:dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:5;background:#1d2320;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+header{position:sticky;top:0;z-index:5;background:#1d2320;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
 header img{width:34px;height:34px;border-radius:8px}
-header h1{margin:0;font:700 19px var(--f-display);letter-spacing:.01em;flex:1}
+header h1{margin:0;font:700 19px var(--f-display);letter-spacing:.01em;flex:1;min-width:0}
 header small{display:block;font:400 12px var(--f-body);color:#b9c1bc}
-main{max-width:1180px;margin:0 auto;padding:16px}
-.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:var(--r);padding:7px 12px;cursor:pointer}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:var(--r);padding:7px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.btn.danger{color:var(--fail)}
 header .btn{background:transparent;color:#fff;border-color:#4a544f}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
-.tile b{display:block;font:700 28px/1.1 var(--f-display)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile b{display:block;font:700 26px/1.1 var(--f-display)}
 .tile span{color:var(--muted);font-size:13px}
 .tile.on{outline:2px solid var(--accent);outline-offset:-1px}
 .tile.bad b{color:var(--fail)}.tile.warn b{color:var(--warn)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .bar input[type=search]{flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg)}
-select,input,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
+.bar select{width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:4px 11px;cursor:pointer}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .chip i{font-style:normal;color:var(--muted);margin-left:4px}.chip.on i{color:inherit;opacity:.7}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
-.job{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--na);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
-.job.attn{border-left-color:var(--fail)}.job.mid{border-left-color:var(--warn)}.job.ok{border-left-color:var(--pass)}.job.done{opacity:.75}
-.job h2{margin:0;font:700 18px/1.2 var(--f-display)}
-.job .sub{color:var(--muted);font-size:13px}
-.job .sub a{color:inherit}
-.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:grid;grid-template-columns:110px minmax(150px,1.4fr) minmax(130px,1.2fr) 150px 140px 130px 120px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);border-left:4px solid transparent;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--sunk)}
+.row.head{cursor:default;background:var(--sunk);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;border-left-color:transparent}
+.row.attn{border-left-color:var(--fail)}.row.mid{border-left-color:var(--warn)}.row.ok{border-left-color:var(--pass)}
+.jn{font:700 16px var(--f-display)}
+.site b{display:block}.sub{color:var(--muted);font-size:13px}
+.sub a{color:inherit}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--na-bg);color:var(--na)}
-.s-Surveying,.s-Booked{background:var(--scan-bg);color:var(--scan)}
-.s-Awaiting{background:var(--warn-bg);color:var(--warn)}
-.s-Report,.s-Quote{background:var(--scan-bg);color:var(--scan)}
-.s-Remedial{background:var(--fail-bg);color:var(--fail)}
-.s-Complete{background:var(--pass-bg);color:var(--pass)}
+.s-Surveying,.s-Booked,.s-Report,.s-Quote{background:var(--scan-bg);color:var(--scan)}
+.s-Awaiting,.s-In{background:var(--warn-bg);color:var(--warn)}
+.s-Remedial,.s-Not{background:var(--fail-bg);color:var(--fail)}
+.s-Complete,.s-Made,.s-Sent{background:var(--pass-bg);color:var(--pass)}
+.s-NotStarted{background:var(--na-bg);color:var(--na)}
 .auto{font-weight:400;opacity:.75}
-.prog{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden;display:flex}
-.prog i{display:block;height:100%}
-.prog .c{background:var(--pass)}.prog .n{background:var(--fail)}.prog .r{background:var(--warn)}
-.progl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.prog{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden;display:flex;margin-top:4px}
+.prog i{display:block;height:100%}.prog .c{background:var(--pass)}.prog .n{background:var(--fail)}.prog .r{background:var(--warn)}
+.flags{display:flex;flex-wrap:wrap;gap:4px}
+.flag{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--fail-bg);color:var(--fail)}
+.flag.w{background:var(--warn-bg);color:var(--warn)}
+.empty,.msg{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
+.unlinked{margin-top:18px}
+.unlinked h3{font:700 15px var(--f-display);margin:0 0 6px}
+.unlinked .chip{background:var(--surface)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--surface);color:var(--fg);width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:90vh}
+.dlg h2{margin:0;font:700 20px var(--f-display)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.fgrid .full{grid-column:1/-1}
+textarea{min-height:64px;resize:vertical}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .stats div{background:var(--sunk);border-radius:6px;padding:6px 2px}
 .stats b{display:block;font:700 18px var(--f-display)}.stats span{font-size:11px;color:var(--muted)}
 .stats .bad b{color:var(--fail)}.stats .warn b{color:var(--warn)}.stats .good b{color:var(--pass)}
-.flags{display:flex;flex-wrap:wrap;gap:6px}
-.flag{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--fail-bg);color:var(--fail)}
-.flag.w{background:var(--warn-bg);color:var(--warn)}.flag.i{background:var(--scan-bg);color:var(--scan)}
-.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
-.meta dt{color:var(--muted)}.meta dd{margin:0}
-details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600}
-.edit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.edit label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
-.edit .full{grid-column:1/-1}
-.edit textarea{min-height:60px;resize:vertical}
-.note{font-size:13px;background:var(--sunk);border-radius:6px;padding:7px 9px;white-space:pre-wrap}
-.empty,.msg{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acts .sp{flex:1}
 .keybox{max-width:420px;margin:40px auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px}
 .keybox h2{margin:0;font:700 20px var(--f-display)}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2320;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:9}
-@media (max-width:520px){.grid{grid-template-columns:1fr}main{padding:12px}.edit{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2320;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:99}
+@media (max-width:900px){
+  .row.head{display:none}
+  .row{grid-template-columns:auto 1fr auto;grid-template-areas:"jn site st" "loc loc ds" "pr pr pr" "fl fl fl";gap:4px 10px}
+  .c-jn{grid-area:jn}.c-site{grid-area:site}.c-st{grid-area:st;justify-self:end}.c-loc{grid-area:loc}.c-ds{grid-area:ds;justify-self:end}.c-pr{grid-area:pr}.c-fl{grid-area:fl}
+  .c-fl:empty,.c-loc:empty{display:none}
+  .c-ds::before{content:"Schedule ";color:var(--muted);font-size:12px}
+}
+@media (max-width:520px){main{padding:12px}.fgrid{grid-template-columns:1fr}header .btn.hide-s{display:none}}
 </style>
 </head><body>
 <header>
   <img src="icon-192.png" alt="">
   <h1>Fire Door Jobs Hub<small id="upd">Loading…</small></h1>
-  <a class="btn" href="./">Survey app</a>
+  <a class="btn hide-s" href="./">Survey app</a>
   <button class="btn" id="refresh">Refresh</button>
 </header>
 <main>
@@ -109,32 +124,62 @@ th{color:var(--muted);font-weight:600}
   <div id="hub" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="bar">
-      <input type="search" id="q" placeholder="Search jobs, clients, postcodes…">
+      <input type="search" id="q" placeholder="Search job no., site, location, lead…">
       <select id="sort" aria-label="Sort">
+        <option value="jobno">Job number</option>
         <option value="attn">Needs attention first</option>
         <option value="recent">Most recent activity</option>
-        <option value="name">Name A–Z</option>
         <option value="target">Target date</option>
       </select>
+      <button class="btn primary" id="newjob">+ New job</button>
     </div>
     <div class="chips" id="chips"></div>
-    <div class="grid" id="grid"></div>
+    <div class="list" id="list"></div>
+    <div class="unlinked" id="unlinked"></div>
   </div>
   <div class="msg" id="msg" hidden></div>
 </main>
+
+<dialog id="dlg"><form class="dlg" id="jobform" method="dialog">
+  <h2 id="dlgtitle">Job</h2>
+  <div id="live"></div>
+  <div class="fgrid">
+    <label>Job number<input name="jobNo" required placeholder="e.g. J-2041"></label>
+    <label>Site (as named in the survey app)<input name="site" list="sitelist" required placeholder="e.g. Keynes College"></label>
+    <label class="full">Site location<input name="location" placeholder="Address or postcode, e.g. Giles Lane, Canterbury CT2 7NP"></label>
+    <label>Status<select name="stage"></select></label>
+    <label>Door schedule made<select name="schedule"></select></label>
+    <label>Lead<input name="lead" placeholder="e.g. Andy"></label>
+    <label>Client<input name="client" placeholder="e.g. University of Kent"></label>
+    <label>Start date<input type="date" name="start"></label>
+    <label>Target date<input type="date" name="target"></label>
+    <label class="full">Notes<textarea name="notes" placeholder="Access, keys, next steps…"></textarea></label>
+  </div>
+  <datalist id="sitelist"></datalist>
+  <div class="sub" id="dlgmeta"></div>
+  <div class="acts"><button type="button" class="btn danger" id="del">Delete job</button><span class="sp"></span>
+    <button type="button" class="btn" id="cancel">Cancel</button><button class="btn primary" id="save">Save</button></div>
+</form></dialog>
+
 <script>
 (() => {
+/* The hub keeps its jobs in their own file (hub/jobs.json) in the data repo.
+   It only READS the register's output files, and never writes to db/, so it adds nothing to the Live register. */
 const CONF = window.JENNER_GH || {};
 const API = (CONF.api || "https://api.github.com").replace(/\/$/, ""), BRANCH = CONF.branch || "main";
 const RP = `${API}/repos/${encodeURIComponent(CONF.owner || "")}/${encodeURIComponent(CONF.repo || "")}`;
 const KEY = "jgh-key", JOBS = "hub/jobs.json";
 const STAGES = ["Not started", "Booked", "Surveying", "Awaiting review", "Report sent", "Quote sent", "Remedial works", "Complete", "On hold"];
+const SCHED = ["Not made", "In progress", "Made", "Sent to client"];
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const today = new Date().toISOString().slice(0, 10);
 const fmtD = d => { if (!d) return "—"; const t = new Date(d + (d.length === 10 ? "T00:00:00" : "")); return isNaN(t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const getKey = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
 const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+const nc = (a, b) => String(a || "").localeCompare(String(b || ""), "en", { numeric: true, sensitivity: "base" });
+const pillCls = s => "s-" + String(s).replace(/^Not started$/, "NotStarted").split(" ")[0];
 const b64 = { enc: s => { const u = new TextEncoder().encode(s); let b = ""; for (const x of u) b += String.fromCharCode(x); return btoa(b); },
               dec: s => new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g, "")), c => c.charCodeAt(0))) };
 
@@ -167,77 +212,82 @@ $("#keyform").onsubmit = async e => {
 };
 
 /* ---------- data ---------- */
-let jobs = [], meta = {}, metaSha = null, filt = { stage: "All", tile: null };
+let store = { jobs: {} }, sha = null, live = {}, jobs = [], filt = { stage: "All", tile: null };
 const n = v => +v || 0;
-function autoStage(j) {
-  if (!j.surveyed) return j.scheduled ? "Booked" : "Not started";
-  if (j.awaiting) return "Awaiting review";
-  if (j.openDefects) return "Remedial works";
-  if (j.scheduled && j.surveyed < j.scheduled) return "Surveying";
+async function readStore() {
+  const r = await gh("GET", `/contents/${JOBS}?ref=${BRANCH}`);
+  if (r.status === 404) { store = { jobs: {} }; sha = null; return; }
+  if (!r.ok) throw new Error("store"); const j = await r.json(); sha = j.sha;
+  let d = {}; try { d = JSON.parse(b64.dec(j.content || "")) || {}; } catch {}
+  if (!d.jobs) {   // first version of the hub kept one entry per site name: turn those into jobs
+    const jobs = {}; for (const [site, m] of Object.entries(d)) jobs["j_" + Math.random().toString(36).slice(2, 10)] = { jobNo: "", site, ...m };
+    d = { jobs };
+  }
+  store = d;
+}
+function siteStats(name) {
+  const k = norm(name), s = live.sites.find(r => norm(r.Site) === k);
+  const dd = live.defs.filter(r => norm(r.Site) === k), rr = live.reg.filter(r => norm(r.Site) === k);
+  const sched = new Set(live.sched.filter(r => norm(r.Site) === k).map(r => (r.Block || "") + "|" + (r["Door ref"] || "")));
+  const drop = live.drop.filter(r => norm(r.Building) === k);
+  const nexts = rr.map(r => r["Next inspection due"]).filter(Boolean).sort();
+  return { found: !!s || sched.size > 0, postcode: s?.Postcode || "", address: s?.Address || "", client: s?.Client || "", map: s?.Map || "",
+    surveyed: n(s?.["Doors surveyed"]), compliant: n(s?.Compliant), noncomp: n(s?.["Non-compliant"]), awaiting: n(s?.["Awaiting review"]), last: s?.["Last inspection"] || "",
+    scheduled: sched.size, defects: dd, high: dd.filter(r => /high|urgent|immediate/i.test(r.Priority)).length, overdue: dd.filter(r => r.Due && r.Due < today).length,
+    dropFiles: drop, toConvert: drop.filter(r => /needs converting/i.test(r.Status)).length, nextDue: nexts[0] || "",
+    blocks: [...new Set(rr.map(r => r.Block).filter(Boolean))] };
+}
+function autoStage(st) {
+  if (!st.surveyed) return st.scheduled ? "Booked" : "Not started";
+  if (st.awaiting) return "Awaiting review";
+  if (st.defects.length) return "Remedial works";
+  if (st.scheduled && st.surveyed < st.scheduled) return "Surveying";
   return "Report sent";
 }
-async function readMeta() {
-  const r = await gh("GET", `/contents/${JOBS}?ref=${BRANCH}`);
-  if (r.status === 404) { meta = {}; metaSha = null; return; }
-  if (!r.ok) throw new Error("meta"); const j = await r.json(); metaSha = j.sha;
-  try { meta = JSON.parse(b64.dec(j.content || "")) || {}; } catch { meta = {}; }
-}
+const autoSched = st => st.scheduled ? "Made" : st.toConvert ? "In progress" : "Not made";
+
 async function load() {
   if (!CONF.owner) { $("#msg").hidden = false; $("#msg").textContent = "This hub isn't linked to the Jenner data store."; return; }
   if (!getKey()) return askKey();
   $("#upd").textContent = "Loading…";
   try {
     const [s, d, sc, db, rg] = await Promise.all(["sites", "defects", "schedule", "dropbox", "register"].map(x => raw(`out/${x}.csv`)));
-    await readMeta();
-    const sites = parseCsv(s).filter(r => r.Site && r.Site !== "No sites yet");
-    const defs = parseCsv(d).filter(r => r.Site && r.Defect !== "No defects recorded");
-    const sched = parseCsv(sc).filter(r => r.Site && r.Site !== "No door schedules yet");
-    const drop = parseCsv(db).filter(r => r.File);
-    const reg = parseCsv(rg).filter(r => r.Site && r.Site !== "No inspections yet");
-    const names = new Set(sites.map(r => r.Site)); sched.forEach(r => names.add(r.Site));
-    jobs = [...names].map(name => {
-      const st = sites.find(r => r.Site === name) || {};
-      const dd = defs.filter(r => r.Site === name), rr = reg.filter(r => r.Site === name);
-      const sk = new Set(sched.filter(r => r.Site === name).map(r => (r.Block || "") + "|" + (r["Door ref"] || "")));
-      const dropFiles = drop.filter(r => r.Building === name);
-      const nexts = rr.map(r => r["Next inspection due"]).filter(Boolean).sort();
-      const j = { name, client: st.Client || "", address: st.Address || "", postcode: st.Postcode || "", map: st.Map || "",
-        surveyed: n(st["Doors surveyed"]), compliant: n(st.Compliant), noncomp: n(st["Non-compliant"]), awaiting: n(st["Awaiting review"]),
-        last: st["Last inspection"] || "", scheduled: sk.size, defects: dd,
-        openDefects: dd.length, high: dd.filter(r => /high|urgent|immediate/i.test(r.Priority)).length,
-        overdue: dd.filter(r => r.Due && r.Due < today).length,
-        toConvert: dropFiles.filter(r => /needs converting/i.test(r.Status)).length, dropFiles,
-        blocks: [...new Set(rr.map(r => r.Block).filter(Boolean))], surveyors: [...new Set(rr.map(r => r.Surveyor).filter(Boolean))],
-        nextDue: nexts[0] || "" };
-      const m = meta[name] || {};
-      j.stage = m.stage || autoStage(j); j.isAuto = !m.stage; j.m = m;
-      j.score = (j.stage === "Complete" ? -100 : 0) + j.overdue * 5 + j.high * 3 + j.awaiting * 2 + j.toConvert + (m.target && m.target < today && j.stage !== "Complete" ? 6 : 0);
-      j.recent = [m.updatedAt || "", j.last].sort().pop();
+    await readStore();
+    live = { sites: parseCsv(s).filter(r => r.Site && r.Site !== "No sites yet"), defs: parseCsv(d).filter(r => r.Site && r.Defect !== "No defects recorded"),
+      sched: parseCsv(sc).filter(r => r.Site && r.Site !== "No door schedules yet"), drop: parseCsv(db).filter(r => r.File), reg: parseCsv(rg).filter(r => r.Site && r.Site !== "No inspections yet") };
+    jobs = Object.entries(store.jobs || {}).map(([id, m]) => {
+      const st = siteStats(m.site);
+      const j = { id, ...m, st, stageShown: m.stage || autoStage(st), stageAuto: !m.stage, schedShown: m.schedule || autoSched(st), schedAuto: !m.schedule,
+        locShown: m.location || [st.address, st.postcode].filter(Boolean).join(", "), clientShown: m.client || st.client };
+      j.score = (j.stageShown === "Complete" ? -100 : 0) + st.overdue * 5 + st.high * 3 + st.awaiting * 2 + st.toConvert + (m.target && m.target < today && j.stageShown !== "Complete" ? 6 : 0);
+      j.recent = [m.updatedAt || "", st.last].sort().pop();
       return j;
     });
     $("#keyarea").hidden = true; $("#msg").hidden = true; $("#hub").hidden = false;
-    $("#upd").textContent = "Updated " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " · " + jobs.length + " jobs";
+    $("#upd").textContent = "Updated " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " · " + jobs.length + " job" + (jobs.length === 1 ? "" : "s");
+    $("#sitelist").innerHTML = live.sites.map(r => `<option value="${esc(r.Site)}">`).join("");
     render();
   } catch (e) {
     if (e.message === "key") return;
     $("#upd").textContent = navigator.onLine ? "Couldn't load" : "No signal";
-    if (!jobs.length) { $("#msg").hidden = false; $("#msg").textContent = navigator.onLine ? "Couldn't reach the register. Tap Refresh to try again." : "No signal. The hub needs a connection to show live job status."; }
+    if (!jobs.length) { $("#msg").hidden = false; $("#msg").textContent = navigator.onLine ? "Couldn't reach the data store. Tap Refresh to try again." : "No signal. The hub needs a connection to show live job status."; }
   }
 }
 
 /* ---------- render ---------- */
+const active = j => !["Complete", "On hold"].includes(j.stageShown);
 const TILES = [
-  ["active", "Active jobs", j => !["Complete", "On hold"].includes(j.stage), ""],
-  ["awaiting", "Doors awaiting review", null, "warn", j => j.awaiting],
-  ["high", "High-priority defects", null, "bad", j => j.high],
-  ["overdue", "Overdue remedials", null, "bad", j => j.overdue],
-  ["convert", "Drop box files to convert", null, "warn", j => j.toConvert],
-  ["surveyed", "Doors surveyed", null, "", j => j.surveyed],
+  ["active", "Active jobs", active, ""],
+  ["nosched", "Door schedule not made", j => active(j) && /^Not made$/.test(j.schedShown), "warn"],
+  ["awaiting", "Jobs with doors to review", j => j.st.awaiting, "warn"],
+  ["defects", "Jobs with high-priority or overdue defects", j => j.st.high || j.st.overdue, "bad"],
+  ["late", "Past target date", j => j.target && j.target < today && j.stageShown !== "Complete", "bad"],
+  ["done", "Complete", j => j.stageShown === "Complete", ""],
 ];
 function render() {
   const tiles = $("#tiles"); tiles.innerHTML = "";
-  for (const [id, label, test, cls, sum] of TILES) {
-    const v = test ? jobs.filter(test).length : jobs.reduce((a, j) => a + sum(j), 0);
+  for (const [id, label, test, cls] of TILES) {
+    const v = jobs.filter(test).length;
     const b = document.createElement("button"); b.className = "tile " + (v && cls ? cls : "") + (filt.tile === id ? " on" : "");
     b.innerHTML = `<b>${v}</b><span>${esc(label)}</span>`;
     b.onclick = () => { filt.tile = filt.tile === id ? null : id; render(); };
@@ -245,82 +295,106 @@ function render() {
   }
   const chips = $("#chips"); chips.innerHTML = "";
   for (const s of ["All", ...STAGES]) {
-    const c = s === "All" ? jobs.length : jobs.filter(j => j.stage === s).length;
+    const c = s === "All" ? jobs.length : jobs.filter(j => j.stageShown === s).length;
     if (s !== "All" && !c) continue;
     const b = document.createElement("button"); b.className = "chip" + (filt.stage === s ? " on" : "");
     b.innerHTML = `${esc(s)}<i>${c}</i>`; b.onclick = () => { filt.stage = s; render(); }; chips.append(b);
   }
-  const q = $("#q").value.trim().toLowerCase();
-  const tileTest = { active: j => !["Complete", "On hold"].includes(j.stage), awaiting: j => j.awaiting, high: j => j.high, overdue: j => j.overdue, convert: j => j.toConvert, surveyed: j => j.surveyed }[filt.tile] || (() => true);
-  const sort = $("#sort").value;
-  const list = jobs.filter(j => (filt.stage === "All" || j.stage === filt.stage) && tileTest(j) &&
-      (!q || [j.name, j.client, j.postcode, j.address, j.m.lead, j.stage].join(" ").toLowerCase().includes(q)))
-    .sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "recent" ? (b.recent || "").localeCompare(a.recent || "")
-      : sort === "target" ? (a.m.target || "9999").localeCompare(b.m.target || "9999") : (b.score - a.score) || a.name.localeCompare(b.name));
-  const grid = $("#grid"); grid.innerHTML = "";
-  if (!list.length) { grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${jobs.length ? "No jobs match." : "No jobs yet. Jobs appear here once a site is added in the survey app."}</div>`; return; }
-  list.forEach(j => grid.append(card(j)));
+  const q = norm($("#q").value), sort = $("#sort").value;
+  const tileTest = (TILES.find(t => t[0] === filt.tile) || [])[2] || (() => true);
+  const list = jobs.filter(j => (filt.stage === "All" || j.stageShown === filt.stage) && tileTest(j) &&
+      (!q || norm([j.jobNo, j.site, j.locShown, j.clientShown, j.lead, j.stageShown].join(" ")).includes(q)))
+    .sort((a, b) => sort === "recent" ? nc(b.recent, a.recent) : sort === "target" ? nc(a.target || "9999", b.target || "9999")
+      : sort === "attn" ? (b.score - a.score) || nc(a.jobNo, b.jobNo) : nc(a.jobNo, b.jobNo) || nc(a.site, b.site));
+  const box = $("#list"); box.innerHTML = "";
+  if (!list.length) {
+    box.innerHTML = `<div class="empty">${jobs.length ? "No jobs match." : "No jobs yet. Tap <b>+ New job</b> to add your first one."}</div>`;
+  } else {
+    box.insertAdjacentHTML("beforeend", `<div class="row head"><span>Job no.</span><span>Site</span><span>Location</span><span>Status</span><span>Door schedule</span><span>Doors surveyed</span><span>Target</span></div>`);
+    list.forEach(j => box.append(row(j)));
+  }
+  // sites in the survey app that no job points at yet
+  const linked = new Set(jobs.map(j => norm(j.site)));
+  const loose = [...new Set([...live.sites.map(r => r.Site), ...live.sched.map(r => r.Site)])].filter(s => !linked.has(norm(s))).sort(nc);
+  $("#unlinked").innerHTML = loose.length ? `<h3>Sites in the survey app without a job number (${loose.length})</h3><div class="chips">${loose.map(s => `<button class="chip" data-site="${esc(s)}">+ ${esc(s)}</button>`).join("")}</div>` : "";
+  $("#unlinked").querySelectorAll("[data-site]").forEach(b => b.onclick = () => openJob(null, b.dataset.site));
 }
-function card(j) {
-  const el = document.createElement("article");
-  const level = j.stage === "Complete" ? "done ok" : (j.overdue || j.high) ? "attn" : (j.awaiting || j.toConvert || j.openDefects) ? "mid" : j.surveyed ? "ok" : "";
-  el.className = "job " + level;
-  const total = Math.max(j.scheduled, j.surveyed), pc = x => total ? (x / total * 100).toFixed(1) + "%" : "0";
-  const rev = Math.min(j.awaiting, j.surveyed), comp = j.compliant, nc = j.noncomp;
+function row(j) {
+  const st = j.st, el = document.createElement("div");
+  el.className = "row " + (j.stageShown === "Complete" ? "ok" : (st.overdue || st.high || (j.target && j.target < today)) ? "attn" : (st.awaiting || st.toConvert || st.defects.length) ? "mid" : st.surveyed ? "ok" : "");
+  const total = Math.max(st.scheduled, st.surveyed), pc = x => total ? (x / total * 100).toFixed(1) + "%" : "0";
   const flags = [];
-  if (j.overdue) flags.push(`<span class="flag">${j.overdue} remedial${j.overdue > 1 ? "s" : ""} overdue</span>`);
-  if (j.high) flags.push(`<span class="flag">${j.high} high priority</span>`);
-  if (j.awaiting) flags.push(`<span class="flag w">${j.awaiting} awaiting review</span>`);
-  if (j.toConvert) flags.push(`<span class="flag w">${j.toConvert} drop box file${j.toConvert > 1 ? "s" : ""} to convert</span>`);
-  if (j.m.target && j.m.target < today && j.stage !== "Complete") flags.push(`<span class="flag">Past target date</span>`);
-  if (j.nextDue && j.nextDue < today) flags.push(`<span class="flag w">Re-inspection due</span>`);
-  const sub = [j.client, j.postcode].filter(Boolean).map(esc).join(" · ");
-  const mapLink = /^https:\/\//.test(j.map) ? ` · <a href="${esc(j.map)}" target="_blank" rel="noopener">Map</a>` : "";
+  if (st.overdue) flags.push(`<span class="flag">${st.overdue} overdue</span>`);
+  if (st.high) flags.push(`<span class="flag">${st.high} high priority</span>`);
+  if (st.awaiting) flags.push(`<span class="flag w">${st.awaiting} to review</span>`);
+  if (st.toConvert) flags.push(`<span class="flag w">${st.toConvert} drop box to convert</span>`);
+  if (!st.found) flags.push(`<span class="flag w">No survey data yet</span>`);
+  const map = /^https:\/\//.test(st.map) ? ` <a href="${esc(st.map)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Map</a>` : "";
   el.innerHTML = `
-    <div class="top"><div><h2>${esc(j.name)}</h2><div class="sub">${sub || "No client set"}${mapLink}</div></div>
-      <span class="pill s-${esc(j.stage.split(" ")[0])}">${esc(j.stage)}${j.isAuto ? ' <span class="auto">(auto)</span>' : ""}</span></div>
-    <div><div class="prog" title="Compliant / non-compliant / awaiting review"><i class="c" style="width:${pc(Math.max(comp - 0, 0))}"></i><i class="n" style="width:${pc(nc)}"></i><i class="r" style="width:${pc(Math.max(j.surveyed - comp - nc, 0))}"></i></div>
-      <div class="progl"><span>${j.surveyed} of ${total || 0} doors surveyed${j.scheduled ? "" : " (no door schedule yet)"}</span><span>${total ? Math.round(j.surveyed / total * 100) : 0}%</span></div></div>
-    <div class="stats"><div class="good"><b>${comp}</b><span>Compliant</span></div><div class="${nc ? "bad" : ""}"><b>${nc}</b><span>Non-compliant</span></div>
-      <div class="${j.awaiting ? "warn" : ""}"><b>${j.awaiting}</b><span>To review</span></div><div class="${j.openDefects ? "bad" : ""}"><b>${j.openDefects}</b><span>Defects</span></div></div>
-    ${flags.length ? `<div class="flags">${flags.join("")}</div>` : ""}
-    <dl class="meta"><dt>Lead</dt><dd>${esc(j.m.lead || "—")}</dd><dt>Target</dt><dd>${fmtD(j.m.target)}</dd>
-      <dt>Last survey</dt><dd>${fmtD(j.last)}</dd>${j.blocks.length ? `<dt>Blocks</dt><dd>${esc(j.blocks.join(", "))}</dd>` : ""}
-      ${j.surveyors.length ? `<dt>Surveyors</dt><dd>${esc(j.surveyors.join(", "))}</dd>` : ""}</dl>
-    ${j.m.notes ? `<div class="note">${esc(j.m.notes)}</div>` : ""}
-    ${j.defects.length ? `<details><summary>Defects (${j.defects.length})</summary><table><tr><th>Door</th><th>Defect</th><th>Priority</th><th>Due</th></tr>${
-      j.defects.slice().sort((a, b) => (a.Due || "9").localeCompare(b.Due || "9")).map(d => `<tr><td>${esc(d["Door ref"])}</td><td>${esc(d.Component)}${d.Defect ? ": " + esc(d.Defect) : ""}</td><td>${esc(d.Priority)}</td><td${d.Due && d.Due < today ? ' style="color:var(--fail);font-weight:600"' : ""}>${fmtD(d.Due)}</td></tr>`).join("")}</table></details>` : ""}
-    ${j.dropFiles.length ? `<details><summary>Drop box files (${j.dropFiles.length})</summary><table><tr><th>File</th><th>Status</th></tr>${
-      j.dropFiles.map(f => `<tr><td>${esc(f.File.split("/").pop())}</td><td>${esc(f.Status)}</td></tr>`).join("")}</table></details>` : ""}
-    <details class="ed"><summary>Update job status</summary>
-      <form class="edit">
-        <label>Stage<select name="stage"><option value="">Automatic (${esc(autoStage(j))})</option>${STAGES.map(s => `<option${j.m.stage === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
-        <label>Lead<input name="lead" value="${esc(j.m.lead || "")}" placeholder="e.g. Andy"></label>
-        <label>Target date<input type="date" name="target" value="${esc(j.m.target || "")}"></label>
-        <label>&nbsp;<button class="btn primary">Save</button></label>
-        <label class="full">Notes<textarea name="notes" placeholder="Access, keys, next steps…">${esc(j.m.notes || "")}</textarea></label>
-      </form>
-      <div class="sub">${j.m.updatedAt ? "Last changed " + esc(new Date(j.m.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })) : ""}</div>
-    </details>`;
-  el.querySelector("form").onsubmit = async e => {
-    e.preventDefault(); const f = new FormData(e.target), btn = e.target.querySelector("button");
-    const entry = { stage: f.get("stage") || "", lead: f.get("lead").trim(), target: f.get("target") || "", notes: f.get("notes").trim(), updatedAt: new Date().toISOString() };
-    btn.disabled = true; btn.textContent = "Saving…";
-    try { await saveMeta(j.name, entry); toast("Saved for everyone"); await load(); }
-    catch (er) { if (er.message !== "key") toast(navigator.onLine ? "Couldn't save. Try again." : "No signal: couldn't save."); btn.disabled = false; btn.textContent = "Save"; }
-  };
+    <div class="c-jn jn">${esc(j.jobNo || "—")}</div>
+    <div class="c-site site"><b>${esc(j.site)}</b><span class="sub">${esc(j.clientShown || "")}${j.lead ? (j.clientShown ? " · " : "") + "Lead: " + esc(j.lead) : ""}</span></div>
+    <div class="c-loc sub">${esc(j.locShown)}${map}</div>
+    <div class="c-st"><span class="pill ${pillCls(j.stageShown)}">${esc(j.stageShown)}${j.stageAuto ? ' <span class="auto">(auto)</span>' : ""}</span></div>
+    <div class="c-ds"><span class="pill ${pillCls(j.schedShown)}">${esc(j.schedShown)}${j.schedAuto ? ' <span class="auto">(auto)</span>' : ""}</span></div>
+    <div class="c-pr"><span class="sub">${st.surveyed} of ${total} doors</span><div class="prog"><i class="c" style="width:${pc(st.compliant)}"></i><i class="n" style="width:${pc(st.noncomp)}"></i><i class="r" style="width:${pc(Math.max(st.surveyed - st.compliant - st.noncomp, 0))}"></i></div>
+      ${flags.length ? `<div class="flags" style="margin-top:5px">${flags.join("")}</div>` : ""}</div>
+    <div class="c-fl sub">${j.target ? "Target " + fmtD(j.target) : ""}</div>`;
+  el.onclick = () => openJob(j.id);
   return el;
 }
-async function saveMeta(name, entry) {
-  for (let i = 0; i < 4; i++) {
-    const next = { ...meta, [name]: entry };
-    if (!entry.stage && !entry.lead && !entry.target && !entry.notes) delete next[name];
-    const r = await gh("PUT", `/contents/${JOBS}`, { message: `Jobs hub: ${name}`, branch: BRANCH, content: b64.enc(JSON.stringify(next, null, 1)), ...(metaSha ? { sha: metaSha } : {}) });
-    if (r.ok) { const j = await r.json(); metaSha = j.content && j.content.sha; meta = next; return; }
-    if (r.status === 409 || r.status === 422) { await readMeta(); continue; }   // someone else saved first: take theirs, re-apply ours
+
+/* ---------- add / edit ---------- */
+const f = $("#jobform"), dlg = $("#dlg"); let editing = null;
+f.stage.innerHTML = `<option value="">Automatic</option>` + STAGES.map(s => `<option>${esc(s)}</option>`).join("");
+f.schedule.innerHTML = `<option value="">Automatic</option>` + SCHED.map(s => `<option>${esc(s)}</option>`).join("");
+function openJob(id, site) {
+  editing = id; const j = id ? jobs.find(x => x.id === id) : null, m = id ? store.jobs[id] : { site: site || "" };
+  $("#dlgtitle").textContent = j ? `Job ${j.jobNo || ""}`.trim() : "New job";
+  for (const k of ["jobNo", "site", "location", "stage", "schedule", "lead", "client", "start", "target", "notes"]) f[k].value = m[k] || "";
+  const st = siteStats(m.site || "");
+  f.stage.options[0].textContent = `Automatic (${autoStage(st)})`; f.schedule.options[0].textContent = `Automatic (${autoSched(st)})`;
+  if (!m.location && st.found) f.location.placeholder = [st.address, st.postcode].filter(Boolean).join(", ") || f.location.placeholder;
+  $("#del").hidden = !j;
+  $("#dlgmeta").textContent = m.updatedAt ? "Last changed " + new Date(m.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
+  $("#live").innerHTML = j && st.found ? `
+    <div class="stats"><div class="good"><b>${st.compliant}</b><span>Compliant</span></div><div class="${st.noncomp ? "bad" : ""}"><b>${st.noncomp}</b><span>Non-compliant</span></div>
+      <div class="${st.awaiting ? "warn" : ""}"><b>${st.awaiting}</b><span>To review</span></div><div class="${st.defects.length ? "bad" : ""}"><b>${st.defects.length}</b><span>Defects</span></div></div>
+    <div class="sub">${st.surveyed} of ${Math.max(st.scheduled, st.surveyed)} doors surveyed · last survey ${fmtD(st.last)}${st.blocks.length ? " · blocks: " + esc(st.blocks.join(", ")) : ""}</div>
+    ${st.defects.length ? `<details><summary>Defects (${st.defects.length})</summary><table><tr><th>Door</th><th>Defect</th><th>Priority</th><th>Due</th></tr>${
+      st.defects.slice().sort((a, b) => nc(a.Due || "9", b.Due || "9")).map(d => `<tr><td>${esc(d["Door ref"])}</td><td>${esc(d.Component)}${d.Defect ? ": " + esc(d.Defect) : ""}</td><td>${esc(d.Priority)}</td><td${d.Due && d.Due < today ? ' style="color:var(--fail);font-weight:600"' : ""}>${fmtD(d.Due)}</td></tr>`).join("")}</table></details>` : ""}
+    ${st.dropFiles.length ? `<details><summary>Drop box files (${st.dropFiles.length})</summary><table><tr><th>File</th><th>Status</th></tr>${
+      st.dropFiles.map(x => `<tr><td>${esc(x.File.split("/").pop())}</td><td>${esc(x.Status)}</td></tr>`).join("")}</table></details>` : ""}` : "";
+  dlg.showModal();
+}
+$("#newjob").onclick = () => openJob(null);
+$("#cancel").onclick = () => dlg.close();
+f.onsubmit = async e => {
+  e.preventDefault();
+  const entry = {}; for (const k of ["jobNo", "site", "location", "stage", "schedule", "lead", "client", "start", "target", "notes"]) entry[k] = String(f[k].value || "").trim();
+  const dup = jobs.find(x => x.id !== editing && entry.jobNo && norm(x.jobNo) === norm(entry.jobNo));
+  if (dup) { toast(`Job ${entry.jobNo} already exists (${dup.site})`); return; }
+  entry.updatedAt = new Date().toISOString();
+  const id = editing || "j_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  await save(id, entry, "Saved for everyone");
+};
+$("#del").onclick = async () => {
+  const j = jobs.find(x => x.id === editing); if (!j || !confirm(`Delete job ${j.jobNo || ""} (${j.site}) from the hub?\nSurvey data in the register is not affected.`)) return;
+  await save(editing, null, "Job deleted");
+};
+async function save(id, entry, done) {
+  const btn = $("#save"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    for (let i = 0; i < 4; i++) {
+      const next = { ...store, jobs: { ...store.jobs } };
+      if (entry) next.jobs[id] = entry; else delete next.jobs[id];
+      const r = await gh("PUT", `/contents/${JOBS}`, { message: `Jobs hub: ${entry ? (entry.jobNo || entry.site) : "delete job"}`, branch: BRANCH, content: b64.enc(JSON.stringify(next, null, 1)), ...(sha ? { sha } : {}) });
+      if (r.ok) { const j = await r.json(); sha = j.content && j.content.sha; store = next; dlg.close(); toast(done); await load(); return; }
+      if (r.status === 409 || r.status === 422) { await readStore(); continue; }   // someone else saved first: take theirs, then apply ours
+      throw new Error("save");
+    }
     throw new Error("save");
-  }
-  throw new Error("save");
+  } catch (er) { if (er.message !== "key") toast(navigator.onLine ? "Couldn't save. Try again." : "No signal: couldn't save."); }
+  finally { btn.disabled = false; btn.textContent = "Save"; }
 }
 
 $("#q").oninput = render; $("#sort").onchange = render;
@@ -328,7 +402,7 @@ $("#refresh").onclick = load;
 const hk = location.hash.match(/^#key=([^&]+)/);
 if (hk) { localStorage.setItem(KEY, decodeURIComponent(hk[1])); history.replaceState(null, "", location.pathname); }
 load();
-setInterval(() => { if (document.visibilityState === "visible" && !document.querySelector("details.ed[open]")) load(); }, 120000);
+setInterval(() => { if (document.visibilityState === "visible" && !dlg.open) load(); }, 120000);
 })();
 </script>
 </body></html>
