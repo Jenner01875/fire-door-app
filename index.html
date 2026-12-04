@@ -767,9 +767,7 @@ const SCHED=[
  [["vpSpec","Vision panel spec",["Pyro","Pyran","Georgian wired","Pyrodur","Other"],"","","glazing"]],
  [["vpSize","Vision panel size (w×h mm)",["480x480","160x640","300x900"],"","","glazing"],["vpNum","Number of panels",["1","2"],"num","","glazing"]],
  [["seals","Seals",["Smoke","Intumescent only","Intumescent and smoke","None"]]],
- [["lipping","Lipping",["N/A","Hardwood","Matching","Softwood"]]],
- [["archType","Architrave type",["Pencil round","Ogee","Square","Chamfered","N/A"]],["archSize","Architrave size",["50x18","69x18","N/A"]]],
- [["stopType","Stops type",["Planted","Rebated","Pinned","N/A"]],["stopSize","Stops size",["25x12","38x12","N/A"]]]];
+ [["lipping","Lipping",["N/A","Hardwood","Matching","Softwood"]]]];
 const SCHEDKEYS=SCHED.flat();
 const IRONMONGERY=["Pull handle","Lever handle","Push plate","Kick plate","Door closer","Sashlock","Deadlock","Latch","Flush bolt","Push bar","Floor spring / box","Lift-up lock","Digital lock","Hinges"];
 function schedText(sc){sc=sc||{};const t=[sc.openH&&sc.openW?`Opening ${sc.openH}×${sc.openW}`:"",sc.construction,sc.finish,sc.seals?`Seals: ${sc.seals}`:"",(sc.iron||[]).length?`${sc.iron.length} ironmongery`:""].filter(Boolean);return t.join(" · ")||"Recorded"}
@@ -2030,7 +2028,7 @@ function dsHash(){let h=0;const s=JSON.stringify(doors.filter(d=>!d.pending).map
 function buildWorkbook(){
   const latest=uniqueDoors(rows).sort((a,b)=>String(a.site).localeCompare(String(b.site))||String(a.doorRef).localeCompare(String(b.doorRef),undefined,{numeric:true}));
   const reg=latest.map(d=>({"Door ref":d.doorRef,"Open in app":`${APP_URL}#r-${doorKey(d.site,d.doorRef).slice(2)}`,"Site":d.site,"Block":d.block||"","Location":d.location,"Group":d.group||"",
-    "Door configuration":xlCfg(d.doorType),"Handing":d.handing||"","Leaf width (mm)":d.leafWidth??"","2nd leaf width (mm)":d.leafWidth2??"","Leaf height (mm)":d.leafHeight??"","Leaf thickness (mm)":d.leafThickness??"",
+    "Door configuration":xlCfg(d.doorType),"Handing":d.handing||"","Leaf width (mm)":d.leafWidth??"","2nd leaf width (mm)":d.leafWidth2??"","Leaf height (mm)":d.leafHeight??"","2nd leaf height (mm)":d.leafHeight2??"","Leaf thickness (mm)":d.leafThickness??"","2nd leaf thickness (mm)":d.leafThickness2??"",
     "Rating":d.rating,"Frame material":d.frameMaterial||"","Door material":d.material||"Timber","Wall construction":d.wallType||"","Special features":d.featureList||"","QR tag":d.qrTag||"","Certification":d.certification,
     "Latitude":d.geo?.lat??d.siteGeo?.lat??siteGeoOf(siteById(d.siteId))?.lat??"","Longitude":d.geo?.lon??d.siteGeo?.lon??siteGeoOf(siteById(d.siteId))?.lon??"","Map":(g=>g?mapUrl(g):"")(d.geo||d.siteGeo||siteGeoOf(siteById(d.siteId))),"Evidence held":(d.evidence||[]).map(e=>e==="Other"&&d.evidenceOther?`Other: ${d.evidenceOther}`:e).join("; ")||"None recorded",
     "Inspection date":d.date,"Surveyor":d.surveyor,"Result":d.outcome==="fail"?"Non-compliant":"Compliant","Defects":d.defectCount||0,
@@ -2071,7 +2069,7 @@ function buildWorkbook(){
   for(const d of latest){const k=[d.site,d.doorType,d.handing,d.leafWidth,d.leafWidth2,d.leafHeight,d.leafThickness,d.leafHeight2,d.leafThickness2,d.rating,d.frameMaterial,d.material||"Timber",d.wallType].map(v=>v??"").join("|");
     const g=grp.get(k)||{d,refs:[]};g.refs.push(d.doorRef);grp.set(k,g);}
   const sched=[...grp.values()].map(({d,refs})=>({"Site":d.site,"Qty":refs.length,"Door configuration":xlCfg(d.doorType),"Handing":d.handing||"","Leaf width (mm)":d.leafWidth??"","2nd leaf width (mm)":d.leafWidth2??"",
-    "Leaf height (mm)":d.leafHeight??"","Leaf thickness (mm)":d.leafThickness??"","Rating":d.rating||"","Frame material":d.frameMaterial||"","Door material":d.material||"Timber","Wall construction":d.wallType||"",
+    "Leaf height (mm)":d.leafHeight??"","2nd leaf height (mm)":d.leafHeight2??"","Leaf thickness (mm)":d.leafThickness??"","2nd leaf thickness (mm)":d.leafThickness2??"","Rating":d.rating||"","Frame material":d.frameMaterial||"","Door material":d.material||"Timber","Wall construction":d.wallType||"",
     "Door refs":refs.sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})).join(", ")}))
     .sort((a,b)=>String(a.Site).localeCompare(String(b.Site))||b.Qty-a.Qty||String(a["Door configuration"]).localeCompare(String(b["Door configuration"])));
   const wsD=XLSX.utils.json_to_sheet(sched.length?sched:[{"Site":"No inspections yet"}]);wsD["!cols"]=[{wch:22},{wch:5},{wch:16},{wch:11},{wch:10},{wch:10},{wch:10},{wch:10},{wch:9},{wch:18},{wch:13},{wch:24},{wch:60}];if(sched.length)wsD["!autofilter"]={ref:wsD["!ref"]};
