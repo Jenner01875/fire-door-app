@@ -1079,8 +1079,6 @@ function secBody(s,ed,done){const g=ed.get,closeBtn=ed.mode==="survey"&&done&&ed
     return `<h3>Door Schedule${closeBtn}</h3><p class="sub">For the client's door schedule. Tap a choice or type your own.</p>
       ${SCHED.map(row=>{const h=row.map(fld).join("");return h?`<div class="schrow ${row.length>1?"two":""}">${h}</div>`:""}).join("")}
       ${gl?"":`<div class="muted" style="font-size:12.5px">Vision panel details appear when Glazing is ticked in Special Features.</div>`}
-      <div class="fld"><span>Ironmongery</span><div class="cbgrid">${IRONMONGERY.map(x=>`<label class="cb"><input type="checkbox" data-iron="${esc(x)}" ${iron.includes(x)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div>
-      <input type="text" data-sch="ironOther" value="${esc(sc.ironOther||"")}" placeholder="Other ironmongery"></div>
       <label class="fld"><span>Comments (additional builder work)</span><textarea data-sch="comments" placeholder="e.g. 300x300 intumescent vent">${esc(sc.comments||"")}</textarea></label>`}
   if(s.k==="images"){const ph=ed.photos();return `<h3>Overall Door Images</h3><p class="sub">Photos of the entire door (max 2)</p><div class="imgs">${["faceA","faceB"].map((sh,n)=>{const p=ph.find(x=>x.shot===sh);
       return `<label class="imgtile ${p?"has":""}">${p?`<img alt="Door image ${n+1}" src="${esc(photoSrc(p))}"><button type="button" class="rm" data-rmimg="${sh}" aria-label="Remove image ${n+1}">✕</button>`:`${ic("cam")}<span>Image ${n+1}</span><small>Tap to capture</small>`}<input type="file" accept="image/*" capture="environment" data-img="${sh}" aria-label="Take door image ${n+1}"></label>`}).join("")}</div>`}
