@@ -40,12 +40,12 @@
     const w = document.createElement("div");
     w.id = "jsetup";
     w.innerHTML = `<style>#jsetup{position:fixed;inset:0;z-index:9999;background:#1d2320;color:#fff;display:grid;place-items:center;padding:24px;font-family:"IBM Plex Sans",system-ui,sans-serif}
-#jsetup .box{width:100%;max-width:380px}#jsetup .mk{width:56px;height:56px;border-radius:12px;background:#b3261e;display:grid;place-items:center;font:700 26px "IBM Plex Mono",monospace;margin-bottom:18px}
+#jsetup .box{width:100%;max-width:380px}#jsetup .mk{width:56px;height:56px;border-radius:12px;background:#16191a;display:grid;place-items:center;font:700 26px "IBM Plex Mono",monospace;margin-bottom:18px}
 #jsetup h1{font-size:22px;margin:0 0 6px}#jsetup p{color:#c9cfcb;margin:0 0 18px;font-size:15px;line-height:1.4}
 #jsetup input{width:100%;box-sizing:border-box;font-size:16px;padding:14px;border-radius:10px;border:0;margin-bottom:12px;font-family:"IBM Plex Mono",monospace}
 #jsetup button{width:100%;font-size:17px;font-weight:700;padding:15px;border-radius:10px;border:0;background:#b3261e;color:#fff}
 #jsetup .err{color:#ffb4ab;min-height:20px;font-size:14px;margin-top:10px}</style>
-<form class="box"><div class="mk">A</div><h1>Ardeo Surveying Tool</h1><p>Paste the Jenner key from the office. You only need to do this once on this device.</p>
+<form class="box"><div class="mk"><svg viewBox="22 10 66 90" width="40" height="40"><path d="M55 14 L30 62 L55 52 Z" fill="#f5a623"/><path d="M55 14 L80 62 L55 52 Z" fill="#e2461c"/><path d="M30 62 L55 52 L55 96 Z" fill="#c8281e"/><path d="M80 62 L55 52 L55 96 Z" fill="#9e1d16"/><path d="M30 62 L55 96 L36 84 Z" fill="#e2461c"/><path d="M80 62 L55 96 L74 84 Z" fill="#c8281e"/></svg></div><h1>Ardeo Surveying Tool</h1><p>Paste the Jenner key from the office. You only need to do this once on this device.</p>
 <input id="jkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Jenner key"><button>Start</button><div class="err" id="jerr"></div></form>`;
     document.body.appendChild(w);
     if (msg) w.querySelector("#jerr").textContent = msg;
