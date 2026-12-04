@@ -731,7 +731,7 @@ const OLD_SECTIONS=[
   ["smoke","Smoke seals present and intact (S-rated doors)","Brush or fin not flattened or torn"],
   ["smokethr","Threshold or drop seal present and working (smoke-control doors)","Mark N/A if not a smoke-control door"]]},
  {t:"Performance-critical hardware",code:"D",items:[
-  ["hinges","At least three hinges, marked to BS EN 1935, all screws fitted","No wear, play or leaking oil"],
+  ["hinges","At least three hinges, marked to BS EN 1935, all screws fitted, intumescent hinge pads fitted","No wear, play or leaking oil. Check the intumescent pads behind each hinge blade: missing pads leave a weak point in a fire"],
   ["closer","Self-closer shuts the door fully from any angle","Leaf engages the latch without slamming"],
   ["latch","Latch or lock works, with intumescent protection to mortices",""],
   ["exit","Exit or panic device works and is certified","Mark N/A if none fitted"],
@@ -753,7 +753,7 @@ const COMPONENTS=[
  ["frame","Frame",["Frame loose","Frame split or damaged","Door stop missing or loose"],["Refix the frame","Repair the frame","Replace the door stop"]],
  ["leaf","Door Leaf",["Holes from removed fittings","Impact damage","Delaminating","Unapproved letterbox or spyhole","Leaf over-trimmed"],["Fill holes with approved filler","Repair the leaf (approved method)","Replace the door leaf"]],
  ["gapsck","Gap Measurements",["Gaps too large","Gaps too small","Uneven gaps","Threshold gap too large"],["Adjust or rehang the leaf","Pack the frame","Fit a drop-down seal","Replace the door"]],
- ["hinges","Hinges",["Fewer than 3 hinges","Missing screws","Hinge worn or loose","Hinges not fire rated","Not CE / UKCA marked"],["Replace hinges","Fit missing screws","Add a third hinge"]],
+ ["hinges","Hinges",["Fewer than 3 hinges","Missing screws","Intumescent hinge pads missing","Hinge worn or loose","Hinges not fire rated","Not CE / UKCA marked"],["Replace hinges","Fit missing screws","Fit intumescent hinge pads","Add a third hinge"]],
  ["latch","Lock/Latch",["Latch doesn't engage","Intumescent protection missing","Keep damaged","Lock not fire rated"],["Adjust the keep","Replace the latch","Fit intumescent pads"]],
  ["nonessential","Handles",["Handle loose","Through-holes from fixings","Not fire rated"],["Tighten the handles","Replace the handles","Fill holes with approved filler"]],
  ["intu","Intumescent Seals",["Painted over","Missing or broken","Damaged","Wrong size for the rating"],["Replace intumescent seals","Fit intumescent seals"]],
@@ -2346,6 +2346,7 @@ const DEFDESC={"Gaps too large":"The gap between leaf and frame is larger than t
  "Door not latching":"The door closes but does not engage the latch, so it can be pushed open by fire pressure.",
  "Fewer than 3 hinges":"Fire doors normally need at least three hinges to keep the leaf in place during a fire.",
  "Missing screws":"One or more hinge screws are missing, so the hinge may not hold the leaf in a fire.",
+ "Intumescent hinge pads missing":"The intumescent pads behind the hinges are missing. In a fire, heat can pass through the hinge cut-outs and the hinges can fail early.",
  "Intumescent protection missing":"The lock or latch has no intumescent protection around it, creating a weak point in the leaf.",
  "Holes from removed fittings":"There are open holes in the leaf from fittings that have been removed.",
  "Signage missing":"The required fire door sign is missing.",
@@ -2552,6 +2553,7 @@ function bomFor(d){const rs=remState(d);if(rs==="none"||rs==="closed")return[];c
   if(d.action==="replace")return[{item:`Replacement ${d.rating||""} doorset (${d.doorType||""}, ${(d.material||"Timber").toLowerCase()})`,qty:1}];
   const out=[];for(const x of d.defects||[]){if(x.status==="fixed")continue;const k=x.k||"";
     if(k.startsWith("gap-")){out.push({item:"Gap adjustment: rehang, pack or adjust leaf (labour)",qty:1});continue}
+    if(k==="hinges"&&/pad/i.test(x.note||"")){out.push({item:"Intumescent hinge pads (set of 3)",qty:leaves});if(!/screw|fewer|worn|loose|marked|rated/i.test(x.note||""))continue}
     if(k==="hinges"&&/screw/i.test(x.note||"")&&!/fewer|worn|loose|marked/i.test(x.note||"")){out.push({item:"Steel woodscrews 4 × 38 mm (pack)",qty:1});continue}
     if(!BOM[k])continue;out.push({item:BOM[k],qty:["intu","smoke"].includes(k)?(leaves===2?5:3):["closer","smokethr","latch"].includes(k)?leaves:k==="stopping"?2:1})}
   return out;}
