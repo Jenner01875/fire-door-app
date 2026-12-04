@@ -313,5 +313,21 @@
 
   /* ---------- keep data safe and work offline ---------- */
   try { navigator.storage?.persist?.(); } catch {}
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  /* Updates: look for a new version whenever the app is opened or brought back from the background
+     (iPhones often resume the app instead of restarting it), then offer a one-tap update. */
+  if ("serviceWorker" in navigator) window.addEventListener("load", async () => {
+    let reg; try { reg = await navigator.serviceWorker.register("sw.js"); } catch { return; }
+    const hadController = !!navigator.serviceWorker.controller;
+    const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+    setInterval(check, 30 * 60 * 1000);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || document.getElementById("jupd")) return;     // first install: nothing to refresh
+      const b = document.createElement("button"); b.id = "jupd"; b.type = "button";
+      b.textContent = "A new version of Ardeo is ready \u2013 tap to update";
+      b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;background:#16191a;color:#fff;border:1px solid #e2461c;border-radius:99px;padding:11px 18px;font:600 14px system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:92vw";
+      b.onclick = () => location.reload();
+      document.body.append(b);
+    });
+  });
 })();
