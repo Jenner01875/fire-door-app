@@ -912,7 +912,7 @@ function sameSite(x,name,id){return (!!id&&x.siteId===id)||String(x.site||"").tr
 function matchRow(d,r){return (!!r.doorId&&r.doorId===d.id)||(!!d.qr&&!!r.qrTag&&r.qrTag===d.qr)||keyOf(r)===doorKey(d.site,d.ref)}
 function rowToDoor(r){return{id:"L:"+keyOf(r),legacy:true,site:r.site,siteId:r.siteId||null,ref:r.doorRef,loc:r.location||"",group:r.group||"",block:r.block||"",rating:r.rating||"",type:r.doorType||"",handing:r.handing||"",
   height:r.leafHeight??"",width:r.leafWidth??"",width2:r.leafWidth2??"",thick:r.leafThickness??"",height2:r.leafHeight2??"",thick2:r.leafThickness2??"",material:r.material||"",frame:r.frameMaterial||"",wall:r.wallType||"",features:{...(r.features||{})},featDone:true,
-  evidence:[...(r.evidence||[])],evDone:true,evother:r.evidenceOther||"",photos:(r.photos||[]).filter(p=>p.shot==="faceA"||p.shot==="faceB"),qr:r.qrTag||"",plan:r.plan||null,sched:r.doorSchedule?JSON.parse(JSON.stringify(r.doorSchedule)):{},schedDone:!!r.doorSchedule}}
+  evidence:[...(r.evidence||[])],evDone:true,evother:r.evidenceOther||"",photos:(r.photos||[]).filter(p=>p.shot==="faceA"||p.shot==="faceB"||p.shot==="label"),qr:r.qrTag||"",plan:r.plan||null,sched:r.doorSchedule?JSON.parse(JSON.stringify(r.doorSchedule)):{},schedDone:!!r.doorSchedule}}
 let _ad=null,_adRows=null,_adDoors=null;
 function allDoors(){if(_ad&&_adRows===rows&&_adDoors===doors)return _ad;
   const live=doors.filter(d=>!d.deleted),legacy=uniqueDoors(rows).filter(r=>!doors.some(d=>matchRow(d,r))).map(rowToDoor);
@@ -1101,8 +1101,8 @@ function secBody(s,ed,done){const g=ed.get,closeBtn=ed.mode==="survey"&&done&&ed
       <div class="chips">${SIZECHIPS.map(([k,l,vals])=>`<span class="lbl">${l}</span>${vals.map(v=>chip("data-sz",k+":"+v,v,String(g(k))===v)).join("")}`).join("")}</div>`}
   if(s.k==="materials")return `<h3>Materials${closeBtn}</h3>${[["material","Leaf Material"],["frame","Frame Material"],["wall","Wall Structure Type"]].map(([k,l])=>`<button type="button" class="ddl" data-mat="${k}"><span><small>${l}</small><span class="${g(k)?"":"ph"}">${esc(g(k)||"Select…")}</span></span><span class="chev">⌄</span></button>`).join("")}`;
   if(s.k==="features")return `<h3>Special Features${closeBtn}</h3><div class="cbgrid">${FEATURES.map(([k,l])=>`<label class="cb"><input type="checkbox" data-feat="${k}" ${ed.feat()[k]?"checked":""}><span>${esc(l)}</span></label>`).join("")}</div>`;
-  if(s.k==="evidence"){const ev=ed.ev(),evp=ed.photos().find(p=>p.shot==="evidence"),site=ed.site()?.name||(ed.mode==="add"?ed.d.site:state.site?.name)||"";
-    return `<h3>Evidence${closeBtn}</h3><div class="evbox"><div class="cbcol">${EVIDENCE.map(e=>`<div style="display:flex;align-items:center;gap:8px"><label class="cb" style="flex:1"><input type="checkbox" data-ev="${esc(e)}" ${ev.includes(e)?"checked":""}><span>${esc(e)}</span></label>${e==="Other"&&ev.includes("Other")?`<label class="evcam" aria-label="Photo of the other evidence">${evp?`<img alt="" src="${esc(photoSrc(evp))}">`:ic("cam")}<input type="file" accept="image/*" capture="environment" data-evphoto></label>`:""}</div>`).join("")}</div>
+  if(s.k==="evidence"){const ev=ed.ev(),EVSHOT={"Manufacturer label identified":["label","Photo of the manufacturer's label"],"Other":["evidence","Photo of the other evidence"]},site=ed.site()?.name||(ed.mode==="add"?ed.d.site:state.site?.name)||"";
+    return `<h3>Evidence${closeBtn}</h3><div class="evbox"><div class="cbcol">${EVIDENCE.map(e=>`<div style="display:flex;align-items:center;gap:8px"><label class="cb" style="flex:1"><input type="checkbox" data-ev="${esc(e)}" ${ev.includes(e)?"checked":""}><span>${esc(e)}</span></label>${EVSHOT[e]&&ev.includes(e)?(([sh,al])=>{const evp=ed.photos().find(p=>p.shot===sh);return `<label class="evcam" aria-label="${al}">${evp?`<img alt="" src="${esc(photoSrc(evp))}">`:ic("cam")}<input type="file" accept="image/*" capture="environment" data-evphoto="${sh}"></label>`})(EVSHOT[e]):""}</div>`).join("")}</div>
       ${ev.includes("Other")?`<input type="text" data-evother value="${esc(g("evother"))}" placeholder="What is the other evidence?">`:""}
       ${site?`<label class="cb small"><input type="checkbox" data-evall ${siteEvDefault(site)?"checked":""}><span>Start every new door at ${esc(site)} with this evidence</span></label>`:""}</div>`}
   if(s.k==="sched"){const sc=ed.sched(),gl=!!ed.feat().glazing,iron=sc.iron||[];
@@ -1132,7 +1132,7 @@ function wireEditor(host,ed,S){
   host.querySelectorAll("[data-sch]").forEach(inp=>{inp.oninput=()=>{ed.setSched({...ed.sched(),[inp.dataset.sch]:inp.value.trim()});ed.setSchedDone(true);ed.save()};inp.onchange=()=>ed.changed()});
   host.querySelectorAll("[data-schc]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.schc.split("|");const sc={...ed.sched()};sc[k]=String(sc[k]??"")===v?"":v;ed.setSched(sc);ed.setSchedDone(true);ed.changed()});
   host.querySelectorAll("[data-iron]").forEach(cb=>cb.onchange=()=>{const v=cb.dataset.iron,sc={...ed.sched()};let a=(sc.iron||[]).filter(x=>x!==v);if(cb.checked)a.push(v);sc.iron=IRONMONGERY.filter(x=>a.includes(x));ed.setSched(sc);ed.setSchedDone(true);ed.changed()});
-  host.querySelectorAll("[data-evphoto]").forEach(inp=>inp.onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)ed.addPhoto(f,"evidence")});
+  host.querySelectorAll("[data-evphoto]").forEach(inp=>inp.onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)ed.addPhoto(f,inp.dataset.evphoto||"evidence")});
   host.querySelectorAll("[data-img]").forEach(inp=>inp.onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)ed.addPhoto(f,inp.dataset.img)});
   host.querySelectorAll("[data-rmimg]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();ed.rmPhoto(b.dataset.rmimg);ed.changed()});
   host.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>openPlacer(ed,Number(b.dataset.plan)));
@@ -1873,7 +1873,7 @@ async function submitSurvey(){if(state.ro)return;
   const rec={...(old||{id:"dr_"+uid(),createdAt:doc.updatedAt,createdBy:doc.surveyor}),site,siteId,ref:doc.doorRef,loc:doc.location,group:doc.group,block:doc.block,rating,type:doc.doorType,handing:doc.handing,
     height:$("#f-height").value,width:$("#f-width").value,width2:$("#f-width2").value,thick:$("#f-thick").value,height2:$("#f-height2").value,thick2:$("#f-thick2").value,material:doc.material,frame:doc.frameMaterial,wall:doc.wallType,
     features:JSON.parse(JSON.stringify(features)),featDone:true,evidence:[...doc.evidence],evDone:true,evother:$("#f-evother").value,qr:doc.qrTag||old?.qr||genQr(),plan:state.plan||old?.plan||null,
-    photos:state.photos.filter(p=>p.shot==="faceA"||p.shot==="faceB").map(p=>({...p})),lastSurveyAt:doc.updatedAt,sched:JSON.parse(JSON.stringify(state.sched||{})),schedDone:!!state.schedDone||!!old?.schedDone};
+    photos:state.photos.filter(p=>p.shot==="faceA"||p.shot==="faceB"||p.shot==="label").map(p=>({...p})),lastSurveyAt:doc.updatedAt,sched:JSON.parse(JSON.stringify(state.sched||{})),schedDone:!!state.schedDone||!!old?.schedDone};
   delete rec.deleted;doc.qrTag=rec.qr;doc.doorId=rec.id;saveDoorRec(rec);
   lsSet("fds-recent-sites",[doc.site,...lsGet("fds-recent-sites",[]).filter(s=>s!==doc.site)].slice(0,8));
   lsSet("fds-recent-surveyors",[doc.surveyor,...lsGet("fds-recent-surveyors",[]).filter(s=>s!==doc.surveyor)].slice(0,4));
