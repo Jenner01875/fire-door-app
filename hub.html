@@ -201,7 +201,7 @@ const API = (CONF.api || "https://api.github.com").replace(/\/$/, ""), BRANCH = 
 const RP = `${API}/repos/${encodeURIComponent(CONF.owner || "")}/${encodeURIComponent(CONF.repo || "")}`;
 const KEY = "jgh-key", JOBS = "hub/jobs.json";
 const STAGES = ["Not started", "Booked", "Surveying", "Awaiting review", "Report sent", "Quote sent", "Remedial works", "Complete", "On hold"];
-const SCHED = ["Not made", "In progress", "Made", "Sent to client"];
+const SCHED = ["Not made", "Awaiting door schedule", "In progress", "Made", "Sent to client"];
 const FIELDS = ["jobNo", "site", "location", "stage", "schedule", "lead", "client", "start", "target", "notes"];
 const OFFICE = ["pricing", "approval", "officeNotes"];
 const OFFICE_PEOPLE = /^(dave|dave thomas|jenner|jenner perry|j perry)$/i;   // who may change pricing and approval
@@ -338,7 +338,7 @@ async function load() {
 const active = j => !["Complete", "On hold"].includes(j.stageShown);
 const TILES = [
   ["active", "Active jobs", active, ""],
-  ["nosched", "Door schedule not made", j => active(j) && /^Not made$/.test(j.schedShown), "warn"],
+  ["nosched", "Door schedule not made / awaited", j => active(j) && /^(Not made|Awaiting door schedule)$/.test(j.schedShown), "warn"],
   ["awaiting", "Jobs with doors to review", j => j.st.awaiting, "warn"],
   ["defects", "Jobs with high-priority or overdue defects", j => j.st.high || j.st.overdue, "bad"],
   ["pricing", "Awaiting pricing (Michael Wilkinson)", j => /^Awaiting pricing/.test(j.pricing || ""), "warn"],
