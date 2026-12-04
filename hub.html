@@ -74,6 +74,16 @@ select,input,textarea{font:inherit;color:var(--fg);background:var(--surface);bor
 .office legend{font-size:12.5px;font-weight:700;padding:0 4px}
 .office .stamp{font-size:12px;color:var(--muted)}
 .lock{font-size:12px;color:var(--warn)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
+.seg button.on{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+.seg button.on.w{background:var(--warn);border-color:var(--warn);color:#fff}
+.seg button.on.ok{background:var(--pass);border-color:var(--pass);color:#fff}
+.seg button:disabled{opacity:.55;cursor:not-allowed}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:4px 10px;cursor:pointer}
+.quick button.on.w{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.quick button.on.ok{background:var(--pass-bg);color:var(--pass);border-color:var(--pass)}
 .who{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .empty,.msg{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
 .unlinked{margin-top:18px}
@@ -105,6 +115,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)
   .row{grid-template-columns:auto 1fr auto;grid-template-areas:"jn site st" "loc loc ds" "pr pr pr" "fl fl fl";gap:4px 10px}
   .c-jn{grid-area:jn}.c-site{grid-area:site}.c-st{grid-area:st;justify-self:end}.c-loc{grid-area:loc}.c-ds{grid-area:ds;justify-self:end}.c-pr{grid-area:pr}.c-fl{grid-area:fl}
   .c-fl:empty,.c-loc:empty{display:none}
+  .c-pr .quick{margin-top:8px}
   .c-ds::before{content:"Schedule ";color:var(--muted);font-size:12px}
 }
 @media (max-width:520px){main{padding:12px}.fgrid{grid-template-columns:1fr}header .btn.hide-s{display:none}}
@@ -203,6 +214,18 @@ const today = new Date().toISOString().slice(0, 10);
 const fmtD = d => { if (!d) return "—"; const t = new Date(d + (d.length === 10 ? "T00:00:00" : "")); return isNaN(t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const getKey = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
 const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+const TONE = v => /^(Awaiting|Needs|In progress|Not made|Remedial|On hold)/.test(v) ? "w" : /^(Approved|Priced|Made|Sent|Complete)/.test(v) ? "ok" : "";
+function segify(sel) {                       // shows a dropdown's choices as tap buttons (the dropdown stays hidden and holds the value)
+  let box = sel.nextElementSibling;
+  if (!box || !box.classList.contains("seg")) { box = document.createElement("div"); box.className = "seg"; sel.after(box); sel.hidden = true; }
+  box.innerHTML = "";
+  for (const o of sel.options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = o.textContent; b.disabled = sel.disabled;
+    b.className = (sel.value === o.value ? "on " : "") + TONE(o.value || o.textContent);
+    b.onclick = () => { sel.value = o.value; segify(sel); };
+    box.append(b);
+  }
+}
 function showWho() { $("#who").textContent = me() ? "You: " + me() + (isOffice() ? " (office)" : "") : "Who are you?"; }
 function askWho(then) {
   const d = $("#whodlg"), wf = $("#whoform"), cur = me();
@@ -380,9 +403,12 @@ function row(j) {
     <div class="c-st"><span class="pill ${pillCls(j.stageShown)}">${esc(j.stageShown)}${j.stageAuto ? ' <span class="auto">(auto)</span>' : ""}</span></div>
     <div class="c-ds"><span class="pill ${pillCls(j.schedShown)}">${esc(j.schedShown)}${j.schedAuto ? ' <span class="auto">(auto)</span>' : ""}</span></div>
     <div class="c-pr"><span class="sub">${st.surveyed} of ${total} doors</span><div class="prog"><i class="c" style="width:${pc(st.compliant)}"></i><i class="n" style="width:${pc(st.noncomp)}"></i><i class="r" style="width:${pc(Math.max(st.surveyed - st.compliant - st.noncomp, 0))}"></i></div>
-      ${flags.length ? `<div class="flags" style="margin-top:5px">${flags.join("")}</div>` : ""}</div>
+      ${flags.length ? `<div class="flags" style="margin-top:5px">${flags.join("")}</div>` : ""}
+      ${isOffice() ? `<div class="quick">${[["pricing", "Awaiting pricing – Michael Wilkinson", "Awaiting pricing"], ["pricing", "Priced", "Priced"], ["approval", "Needs approval", "Schedule needs approval"], ["approval", "Approved", "Schedule approved"]]
+        .map(([k, v, label]) => `<button type="button" data-k="${k}" data-v="${esc(v)}" class="${j[k] === v ? "on " + TONE(v) : ""}" title="${j[k] === v ? "Tap again to clear" : ""}">${j[k] === v ? "✓ " : ""}${esc(label)}</button>`).join("")}</div>` : ""}</div>
     <div class="c-fl sub">${j.target ? "Target " + fmtD(j.target) : ""}</div>`;
   el.onclick = () => openJob(j.id);
+  el.querySelectorAll(".quick button").forEach(b => b.onclick = e => { e.stopPropagation(); quickSet(j.id, b.dataset.k, j[b.dataset.k] === b.dataset.v ? "" : b.dataset.v); });
   return el;
 }
 
@@ -401,6 +427,7 @@ function openJob(id, site) {
   const st = siteStats(m.site || "");
   f.stage.options[0].textContent = `Automatic (${autoStage(st)})`; f.schedule.options[0].textContent = `Automatic (${autoSched(st)})`;
   if (!m.location && st.found) f.location.placeholder = [st.address, st.postcode].filter(Boolean).join(", ") || f.location.placeholder;
+  for (const k of ["stage", "schedule", "pricing", "approval"]) segify(f[k]);
   $("#del").hidden = !j;
   $("#dlgmeta").textContent = m.updatedAt ? "Last changed " + new Date(m.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) + (m.updatedBy ? " by " + m.updatedBy : "") : "";
   $("#live").innerHTML = j && st.found ? `
@@ -436,6 +463,12 @@ $("#del").onclick = async () => {
   const j = jobs.find(x => x.id === editing); if (!j || !confirm(`Delete job ${j.jobNo || ""} (${j.site}) from the hub?\nSurvey data in the register is not affected.`)) return;
   await save(editing, null, "Job deleted");
 };
+async function quickSet(id, k, v) {
+  if (!isOffice()) return;
+  const entry = { ...store.jobs[id], [k]: v, [k + "By"]: me(), [k + "At"]: new Date().toISOString(), updatedBy: me(), updatedAt: new Date().toISOString() };
+  document.querySelectorAll(".quick button").forEach(b => b.disabled = true);
+  await save(id, entry, v ? `${v.replace(/ –.*/, "")}: saved` : "Cleared");
+}
 async function save(id, entry, done) {
   const btn = $("#save"); btn.disabled = true; btn.textContent = "Saving…";
   try {
