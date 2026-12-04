@@ -69,7 +69,12 @@ select,input,textarea{font:inherit;color:var(--fg);background:var(--surface);bor
 .prog i{display:block;height:100%}.prog .c{background:var(--pass)}.prog .n{background:var(--fail)}.prog .r{background:var(--warn)}
 .flags{display:flex;flex-wrap:wrap;gap:4px}
 .flag{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--fail-bg);color:var(--fail)}
-.flag.w{background:var(--warn-bg);color:var(--warn)}
+.flag.w{background:var(--warn-bg);color:var(--warn)}.flag.ok{background:var(--pass-bg);color:var(--pass)}.flag.i{background:var(--scan-bg);color:var(--scan)}
+.office{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0}
+.office legend{font-size:12.5px;font-weight:700;padding:0 4px}
+.office .stamp{font-size:12px;color:var(--muted)}
+.lock{font-size:12px;color:var(--warn)}
+.who{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .empty,.msg{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
 .unlinked{margin-top:18px}
 .unlinked h3{font:700 15px var(--f-display);margin:0 0 6px}
@@ -107,7 +112,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)
 </head><body>
 <header>
   <img src="icon-192.png" alt="">
-  <h1>Fire Door Jobs Hub<small id="upd">Loading…</small></h1>
+  <h1>Fire Door Jobs Hub<small><span id="upd">Loading…</span> · <span class="who" id="who" role="button" tabindex="0">Who are you?</span></small></h1>
   <a class="btn hide-s" href="./">Survey app</a>
   <button class="btn" id="refresh">Refresh</button>
 </header>
@@ -153,6 +158,14 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)
     <label>Client<input name="client" placeholder="e.g. University of Kent"></label>
     <label>Start date<input type="date" name="start"></label>
     <label>Target date<input type="date" name="target"></label>
+    <fieldset class="office full"><legend>Office sign-off (Dave or Jenner only)</legend>
+      <div class="fgrid">
+        <label>Pricing<select name="pricing"><option value="">Not requested yet</option><option>Awaiting pricing – Michael Wilkinson</option><option>Priced</option></select><span class="stamp" id="st-pricing"></span></label>
+        <label>Door schedule approval<select name="approval"><option value="">Not sent for approval</option><option>Needs approval</option><option>Approved</option></select><span class="stamp" id="st-approval"></span></label>
+        <label class="full">Office notes<input name="officeNotes" placeholder="e.g. pricing requested by email 4 Dec"></label>
+      </div>
+      <div class="lock" id="lockmsg" hidden></div>
+    </fieldset>
     <label class="full">Notes<textarea name="notes" placeholder="Access, keys, next steps…"></textarea></label>
   </div>
   <datalist id="sitelist"></datalist>
@@ -161,6 +174,13 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)
     <button type="button" class="btn" id="cancel">Cancel</button><button class="btn primary" id="save">Save</button></div>
 </form></dialog>
 
+<dialog id="whodlg"><form class="dlg" id="whoform" method="dialog">
+  <h2>Who's using this device?</h2>
+  <div class="sub">Changes you save are marked with your name. Pricing and door schedule approval can only be changed by Dave or Jenner.</div>
+  <select name="who"><option>Jenner Perry</option><option>Dave Thomas</option><option>Andy</option><option>Michael Wilkinson</option><option value="other">Someone else…</option></select>
+  <input name="other" placeholder="Your name" hidden>
+  <div class="acts"><button class="btn primary">Done</button></div>
+</form></dialog>
 <script>
 (() => {
 /* The hub keeps its jobs in their own file (hub/jobs.json) in the data repo.
@@ -171,12 +191,29 @@ const RP = `${API}/repos/${encodeURIComponent(CONF.owner || "")}/${encodeURIComp
 const KEY = "jgh-key", JOBS = "hub/jobs.json";
 const STAGES = ["Not started", "Booked", "Surveying", "Awaiting review", "Report sent", "Quote sent", "Remedial works", "Complete", "On hold"];
 const SCHED = ["Not made", "In progress", "Made", "Sent to client"];
+const FIELDS = ["jobNo", "site", "location", "stage", "schedule", "lead", "client", "start", "target", "notes"];
+const OFFICE = ["pricing", "approval", "officeNotes"];
+const OFFICE_PEOPLE = /^(dave|dave thomas|jenner|jenner perry|j perry)$/i;   // who may change pricing and approval
+const ME = "hub-user";
+const me = () => { try { return localStorage.getItem(ME) || ""; } catch { return ""; } };
+const isOffice = () => OFFICE_PEOPLE.test(me().trim());
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const today = new Date().toISOString().slice(0, 10);
 const fmtD = d => { if (!d) return "—"; const t = new Date(d + (d.length === 10 ? "T00:00:00" : "")); return isNaN(t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const getKey = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
 const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+function showWho() { $("#who").textContent = me() ? "You: " + me() + (isOffice() ? " (office)" : "") : "Who are you?"; }
+function askWho(then) {
+  const d = $("#whodlg"), wf = $("#whoform"), cur = me();
+  wf.who.value = [...wf.who.options].some(o => o.value === cur) ? cur : cur ? "other" : "Jenner Perry";
+  wf.other.hidden = wf.who.value !== "other"; wf.other.value = wf.who.value === "other" ? cur : "";
+  wf.who.onchange = () => { wf.other.hidden = wf.who.value !== "other"; if (!wf.other.hidden) wf.other.focus(); };
+  wf.onsubmit = e => { e.preventDefault(); const v = wf.who.value === "other" ? wf.other.value.trim() : wf.who.value; if (!v) return;
+    localStorage.setItem(ME, v); d.close(); showWho(); then && then(); };
+  d.showModal();
+}
+$("#who").onclick = () => askWho(() => render());
 const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
 const nc = (a, b) => String(a || "").localeCompare(String(b || ""), "en", { numeric: true, sensitivity: "base" });
 const pillCls = s => "s-" + String(s).replace(/^Not started$/, "NotStarted").split(" ")[0];
@@ -259,7 +296,7 @@ async function load() {
       const st = siteStats(m.site);
       const j = { id, ...m, st, stageShown: m.stage || autoStage(st), stageAuto: !m.stage, schedShown: m.schedule || autoSched(st), schedAuto: !m.schedule,
         locShown: m.location || [st.address, st.postcode].filter(Boolean).join(", "), clientShown: m.client || st.client };
-      j.score = (j.stageShown === "Complete" ? -100 : 0) + st.overdue * 5 + st.high * 3 + st.awaiting * 2 + st.toConvert + (m.target && m.target < today && j.stageShown !== "Complete" ? 6 : 0);
+      j.score = (j.stageShown === "Complete" ? -100 : 0) + (j.approval === "Needs approval" ? 2 : 0) + (/^Awaiting pricing/.test(j.pricing || "") ? 2 : 0) + st.overdue * 5 + st.high * 3 + st.awaiting * 2 + st.toConvert + (m.target && m.target < today && j.stageShown !== "Complete" ? 6 : 0);
       j.recent = [m.updatedAt || "", st.last].sort().pop();
       return j;
     });
@@ -281,6 +318,8 @@ const TILES = [
   ["nosched", "Door schedule not made", j => active(j) && /^Not made$/.test(j.schedShown), "warn"],
   ["awaiting", "Jobs with doors to review", j => j.st.awaiting, "warn"],
   ["defects", "Jobs with high-priority or overdue defects", j => j.st.high || j.st.overdue, "bad"],
+  ["pricing", "Awaiting pricing (Michael Wilkinson)", j => /^Awaiting pricing/.test(j.pricing || ""), "warn"],
+  ["approval", "Door schedules to approve", j => j.approval === "Needs approval", "warn"],
   ["late", "Past target date", j => j.target && j.target < today && j.stageShown !== "Complete", "bad"],
   ["done", "Complete", j => j.stageShown === "Complete", ""],
 ];
@@ -328,6 +367,10 @@ function row(j) {
   if (st.high) flags.push(`<span class="flag">${st.high} high priority</span>`);
   if (st.awaiting) flags.push(`<span class="flag w">${st.awaiting} to review</span>`);
   if (st.toConvert) flags.push(`<span class="flag w">${st.toConvert} drop box to convert</span>`);
+  if (/^Awaiting pricing/.test(j.pricing || "")) flags.push(`<span class="flag w">Awaiting pricing – M. Wilkinson</span>`);
+  else if (j.pricing === "Priced") flags.push(`<span class="flag ok">Priced</span>`);
+  if (j.approval === "Needs approval") flags.push(`<span class="flag w">Door schedule needs approval</span>`);
+  else if (j.approval === "Approved") flags.push(`<span class="flag ok">Door schedule approved</span>`);
   if (!st.found) flags.push(`<span class="flag w">No survey data yet</span>`);
   const map = /^https:\/\//.test(st.map) ? ` <a href="${esc(st.map)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Map</a>` : "";
   el.innerHTML = `
@@ -350,12 +393,16 @@ f.schedule.innerHTML = `<option value="">Automatic</option>` + SCHED.map(s => `<
 function openJob(id, site) {
   editing = id; const j = id ? jobs.find(x => x.id === id) : null, m = id ? store.jobs[id] : { site: site || "" };
   $("#dlgtitle").textContent = j ? `Job ${j.jobNo || ""}`.trim() : "New job";
-  for (const k of ["jobNo", "site", "location", "stage", "schedule", "lead", "client", "start", "target", "notes"]) f[k].value = m[k] || "";
+  for (const k of [...FIELDS, ...OFFICE]) f[k].value = m[k] || "";
+  const stamp = (k, label) => { const b = m[k + "By"], at = m[k + "At"]; $("#st-" + k).textContent = b ? `${label} ${b}, ${new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""; };
+  stamp("pricing", "Set by"); stamp("approval", m.approval === "Approved" ? "Approved by" : "Set by");
+  const lock = !isOffice(); for (const k of OFFICE) f[k].disabled = lock;
+  $("#lockmsg").hidden = !lock; $("#lockmsg").textContent = me() ? `Only Dave or Jenner can change these. You're set as ${me()}.` : "Only Dave or Jenner can change these. Tap \"Who are you?\" at the top to say who you are.";
   const st = siteStats(m.site || "");
   f.stage.options[0].textContent = `Automatic (${autoStage(st)})`; f.schedule.options[0].textContent = `Automatic (${autoSched(st)})`;
   if (!m.location && st.found) f.location.placeholder = [st.address, st.postcode].filter(Boolean).join(", ") || f.location.placeholder;
   $("#del").hidden = !j;
-  $("#dlgmeta").textContent = m.updatedAt ? "Last changed " + new Date(m.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
+  $("#dlgmeta").textContent = m.updatedAt ? "Last changed " + new Date(m.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) + (m.updatedBy ? " by " + m.updatedBy : "") : "";
   $("#live").innerHTML = j && st.found ? `
     <div class="stats"><div class="good"><b>${st.compliant}</b><span>Compliant</span></div><div class="${st.noncomp ? "bad" : ""}"><b>${st.noncomp}</b><span>Non-compliant</span></div>
       <div class="${st.awaiting ? "warn" : ""}"><b>${st.awaiting}</b><span>To review</span></div><div class="${st.defects.length ? "bad" : ""}"><b>${st.defects.length}</b><span>Defects</span></div></div>
@@ -370,7 +417,15 @@ $("#newjob").onclick = () => openJob(null);
 $("#cancel").onclick = () => dlg.close();
 f.onsubmit = async e => {
   e.preventDefault();
-  const entry = {}; for (const k of ["jobNo", "site", "location", "stage", "schedule", "lead", "client", "start", "target", "notes"]) entry[k] = String(f[k].value || "").trim();
+  if (!me()) { askWho(() => f.requestSubmit()); return; }
+  const old = (editing && store.jobs[editing]) || {}, entry = { ...old };
+  for (const k of FIELDS) entry[k] = String(f[k].value || "").trim();
+  if (isOffice()) for (const k of OFFICE) {              // others can't change these: their values are left as they were
+    const v = String(f[k].value || "").trim();
+    if (k !== "officeNotes" && v !== (old[k] || "")) { entry[k + "By"] = me(); entry[k + "At"] = new Date().toISOString(); }
+    entry[k] = v;
+  }
+  entry.updatedBy = me();
   const dup = jobs.find(x => x.id !== editing && entry.jobNo && norm(x.jobNo) === norm(entry.jobNo));
   if (dup) { toast(`Job ${entry.jobNo} already exists (${dup.site})`); return; }
   entry.updatedAt = new Date().toISOString();
@@ -401,6 +456,7 @@ $("#q").oninput = render; $("#sort").onchange = render;
 $("#refresh").onclick = load;
 const hk = location.hash.match(/^#key=([^&]+)/);
 if (hk) { localStorage.setItem(KEY, decodeURIComponent(hk[1])); history.replaceState(null, "", location.pathname); }
+showWho();
 load();
 setInterval(() => { if (document.visibilityState === "visible" && !dlg.open) load(); }, 120000);
 })();
