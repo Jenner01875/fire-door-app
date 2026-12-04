@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2320">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jobs Hub">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Jenner Fire Door Jobs Hub</title>
+<script src="config.js"></script>
+<style>
+:root{
+  --bg:#f3f4f2; --surface:#fff; --sunk:#e9ebe7; --fg:#1d2320; --muted:#5d6661; --line:#d3d7d2;
+  --accent:#b3261e; --accent-fg:#fff;
+  --pass:#1e7a4b; --pass-bg:#e1f1e8; --fail:#b3261e; --fail-bg:#fae3e0; --warn:#9a6300; --warn-bg:#fbefd6; --na:#5d6661; --na-bg:#eceeeb; --scan:#2f5f8a; --scan-bg:#e2ecf5;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141816; --surface:#1c211f; --sunk:#232926; --fg:#e7ebe8; --muted:#9aa49f; --line:#323a36;
+  --accent:#ef6b5f; --accent-fg:#1a0a08;
+  --pass:#5fc88f; --pass-bg:#173326; --fail:#ff8a7e; --fail-bg:#3b1c19; --warn:#f0b54a; --warn-bg:#352a12; --na:#9aa49f; --na-bg:#262c29; --scan:#8cbbe6; --scan-bg:#1a2a38;
+  color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:#1d2320;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+header img{width:34px;height:34px;border-radius:8px}
+header h1{margin:0;font:700 19px var(--f-display);letter-spacing:.01em;flex:1}
+header small{display:block;font:400 12px var(--f-body);color:#b9c1bc}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:var(--r);padding:7px 12px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+header .btn{background:transparent;color:#fff;border-color:#4a544f}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile b{display:block;font:700 28px/1.1 var(--f-display)}
+.tile span{color:var(--muted);font-size:13px}
+.tile.on{outline:2px solid var(--accent);outline-offset:-1px}
+.tile.bad b{color:var(--fail)}.tile.warn b{color:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg)}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:4px 11px;cursor:pointer}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip i{font-style:normal;color:var(--muted);margin-left:4px}.chip.on i{color:inherit;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.job{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--na);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.job.attn{border-left-color:var(--fail)}.job.mid{border-left-color:var(--warn)}.job.ok{border-left-color:var(--pass)}.job.done{opacity:.75}
+.job h2{margin:0;font:700 18px/1.2 var(--f-display)}
+.job .sub{color:var(--muted);font-size:13px}
+.job .sub a{color:inherit}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--na-bg);color:var(--na)}
+.s-Surveying,.s-Booked{background:var(--scan-bg);color:var(--scan)}
+.s-Awaiting{background:var(--warn-bg);color:var(--warn)}
+.s-Report,.s-Quote{background:var(--scan-bg);color:var(--scan)}
+.s-Remedial{background:var(--fail-bg);color:var(--fail)}
+.s-Complete{background:var(--pass-bg);color:var(--pass)}
+.auto{font-weight:400;opacity:.75}
+.prog{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+.prog .c{background:var(--pass)}.prog .n{background:var(--fail)}.prog .r{background:var(--warn)}
+.progl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats div{background:var(--sunk);border-radius:6px;padding:6px 2px}
+.stats b{display:block;font:700 18px var(--f-display)}.stats span{font-size:11px;color:var(--muted)}
+.stats .bad b{color:var(--fail)}.stats .warn b{color:var(--warn)}.stats .good b{color:var(--pass)}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flag{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--fail-bg);color:var(--fail)}
+.flag.w{background:var(--warn-bg);color:var(--warn)}.flag.i{background:var(--scan-bg);color:var(--scan)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.meta dt{color:var(--muted)}.meta dd{margin:0}
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.edit label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.edit .full{grid-column:1/-1}
+.edit textarea{min-height:60px;resize:vertical}
+.note{font-size:13px;background:var(--sunk);border-radius:6px;padding:7px 9px;white-space:pre-wrap}
+.empty,.msg{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
+.keybox{max-width:420px;margin:40px auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px}
+.keybox h2{margin:0;font:700 20px var(--f-display)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2320;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:9}
+@media (max-width:520px){.grid{grid-template-columns:1fr}main{padding:12px}.edit{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header>
+  <img src="icon-192.png" alt="">
+  <h1>Fire Door Jobs Hub<small id="upd">Loading…</small></h1>
+  <a class="btn" href="./">Survey app</a>
+  <button class="btn" id="refresh">Refresh</button>
+</header>
+<main>
+  <div id="keyarea" hidden>
+    <form class="keybox" id="keyform">
+      <h2>Enter your Jenner key</h2>
+      <div class="sub">It's the same key you use in the survey app. It's saved on this device only.</div>
+      <input type="password" id="keyin" autocomplete="off" placeholder="github_pat_…" required>
+      <button class="btn primary">Open the hub</button>
+      <div class="sub" id="keymsg"></div>
+    </form>
+  </div>
+  <div id="hub" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search jobs, clients, postcodes…">
+      <select id="sort" aria-label="Sort">
+        <option value="attn">Needs attention first</option>
+        <option value="recent">Most recent activity</option>
+        <option value="name">Name A–Z</option>
+        <option value="target">Target date</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="msg" id="msg" hidden></div>
+</main>
+<script>
+(() => {
+const CONF = window.JENNER_GH || {};
+const API = (CONF.api || "https://api.github.com").replace(/\/$/, ""), BRANCH = CONF.branch || "main";
+const RP = `${API}/repos/${encodeURIComponent(CONF.owner || "")}/${encodeURIComponent(CONF.repo || "")}`;
+const KEY = "jgh-key", JOBS = "hub/jobs.json";
+const STAGES = ["Not started", "Booked", "Surveying", "Awaiting review", "Report sent", "Quote sent", "Remedial works", "Complete", "On hold"];
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const today = new Date().toISOString().slice(0, 10);
+const fmtD = d => { if (!d) return "—"; const t = new Date(d + (d.length === 10 ? "T00:00:00" : "")); return isNaN(t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+const getKey = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
+const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+const b64 = { enc: s => { const u = new TextEncoder().encode(s); let b = ""; for (const x of u) b += String.fromCharCode(x); return btoa(b); },
+              dec: s => new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g, "")), c => c.charCodeAt(0))) };
+
+async function gh(method, path, body, accept) {
+  const r = await fetch(RP + path, { method, cache: "no-store", headers: { authorization: "Bearer " + getKey(), accept: accept || "application/vnd.github+json", ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { askKey("That key isn't working any more. Enter the new one."); throw new Error("key"); }
+  return r;
+}
+const raw = async p => { const r = await gh("GET", `/contents/${p}?ref=${BRANCH}`, null, "application/vnd.github.raw"); return r.ok ? r.text() : ""; };
+
+function parseCsv(t) {
+  t = t.replace(/^﻿/, ""); const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c; }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const h = rows.shift() || []; return rows.filter(r => r.some(x => x)).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""])));
+}
+
+/* ---------- key ---------- */
+function askKey(m) { $("#hub").hidden = true; $("#msg").hidden = true; $("#keyarea").hidden = false; $("#keymsg").textContent = m || ""; $("#upd").textContent = "Key needed"; }
+$("#keyform").onsubmit = async e => {
+  e.preventDefault(); const k = $("#keyin").value.trim(); $("#keymsg").textContent = "Checking…";
+  try { const r = await fetch(RP, { headers: { authorization: "Bearer " + k }, cache: "no-store" });
+    if (!r.ok) { $("#keymsg").textContent = "That key didn't work. Check it and try again."; return; }
+    localStorage.setItem(KEY, k); $("#keyin").value = ""; $("#keyarea").hidden = true; load();
+  } catch { $("#keymsg").textContent = "No signal. Try again when you're online."; }
+};
+
+/* ---------- data ---------- */
+let jobs = [], meta = {}, metaSha = null, filt = { stage: "All", tile: null };
+const n = v => +v || 0;
+function autoStage(j) {
+  if (!j.surveyed) return j.scheduled ? "Booked" : "Not started";
+  if (j.awaiting) return "Awaiting review";
+  if (j.openDefects) return "Remedial works";
+  if (j.scheduled && j.surveyed < j.scheduled) return "Surveying";
+  return "Report sent";
+}
+async function readMeta() {
+  const r = await gh("GET", `/contents/${JOBS}?ref=${BRANCH}`);
+  if (r.status === 404) { meta = {}; metaSha = null; return; }
+  if (!r.ok) throw new Error("meta"); const j = await r.json(); metaSha = j.sha;
+  try { meta = JSON.parse(b64.dec(j.content || "")) || {}; } catch { meta = {}; }
+}
+async function load() {
+  if (!CONF.owner) { $("#msg").hidden = false; $("#msg").textContent = "This hub isn't linked to the Jenner data store."; return; }
+  if (!getKey()) return askKey();
+  $("#upd").textContent = "Loading…";
+  try {
+    const [s, d, sc, db, rg] = await Promise.all(["sites", "defects", "schedule", "dropbox", "register"].map(x => raw(`out/${x}.csv`)));
+    await readMeta();
+    const sites = parseCsv(s).filter(r => r.Site && r.Site !== "No sites yet");
+    const defs = parseCsv(d).filter(r => r.Site && r.Defect !== "No defects recorded");
+    const sched = parseCsv(sc).filter(r => r.Site && r.Site !== "No door schedules yet");
+    const drop = parseCsv(db).filter(r => r.File);
+    const reg = parseCsv(rg).filter(r => r.Site && r.Site !== "No inspections yet");
+    const names = new Set(sites.map(r => r.Site)); sched.forEach(r => names.add(r.Site));
+    jobs = [...names].map(name => {
+      const st = sites.find(r => r.Site === name) || {};
+      const dd = defs.filter(r => r.Site === name), rr = reg.filter(r => r.Site === name);
+      const sk = new Set(sched.filter(r => r.Site === name).map(r => (r.Block || "") + "|" + (r["Door ref"] || "")));
+      const dropFiles = drop.filter(r => r.Building === name);
+      const nexts = rr.map(r => r["Next inspection due"]).filter(Boolean).sort();
+      const j = { name, client: st.Client || "", address: st.Address || "", postcode: st.Postcode || "", map: st.Map || "",
+        surveyed: n(st["Doors surveyed"]), compliant: n(st.Compliant), noncomp: n(st["Non-compliant"]), awaiting: n(st["Awaiting review"]),
+        last: st["Last inspection"] || "", scheduled: sk.size, defects: dd,
+        openDefects: dd.length, high: dd.filter(r => /high|urgent|immediate/i.test(r.Priority)).length,
+        overdue: dd.filter(r => r.Due && r.Due < today).length,
+        toConvert: dropFiles.filter(r => /needs converting/i.test(r.Status)).length, dropFiles,
+        blocks: [...new Set(rr.map(r => r.Block).filter(Boolean))], surveyors: [...new Set(rr.map(r => r.Surveyor).filter(Boolean))],
+        nextDue: nexts[0] || "" };
+      const m = meta[name] || {};
+      j.stage = m.stage || autoStage(j); j.isAuto = !m.stage; j.m = m;
+      j.score = (j.stage === "Complete" ? -100 : 0) + j.overdue * 5 + j.high * 3 + j.awaiting * 2 + j.toConvert + (m.target && m.target < today && j.stage !== "Complete" ? 6 : 0);
+      j.recent = [m.updatedAt || "", j.last].sort().pop();
+      return j;
+    });
+    $("#keyarea").hidden = true; $("#msg").hidden = true; $("#hub").hidden = false;
+    $("#upd").textContent = "Updated " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " · " + jobs.length + " jobs";
+    render();
+  } catch (e) {
+    if (e.message === "key") return;
+    $("#upd").textContent = navigator.onLine ? "Couldn't load" : "No signal";
+    if (!jobs.length) { $("#msg").hidden = false; $("#msg").textContent = navigator.onLine ? "Couldn't reach the register. Tap Refresh to try again." : "No signal. The hub needs a connection to show live job status."; }
+  }
+}
+
+/* ---------- render ---------- */
+const TILES = [
+  ["active", "Active jobs", j => !["Complete", "On hold"].includes(j.stage), ""],
+  ["awaiting", "Doors awaiting review", null, "warn", j => j.awaiting],
+  ["high", "High-priority defects", null, "bad", j => j.high],
+  ["overdue", "Overdue remedials", null, "bad", j => j.overdue],
+  ["convert", "Drop box files to convert", null, "warn", j => j.toConvert],
+  ["surveyed", "Doors surveyed", null, "", j => j.surveyed],
+];
+function render() {
+  const tiles = $("#tiles"); tiles.innerHTML = "";
+  for (const [id, label, test, cls, sum] of TILES) {
+    const v = test ? jobs.filter(test).length : jobs.reduce((a, j) => a + sum(j), 0);
+    const b = document.createElement("button"); b.className = "tile " + (v && cls ? cls : "") + (filt.tile === id ? " on" : "");
+    b.innerHTML = `<b>${v}</b><span>${esc(label)}</span>`;
+    b.onclick = () => { filt.tile = filt.tile === id ? null : id; render(); };
+    tiles.append(b);
+  }
+  const chips = $("#chips"); chips.innerHTML = "";
+  for (const s of ["All", ...STAGES]) {
+    const c = s === "All" ? jobs.length : jobs.filter(j => j.stage === s).length;
+    if (s !== "All" && !c) continue;
+    const b = document.createElement("button"); b.className = "chip" + (filt.stage === s ? " on" : "");
+    b.innerHTML = `${esc(s)}<i>${c}</i>`; b.onclick = () => { filt.stage = s; render(); }; chips.append(b);
+  }
+  const q = $("#q").value.trim().toLowerCase();
+  const tileTest = { active: j => !["Complete", "On hold"].includes(j.stage), awaiting: j => j.awaiting, high: j => j.high, overdue: j => j.overdue, convert: j => j.toConvert, surveyed: j => j.surveyed }[filt.tile] || (() => true);
+  const sort = $("#sort").value;
+  const list = jobs.filter(j => (filt.stage === "All" || j.stage === filt.stage) && tileTest(j) &&
+      (!q || [j.name, j.client, j.postcode, j.address, j.m.lead, j.stage].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "recent" ? (b.recent || "").localeCompare(a.recent || "")
+      : sort === "target" ? (a.m.target || "9999").localeCompare(b.m.target || "9999") : (b.score - a.score) || a.name.localeCompare(b.name));
+  const grid = $("#grid"); grid.innerHTML = "";
+  if (!list.length) { grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${jobs.length ? "No jobs match." : "No jobs yet. Jobs appear here once a site is added in the survey app."}</div>`; return; }
+  list.forEach(j => grid.append(card(j)));
+}
+function card(j) {
+  const el = document.createElement("article");
+  const level = j.stage === "Complete" ? "done ok" : (j.overdue || j.high) ? "attn" : (j.awaiting || j.toConvert || j.openDefects) ? "mid" : j.surveyed ? "ok" : "";
+  el.className = "job " + level;
+  const total = Math.max(j.scheduled, j.surveyed), pc = x => total ? (x / total * 100).toFixed(1) + "%" : "0";
+  const rev = Math.min(j.awaiting, j.surveyed), comp = j.compliant, nc = j.noncomp;
+  const flags = [];
+  if (j.overdue) flags.push(`<span class="flag">${j.overdue} remedial${j.overdue > 1 ? "s" : ""} overdue</span>`);
+  if (j.high) flags.push(`<span class="flag">${j.high} high priority</span>`);
+  if (j.awaiting) flags.push(`<span class="flag w">${j.awaiting} awaiting review</span>`);
+  if (j.toConvert) flags.push(`<span class="flag w">${j.toConvert} drop box file${j.toConvert > 1 ? "s" : ""} to convert</span>`);
+  if (j.m.target && j.m.target < today && j.stage !== "Complete") flags.push(`<span class="flag">Past target date</span>`);
+  if (j.nextDue && j.nextDue < today) flags.push(`<span class="flag w">Re-inspection due</span>`);
+  const sub = [j.client, j.postcode].filter(Boolean).map(esc).join(" · ");
+  const mapLink = /^https:\/\//.test(j.map) ? ` · <a href="${esc(j.map)}" target="_blank" rel="noopener">Map</a>` : "";
+  el.innerHTML = `
+    <div class="top"><div><h2>${esc(j.name)}</h2><div class="sub">${sub || "No client set"}${mapLink}</div></div>
+      <span class="pill s-${esc(j.stage.split(" ")[0])}">${esc(j.stage)}${j.isAuto ? ' <span class="auto">(auto)</span>' : ""}</span></div>
+    <div><div class="prog" title="Compliant / non-compliant / awaiting review"><i class="c" style="width:${pc(Math.max(comp - 0, 0))}"></i><i class="n" style="width:${pc(nc)}"></i><i class="r" style="width:${pc(Math.max(j.surveyed - comp - nc, 0))}"></i></div>
+      <div class="progl"><span>${j.surveyed} of ${total || 0} doors surveyed${j.scheduled ? "" : " (no door schedule yet)"}</span><span>${total ? Math.round(j.surveyed / total * 100) : 0}%</span></div></div>
+    <div class="stats"><div class="good"><b>${comp}</b><span>Compliant</span></div><div class="${nc ? "bad" : ""}"><b>${nc}</b><span>Non-compliant</span></div>
+      <div class="${j.awaiting ? "warn" : ""}"><b>${j.awaiting}</b><span>To review</span></div><div class="${j.openDefects ? "bad" : ""}"><b>${j.openDefects}</b><span>Defects</span></div></div>
+    ${flags.length ? `<div class="flags">${flags.join("")}</div>` : ""}
+    <dl class="meta"><dt>Lead</dt><dd>${esc(j.m.lead || "—")}</dd><dt>Target</dt><dd>${fmtD(j.m.target)}</dd>
+      <dt>Last survey</dt><dd>${fmtD(j.last)}</dd>${j.blocks.length ? `<dt>Blocks</dt><dd>${esc(j.blocks.join(", "))}</dd>` : ""}
+      ${j.surveyors.length ? `<dt>Surveyors</dt><dd>${esc(j.surveyors.join(", "))}</dd>` : ""}</dl>
+    ${j.m.notes ? `<div class="note">${esc(j.m.notes)}</div>` : ""}
+    ${j.defects.length ? `<details><summary>Defects (${j.defects.length})</summary><table><tr><th>Door</th><th>Defect</th><th>Priority</th><th>Due</th></tr>${
+      j.defects.slice().sort((a, b) => (a.Due || "9").localeCompare(b.Due || "9")).map(d => `<tr><td>${esc(d["Door ref"])}</td><td>${esc(d.Component)}${d.Defect ? ": " + esc(d.Defect) : ""}</td><td>${esc(d.Priority)}</td><td${d.Due && d.Due < today ? ' style="color:var(--fail);font-weight:600"' : ""}>${fmtD(d.Due)}</td></tr>`).join("")}</table></details>` : ""}
+    ${j.dropFiles.length ? `<details><summary>Drop box files (${j.dropFiles.length})</summary><table><tr><th>File</th><th>Status</th></tr>${
+      j.dropFiles.map(f => `<tr><td>${esc(f.File.split("/").pop())}</td><td>${esc(f.Status)}</td></tr>`).join("")}</table></details>` : ""}
+    <details class="ed"><summary>Update job status</summary>
+      <form class="edit">
+        <label>Stage<select name="stage"><option value="">Automatic (${esc(autoStage(j))})</option>${STAGES.map(s => `<option${j.m.stage === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+        <label>Lead<input name="lead" value="${esc(j.m.lead || "")}" placeholder="e.g. Andy"></label>
+        <label>Target date<input type="date" name="target" value="${esc(j.m.target || "")}"></label>
+        <label>&nbsp;<button class="btn primary">Save</button></label>
+        <label class="full">Notes<textarea name="notes" placeholder="Access, keys, next steps…">${esc(j.m.notes || "")}</textarea></label>
+      </form>
+      <div class="sub">${j.m.updatedAt ? "Last changed " + esc(new Date(j.m.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })) : ""}</div>
+    </details>`;
+  el.querySelector("form").onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), btn = e.target.querySelector("button");
+    const entry = { stage: f.get("stage") || "", lead: f.get("lead").trim(), target: f.get("target") || "", notes: f.get("notes").trim(), updatedAt: new Date().toISOString() };
+    btn.disabled = true; btn.textContent = "Saving…";
+    try { await saveMeta(j.name, entry); toast("Saved for everyone"); await load(); }
+    catch (er) { if (er.message !== "key") toast(navigator.onLine ? "Couldn't save. Try again." : "No signal: couldn't save."); btn.disabled = false; btn.textContent = "Save"; }
+  };
+  return el;
+}
+async function saveMeta(name, entry) {
+  for (let i = 0; i < 4; i++) {
+    const next = { ...meta, [name]: entry };
+    if (!entry.stage && !entry.lead && !entry.target && !entry.notes) delete next[name];
+    const r = await gh("PUT", `/contents/${JOBS}`, { message: `Jobs hub: ${name}`, branch: BRANCH, content: b64.enc(JSON.stringify(next, null, 1)), ...(metaSha ? { sha: metaSha } : {}) });
+    if (r.ok) { const j = await r.json(); metaSha = j.content && j.content.sha; meta = next; return; }
+    if (r.status === 409 || r.status === 422) { await readMeta(); continue; }   // someone else saved first: take theirs, re-apply ours
+    throw new Error("save");
+  }
+  throw new Error("save");
+}
+
+$("#q").oninput = render; $("#sort").onchange = render;
+$("#refresh").onclick = load;
+const hk = location.hash.match(/^#key=([^&]+)/);
+if (hk) { localStorage.setItem(KEY, decodeURIComponent(hk[1])); history.replaceState(null, "", location.pathname); }
+load();
+setInterval(() => { if (document.visibilityState === "visible" && !document.querySelector("details.ed[open]")) load(); }, 120000);
+})();
+</script>
+</body></html>

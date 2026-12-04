@@ -1,9 +1,9 @@
 /* Jenner Fire Door Survey: offline support (GitHub version).
    Keeps the app on the device so it opens with no signal, and loads photos
    from the private data repo using the device's Jenner key. */
-const VERSION = "fds-gh-d8b810284e";
+const VERSION = "fds-gh-04168ab781";
 const BASE = new URL("./", self.location).href;
-const SHELL = ["", "index.html", "config.js", "shim.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(p => BASE + p);
+const SHELL = ["", "index.html", "hub.html", "config.js", "shim.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(p => BASE + p);
 const LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
@@ -48,8 +48,9 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
-      try { const r = await timeout(fetch(req), 4000); if (r.ok) c.put(BASE, r.clone()); return r; }
-      catch { return (await c.match(BASE)) || (await c.match(BASE + "index.html")) || Response.error(); }
+      const page = /\/hub\.html$/.test(u.pathname) ? BASE + "hub.html" : BASE;   // keep the hub and the app as separate saved pages
+      try { const r = await timeout(fetch(req), 4000); if (r.ok) c.put(page, r.clone()); return r; }
+      catch { return (await c.match(page)) || (page === BASE && await c.match(BASE + "index.html")) || Response.error(); }
     })());
     return;
   }
