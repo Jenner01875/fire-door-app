@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-GB"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d2320">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -567,6 +567,15 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
 .jobbar{margin-bottom:14px}
 .jobbar button{min-height:38px;padding:6px 14px;font-size:13.5px;font-weight:600}
 .jobbar button small{font-weight:400;opacity:.8;margin-left:4px}
+.fboxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fbox{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600}
+.fbox.add{border:2px dashed var(--fail);color:var(--fail);background:var(--fail-bg);cursor:pointer}
+.fbox.add svg{width:26px;height:26px}
+.fbox input{position:absolute;width:1px;height:1px;opacity:0}
+.fbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fbox .rm{position:absolute;top:4px;right:4px;z-index:1;border:0;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;min-width:36px;min-height:36px;font-size:15px;cursor:pointer}
+/* phones: every typing box at 16px or more, so iPhones don't zoom in when one is tapped */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:max(16px,1em)!important}}
 /* daily improvement 3 Dec: photo button inside a Fault component */
 .comp .fphoto{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-style:dashed;border-color:var(--fail);color:var(--fail);background:var(--fail-bg)}
 .comp .fphoto .ic{width:20px;height:20px;flex:none;display:inline-flex}.comp .fphoto .ic svg{width:100%;height:100%}
@@ -1352,7 +1361,7 @@ function compHtml(k){const c=COMPMAP[k],v=state.checks[k],open=state.openComp===
      ${sc&&sc.verdict!=="needs_test"?`<div class="ailine">AI: ${esc(({pass:"looks OK",fail:"possible fault",not_visible:"couldn't see it",na:"not fitted"})[sc.verdict]||sc.verdict)}${sc.evidence?` · ${esc(sc.evidence)}`:""}</div>`:""}
      ${v==="fail"?`<div class="lblrow">Defects Found *<span class="n ${defs.length?"":"req"}">${defs.length} selected</span></div><button type="button" class="btn sm" data-defs="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${defs.length?`<div class="tags">${defs.map(x=>`<span class="def">⚠ ${esc(x)}</span>`).join("")}</div>`:""}
        <div class="lblrow">Remedial Actions *<span class="n ${rems.length?"":"req"}">${rems.length} selected</span></div><button type="button" class="btn sm" data-rems="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${rems.length?`<div class="tags">${rems.map((x,i)=>`<span>${esc(x)}<button type="button" data-rmrem="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}
-       ${state.ro?"":`<button type="button" class="btn fphoto" data-fphoto="${k}"><span class="ic">${ic("cam")}</span>Add a photo of this fault${(()=>{const n=state.photos.filter(p=>p.shot==="extra"||!p.shot).length;return n?` <small>(${n} extra photo${n===1?"":"s"} on this door)</small>`:""})()}</button>`}`:""}
+       ${(()=>{const fp=state.photos.filter(p=>p.shot==="fault-"+k);return `<div class="lblrow">Photos of this fault<span class="n">${fp.length}</span></div><div class="fboxes">${fp.map(p=>`<div class="fbox has"><img alt="${esc(c.name)} fault photo" src="${esc(photoSrc(p))}">${state.ro?"":`<button type="button" class="rm" data-rmfp="${esc(p.id||"")}" data-k="${k}" aria-label="Remove this photo">✕</button>`}</div>`).join("")}${state.ro?"":`<label class="fbox add">${ic("cam")}<span>${fp.length?"Add another":"Add photo"}</span><input type="file" accept="image/*" capture="environment" data-fpin="${k}" aria-label="Take a photo of the ${esc(c.name.toLowerCase())} fault"></label>`}</div>`})()}`:""}
      <label class="f" style="font-weight:600">Notes <span class="muted" style="font-weight:400">(optional)</span><textarea data-cnote="${k}" placeholder="Add any additional notes" style="min-height:56px">${esc(state.notes[k]||"")}</textarea></label>
      <button type="button" class="btn lg nextc" data-next="${k}">Next Component</button></div>`:""}</div>`}
 function renderComps(body){const comps=myComps(),std=comps.filter(k=>COMPONENTS.some(c=>c[0]===k)),fe=comps.filter(k=>!std.includes(k));
@@ -1388,6 +1397,7 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
         return}
       refresh()});return}
   if(t.dataset.fphoto){if(!state.ro)$("#f-photo").click();return}
+  if(t.dataset.rmfp!=null){if(state.ro)return;const k=t.dataset.k,id=t.dataset.rmfp;const i=state.photos.findIndex(p=>p.shot==="fault-"+k&&String(p.id||"")===id);if(i>=0)state.photos.splice(i,1);saveDraft();renderSurvey();return}
   if(t.dataset.rmrem){const k=t.dataset.rmrem;state.rems[k]=(state.rems[k]||[]).filter((_,i)=>i!==Number(t.dataset.i));refresh();return}
   if(t.dataset.next){const nx=nextOpen(t.dataset.next);if(nx)openCompAndScroll(nx);else{state.openComp=null;renderSurvey();toast("All components inspected");}return}
   if(t.id==="btn-restok"){myComps().forEach(k=>{if(!state.checks[k]){state.checks[k]="pass";delete state.suggested[k]}});state.openComp=null;refresh();
@@ -1495,9 +1505,10 @@ async function addPhoto(file,shot){
     const geo=await photoGeo(file);
     const{blob}=await shrink(file,1600,.82);
     const p=await storeBlob(blob,shot);if(geo){p.geo=geo;if(!state.geo){state.geo={...geo,at:new Date().toISOString()};}}
-    if(shot!=="extra")state.photos=state.photos.filter(x=>x.shot!==shot);
+    const many=shot==="extra"||String(shot).startsWith("fault-");
+    if(!many)state.photos=state.photos.filter(x=>x.shot!==shot);
     state.photos.push(p);renderPhotos();refresh();
-    if(shot!=="extra")maybeAutoScan();
+    if(!many)maybeAutoScan();
   }catch(err){toast("Photo could not be added: "+(err?.message||err?.code||"unknown error"));}
 }
 
@@ -1640,6 +1651,7 @@ async function handleVideo(f){
   finally{filming=false}
 }
 $("#f-photo").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";for(const f of fs)await addPhoto(f,"extra");});
+$("#sv-body").addEventListener("change",async e=>{const k=e.target.dataset?.fpin;if(!k||state.ro)return;const f=e.target.files[0];e.target.value="";if(f){await addPhoto(f,"fault-"+k);saveDraft();renderSurvey()}});
 const photoSrc=p=>p.id?"_blob/"+p.id:p.local?(localUrls.get(p.local)||""):p.data;
 async function getBlob(p){const k=pkey(p);if(blobs.has(k))return blobs.get(k);
   let b=null;if(p.local)b=await IDB.get(p.local);else b=await (await fetch(photoSrc(p))).blob();
@@ -2027,7 +2039,7 @@ function renderDetail(){
    ${(d.scan?.issues||[]).length?`<div><div class="eyebrow" style="margin-bottom:6px">Other scan observations</div><div class="dlist">${d.scan.issues.map(x=>`<div class="row"><span class="pill ${x.severity==="high"?"p-fail":"p-scan"}">${esc(x.severity)}</span><div>${esc(x.text)}</div></div>`).join("")}</div></div>`:""}
    ${(d.checkerWarnings||[]).length?`<div><div class="eyebrow" style="margin-bottom:6px">Warnings the surveyor confirmed on site</div><div class="dlist">${d.checkerWarnings.map(x=>`<div class="row"><span class="pill p-warn">Checked</span><div>${esc(x)}</div></div>`).join("")}</div></div>`:""}
    ${d.remedial?`<div><div class="eyebrow" style="margin-bottom:4px">Surveyor notes</div><div style="white-space:pre-wrap">${esc(d.remedial)}</div></div>`:""}
-   ${(d.photos||[]).length?`<div class="photos">${d.photos.map((p,i)=>`<a class="photo" href="${esc(photoSrc(p))}" target="_blank" rel="noopener" title="${esc(SHOTNAME[p.shot]||"Defect photo")}"><img alt="${esc(SHOTNAME[p.shot]||"Defect photo")}" src="${esc(photoSrc(p))}"></a>`).join("")}</div>`:""}
+   ${(d.photos||[]).length?`<div class="photos">${d.photos.map((p,i)=>`<a class="photo" href="${esc(photoSrc(p))}" target="_blank" rel="noopener" title="${esc(SHOTNAME[p.shot]||(String(p.shot).startsWith("fault-")?(COMPMAP[p.shot.slice(6)]?.name||"")+" fault":"Defect photo"))}"><img alt="${esc(SHOTNAME[p.shot]||"Defect photo")}" src="${esc(photoSrc(p))}"></a>`).join("")}</div>`:""}
    <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px">
      <div class="eyebrow">Reviewer sign-off</div>
      ${d.reviewNote?`<div class="notice">${esc(d.reviewNote)}${d.reviewedAt?` <span class="muted">· ${esc(d.reviewedAt.slice(0,10))}</span>`:""}</div>`:""}
