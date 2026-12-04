@@ -313,6 +313,27 @@
 
   /* ---------- keep data safe and work offline ---------- */
   try { navigator.storage?.persist?.(); } catch {}
+  /* One-time notice to every phone (shown once per device; change NOTICE.id to send a new one) */
+  const NOTICE = { id: "ardeo-2026-12-04", title: "Welcome to Ardeo Fire Door Survey",
+    body: ["The app has a new name and a new logo. Your surveys, sites and settings are unchanged.",
+           "To get the new icon on your home screen: press and hold the old icon \u2192 Remove App \u2192 Delete from Home Screen. Then open this page in Safari and tap Share \u2192 Add to Home Screen.",
+           "From now on, when an update is ready you'll see a button at the bottom of the screen \u2013 just tap it."] };
+  function showNotice() {
+    try { if (localStorage.getItem("jnotice") === NOTICE.id || !getKey() || document.getElementById("jsetup")) return; } catch { return; }
+    const w = document.createElement("div"); w.id = "jnotice";
+    w.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px";
+    const box = document.createElement("div");
+    box.style.cssText = "background:#fff;color:#1d2320;border-radius:14px;max-width:420px;width:100%;padding:22px;font:15px/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)";
+    const h = document.createElement("h2"); h.textContent = NOTICE.title; h.style.cssText = "margin:0 0 10px;font-size:19px";
+    box.append(h);
+    for (const t of NOTICE.body) { const p = document.createElement("p"); p.textContent = t; p.style.margin = "0 0 10px"; box.append(p); }
+    const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Got it";
+    ok.style.cssText = "margin-top:6px;width:100%;padding:12px;border:0;border-radius:10px;background:#c8281e;color:#fff;font:600 16px system-ui,-apple-system,sans-serif";
+    ok.onclick = () => { try { localStorage.setItem("jnotice", NOTICE.id); } catch {} w.remove(); };
+    box.append(ok); w.append(box); document.body.append(w);
+  }
+  window.addEventListener("load", () => setTimeout(showNotice, 800));
+
   /* Updates: look for a new version whenever the app is opened or brought back from the background
      (iPhones often resume the app instead of restarting it), then offer a one-tap update. */
   if ("serviceWorker" in navigator) window.addEventListener("load", async () => {
