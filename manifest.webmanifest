@@ -1,6 +1,6 @@
 {
- "name": "Jenner Fire Door Survey",
- "short_name": "Fire Doors",
+ "name": "Ardeo Surveying Tool",
+ "short_name": "Ardeo",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

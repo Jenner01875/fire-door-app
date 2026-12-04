@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Fire Doors">
+<meta name="apple-mobile-web-app-title" content="Ardeo">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="shim.js"></script>
-<title>Jenner Fire Door Survey</title>
+<title>Ardeo Surveying Tool</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -536,6 +536,10 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
 .jobbar{margin-bottom:14px}
 .jobbar button{min-height:38px;padding:6px 14px;font-size:13.5px;font-weight:600}
 .jobbar button small{font-weight:400;opacity:.8;margin-left:4px}
+/* daily improvement 3 Dec: photo button inside a Fault component */
+.comp .fphoto{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-style:dashed;border-color:var(--fail);color:var(--fail);background:var(--fail-bg)}
+.comp .fphoto .ic{width:20px;height:20px;flex:none;display:inline-flex}.comp .fphoto .ic svg{width:100%;height:100%}
+.comp .fphoto small{font-weight:400;color:var(--muted)}
 .sheet tr.grp td{background:var(--sunk);font-weight:700;font-family:var(--f-display);font-size:14.5px;color:var(--fg);cursor:default;position:sticky;left:0}
 
 </style>
@@ -543,7 +547,7 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
 </head><body>
 <header class="bar gutter">
   <div class="bar-inner">
-    <div class="brand"><span class="mark">J</span><div>Jenner<span class="long"> ·</span> Fire Door<span class="long"> Survey</span><small>Jenner Group · BM TRADA / BS 8214:2026 inspection · Reviewer: Dave Thomas</small></div></div>
+    <div class="brand"><span class="mark">A</span><div>Ardeo<span class="long"> Surveying Tool</span><small>Jenner Group · BM TRADA / BS 8214:2026 inspection · Reviewer: Dave Thomas</small></div></div>
     <span class="pill p-pass" id="netstat">Online</span>
     <nav class="tabs" aria-label="Views">
       <a href="#survey" id="tab-survey">Doors</a>
@@ -1283,7 +1287,8 @@ function compHtml(k){const c=COMPMAP[k],v=state.checks[k],open=state.openComp===
    ${open?`<div class="bd"><div class="seg4" role="group" aria-label="${esc(c.name)} result">${["pass","fail","na","nv"].map(x=>`<button type="button" data-set="${x}" data-k="${k}" class="${v===x?"on":""}" aria-pressed="${v===x}">${CHECKTXT[x]}</button>`).join("")}</div>
      ${sc&&sc.verdict!=="needs_test"?`<div class="ailine">AI: ${esc(({pass:"looks OK",fail:"possible fault",not_visible:"couldn't see it",na:"not fitted"})[sc.verdict]||sc.verdict)}${sc.evidence?` · ${esc(sc.evidence)}`:""}</div>`:""}
      ${v==="fail"?`<div class="lblrow">Defects Found *<span class="n ${defs.length?"":"req"}">${defs.length} selected</span></div><button type="button" class="btn sm" data-defs="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${defs.length?`<div class="tags">${defs.map(x=>`<span class="def">⚠ ${esc(x)}</span>`).join("")}</div>`:""}
-       <div class="lblrow">Remedial Actions *<span class="n ${rems.length?"":"req"}">${rems.length} selected</span></div><button type="button" class="btn sm" data-rems="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${rems.length?`<div class="tags">${rems.map((x,i)=>`<span>${esc(x)}<button type="button" data-rmrem="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}`:""}
+       <div class="lblrow">Remedial Actions *<span class="n ${rems.length?"":"req"}">${rems.length} selected</span></div><button type="button" class="btn sm" data-rems="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${rems.length?`<div class="tags">${rems.map((x,i)=>`<span>${esc(x)}<button type="button" data-rmrem="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}
+       ${state.ro?"":`<button type="button" class="btn fphoto" data-fphoto="${k}"><span class="ic">${ic("cam")}</span>Add a photo of this fault${(()=>{const n=state.photos.filter(p=>p.shot==="extra"||!p.shot).length;return n?` <small>(${n} extra photo${n===1?"":"s"} on this door)</small>`:""})()}</button>`}`:""}
      <label class="f" style="font-weight:600">Notes <span class="muted" style="font-weight:400">(optional)</span><textarea data-cnote="${k}" placeholder="Add any additional notes" style="min-height:56px">${esc(state.notes[k]||"")}</textarea></label>
      <button type="button" class="btn lg nextc" data-next="${k}">Next Component</button></div>`:""}</div>`}
 function renderComps(body){const comps=myComps(),std=comps.filter(k=>COMPONENTS.some(c=>c[0]===k)),fe=comps.filter(k=>!std.includes(k));
@@ -1318,9 +1323,13 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
         else if(stepDone()[3]){toast("All components inspected. Tap Next → to review");setTimeout(()=>$("#sv-body .sumbar")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}
         return}
       refresh()});return}
+  if(t.dataset.fphoto){if(!state.ro)$("#f-photo").click();return}
   if(t.dataset.rmrem){const k=t.dataset.rmrem;state.rems[k]=(state.rems[k]||[]).filter((_,i)=>i!==Number(t.dataset.i));refresh();return}
   if(t.dataset.next){const nx=nextOpen(t.dataset.next);if(nx)openCompAndScroll(nx);else{state.openComp=null;renderSurvey();toast("All components inspected");}return}
-  if(t.id==="btn-restok"){myComps().forEach(k=>{if(!state.checks[k]){state.checks[k]="pass";delete state.suggested[k]}});state.openComp=null;refresh();return}
+  if(t.id==="btn-restok"){myComps().forEach(k=>{if(!state.checks[k]){state.checks[k]="pass";delete state.suggested[k]}});state.openComp=null;refresh();
+    // daily improvement 3 Dec: say what's next (or open the fault that still needs its defects / remedial) instead of leaving the screen silent
+    if(stepDone()[3]){toast("All components inspected. Tap Next → to review");setTimeout(()=>$("#sv-body .sumbar")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}
+    else{const nx=nextOpen(null);if(nx){openCompAndScroll(nx);toast(`${COMPMAP[nx].name}: pick the defects and remedial action`)}}return}
   if(t.dataset.go){const[st,tg]=t.dataset.go.split("|");setStep(Number(st));if(Number(st)===3&&COMPMAP[tg])openCompAndScroll(tg);else if(Number(st)===1&&tg){const i=secIdx(tg);if(i>=0)openSec(SED,i)}else if(Number(st)===4&&tg){const n=$(tg);if(n){n.scrollIntoView({behavior:"smooth",block:"center"});if(n.matches("details"))n.open=true;else if(n.matches("input,textarea")&&!state.ro)n.focus({preventScroll:true})}}return}
   if(t.id==="rv-copy"){copyText(`${APP_URL}#t-${encodeURIComponent($("#f-tag").value)}`);return}
   if(t.id==="rv-print"){const d=findDoor(state.doorId);if(d)printLabel(d);return}});
@@ -1751,7 +1760,9 @@ function resetForm(){const keepSite=$("#f-site").value,keepSv=$("#f-surveyor").v
   state=blank();state.siteId=keepSiteId;editingId=null;ackWarn=false;
   FIELDS.forEach(k=>{const el=$("#f-"+k);if(el)el.value=""});$("#f-site").value=keepSite;$("#f-surveyor").value=keepSv;
   $("#f-date").value=today();$("#f-action").value="none";$("#f-priority").value="Low";$("#f-freq").value="12";$("#f-dropseal").checked=false;
-  SED.open=null;const ss=$("#scan-status");if(ss)ss.textContent="";renderScanSummary();renderPhotos();if(!keepSv)prefillName();}
+  SED.open=null;const ss=$("#scan-status");if(ss)ss.textContent="";renderScanSummary();renderPhotos();
+  /* daily improvement 4 Dec: an empty surveyor name falls back to the last surveyor on this phone, so it isn't blank after the app reopens */
+  if(!keepSv){const last=(lsGet("fds-recent-surveyors",[])||[])[0]||"";Promise.resolve(prefillName()).then(()=>{if(last&&!$("#f-surveyor").value.trim()&&!state.ro){$("#f-surveyor").value=last;renderDetailChips();}}).catch(()=>{});}}
 function setMode(){}
 /* everything that changes the survey calls refresh(): recompute the outcome, save, redraw */
 function refresh(){if(!state)return;
@@ -2080,7 +2091,7 @@ function buildWorkbook(){
   XLSX.utils.book_append_sheet(wb,ws5,"Bill of materials");
   const fails=uniqueDoors(rows).filter(d=>d.outcome==="fail").length;
   const ws3=XLSX.utils.aoa_to_sheet([["Jenner Group · Fire Door Register"],[`Last updated ${new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}`],[`${uniqueDoors(rows).length} doors, ${rows.length} inspections, ${fails} non-compliant`],
-    ["Updated automatically from the Jenner Fire Door Survey app whenever a door is submitted or reviewed. Edits made here are overwritten."],["Review and sign off inspections in the app's Live register."]]);
+    ["Updated automatically from the Ardeo Surveying Tool whenever a door is submitted or reviewed. Edits made here are overwritten."],["Review and sign off inspections in the app's Live register."]]);
   ws3["!cols"]=[{wch:100}];XLSX.utils.book_append_sheet(wb,ws3,"About");
   return XLSX.write(wb,{bookType:"xlsx",type:"array",compression:true});
 }
@@ -2336,7 +2347,7 @@ async function buildSiteReport(list,allPhotos){
       :`Next routine inspection due on or before ${new Date(reDate+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})} (every ${freq} months, as set for this site).`,y);
     const reviewed=list.filter(d=>d.status==="reviewed").length;
     y+=3;y=h2("Attestation & record",y);font(10.5,"bold");ink();pdf.text(lead||"Surveyor",M,y);y+=6;
-    font(9.5);const att=pdf.splitTextToSize(`I confirm that the findings recorded in this report are my professional assessment of each door inspected at ${siteName} ${d0===d1?"on "+rptDate(d0):`between ${rptDate(d0)} and ${rptDate(d1)}`}. Each survey was recorded on site in the Jenner Fire Door Survey app at the time of inspection, with photographs, and is held in the Jenner fire door register. The Responsible Person remains legally accountable for fire safety decisions.`,W()-2*M);
+    font(9.5);const att=pdf.splitTextToSize(`I confirm that the findings recorded in this report are my professional assessment of each door inspected at ${siteName} ${d0===d1?"on "+rptDate(d0):`between ${rptDate(d0)} and ${rptDate(d1)}`}. Each survey was recorded on site in the Ardeo Surveying Tool at the time of inspection, with photographs, and is held in the Jenner fire door register. The Responsible Person remains legally accountable for fire safety decisions.`,W()-2*M);
     pdf.text(att,M,y);y+=att.length*4.4+3;font(8.5);grey();pdf.text(`Report ref: ${REF} · ${reviewed} of ${n} survey${n===1?"":"s"} reviewed and approved in the register`,M,y);
 
     /* 4. scope, methodology & limitations */
@@ -2695,4 +2706,6 @@ hydrateLocal(doors.flatMap(d=>d.photos||[])).then(softRender);
   },e=>{$("#live").className="live";$("#live").innerHTML="<i></i><span>Connection lost</span>";const n=$("#conn");n.textContent="The register stopped updating ("+(e?.message||e?.code)+"). Reload the page to reconnect.";n.className="notice err";n.hidden=false;});
 })();
 </script>
+
+</body></html>
 </body></html>

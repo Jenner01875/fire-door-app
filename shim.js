@@ -1,4 +1,4 @@
-/* Jenner Fire Door Survey: GitHub runtime.
+/* Ardeo Surveying Tool: GitHub runtime.
    Gives the app the same db / assets / downloads calls it had on claude.ai, but saves
    everything into Jenner's private GitHub repository (the "data repo").
    Each phone holds a Jenner key (a GitHub token that can only reach the data repo).
@@ -45,7 +45,7 @@
 #jsetup input{width:100%;box-sizing:border-box;font-size:16px;padding:14px;border-radius:10px;border:0;margin-bottom:12px;font-family:"IBM Plex Mono",monospace}
 #jsetup button{width:100%;font-size:17px;font-weight:700;padding:15px;border-radius:10px;border:0;background:#b3261e;color:#fff}
 #jsetup .err{color:#ffb4ab;min-height:20px;font-size:14px;margin-top:10px}</style>
-<form class="box"><div class="mk">J</div><h1>Jenner Fire Door Survey</h1><p>Paste the Jenner key from the office. You only need to do this once on this device.</p>
+<form class="box"><div class="mk">A</div><h1>Ardeo Surveying Tool</h1><p>Paste the Jenner key from the office. You only need to do this once on this device.</p>
 <input id="jkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Jenner key"><button>Start</button><div class="err" id="jerr"></div></form>`;
     document.body.appendChild(w);
     if (msg) w.querySelector("#jerr").textContent = msg;
