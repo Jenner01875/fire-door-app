@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="shim.js"></script>
-<title>Ardeo Surveying Tool</title>
+<title>Ardeo Fire Door Survey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -547,7 +547,7 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
 </head><body>
 <header class="bar gutter">
   <div class="bar-inner">
-    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="22 10 66 90"><path d="M55 14 L30 62 L55 52 Z" fill="#f5a623"/><path d="M55 14 L80 62 L55 52 Z" fill="#e2461c"/><path d="M30 62 L55 52 L55 96 Z" fill="#c8281e"/><path d="M80 62 L55 52 L55 96 Z" fill="#9e1d16"/><path d="M30 62 L55 96 L36 84 Z" fill="#e2461c"/><path d="M80 62 L55 96 L74 84 Z" fill="#c8281e"/></svg></span><div>Ardeo<span class="long"> Surveying Tool</span><small>Jenner Group · BM TRADA / BS 8214:2026 inspection · Reviewer: Dave Thomas</small></div></div>
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="22 10 66 90"><path d="M55 14 L30 62 L55 52 Z" fill="#f5a623"/><path d="M55 14 L80 62 L55 52 Z" fill="#e2461c"/><path d="M30 62 L55 52 L55 96 Z" fill="#c8281e"/><path d="M80 62 L55 52 L55 96 Z" fill="#9e1d16"/><path d="M30 62 L55 96 L36 84 Z" fill="#e2461c"/><path d="M80 62 L55 96 L74 84 Z" fill="#c8281e"/></svg></span><div>Ardeo<span class="long"> Fire Door Survey</span><small>Jenner Group · BM TRADA / BS 8214:2026 inspection · Reviewer: Dave Thomas</small></div></div>
     <span class="pill p-pass" id="netstat">Online</span>
     <nav class="tabs" aria-label="Views">
       <a href="#survey" id="tab-survey">Doors</a>
@@ -2091,7 +2091,7 @@ function buildWorkbook(){
   XLSX.utils.book_append_sheet(wb,ws5,"Bill of materials");
   const fails=uniqueDoors(rows).filter(d=>d.outcome==="fail").length;
   const ws3=XLSX.utils.aoa_to_sheet([["Jenner Group · Fire Door Register"],[`Last updated ${new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}`],[`${uniqueDoors(rows).length} doors, ${rows.length} inspections, ${fails} non-compliant`],
-    ["Updated automatically from the Ardeo Surveying Tool whenever a door is submitted or reviewed. Edits made here are overwritten."],["Review and sign off inspections in the app's Live register."]]);
+    ["Updated automatically from the Ardeo Fire Door Survey app whenever a door is submitted or reviewed. Edits made here are overwritten."],["Review and sign off inspections in the app's Live register."]]);
   ws3["!cols"]=[{wch:100}];XLSX.utils.book_append_sheet(wb,ws3,"About");
   return XLSX.write(wb,{bookType:"xlsx",type:"array",compression:true});
 }
@@ -2347,7 +2347,7 @@ async function buildSiteReport(list,allPhotos){
       :`Next routine inspection due on or before ${new Date(reDate+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})} (every ${freq} months, as set for this site).`,y);
     const reviewed=list.filter(d=>d.status==="reviewed").length;
     y+=3;y=h2("Attestation & record",y);font(10.5,"bold");ink();pdf.text(lead||"Surveyor",M,y);y+=6;
-    font(9.5);const att=pdf.splitTextToSize(`I confirm that the findings recorded in this report are my professional assessment of each door inspected at ${siteName} ${d0===d1?"on "+rptDate(d0):`between ${rptDate(d0)} and ${rptDate(d1)}`}. Each survey was recorded on site in the Ardeo Surveying Tool at the time of inspection, with photographs, and is held in the Jenner fire door register. The Responsible Person remains legally accountable for fire safety decisions.`,W()-2*M);
+    font(9.5);const att=pdf.splitTextToSize(`I confirm that the findings recorded in this report are my professional assessment of each door inspected at ${siteName} ${d0===d1?"on "+rptDate(d0):`between ${rptDate(d0)} and ${rptDate(d1)}`}. Each survey was recorded on site in the Ardeo Fire Door Survey app at the time of inspection, with photographs, and is held in the Jenner fire door register. The Responsible Person remains legally accountable for fire safety decisions.`,W()-2*M);
     pdf.text(att,M,y);y+=att.length*4.4+3;font(8.5);grey();pdf.text(`Report ref: ${REF} · ${reviewed} of ${n} survey${n===1?"":"s"} reviewed and approved in the register`,M,y);
 
     /* 4. scope, methodology & limitations */

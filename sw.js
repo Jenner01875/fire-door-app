@@ -1,7 +1,7 @@
-/* Ardeo Surveying Tool: offline support (GitHub version).
+/* Ardeo Fire Door Survey: offline support (GitHub version).
    Keeps the app on the device so it opens with no signal, and loads photos
    from the private data repo using the device's Jenner key. */
-const VERSION = "fds-gh-f42c4e453a";
+const VERSION = "fds-gh-01e2287f5c";
 const BASE = new URL("./", self.location).href;
 const SHELL = ["", "index.html", "hub.html", "config.js", "shim.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(p => BASE + p);
 const LIBS = [
