@@ -749,7 +749,7 @@ const RT=f=>["30","60","90","120","240"].map(x=>f.replace("#",x));
 const RATINGS=[["Fire rated",RT("FD#")],["Fire + smoke control",RT("FD#S")],["Nominal",RT("Nom FD#")],["Nominal + smoke control",RT("Nom FD#S")],["Notional (met standard when built)",RT("Notional FD#")],["Notional + smoke control",RT("Notional FD#S")],["Non-fire rated",["Non-fire rated","Unknown"]]];
 const rDisp=v=>String(v||"").replace(/(FD\d+)S$/,"$1s");
 const CONFIGS=[["Single leaf","Single"],["Double leaf","Double"],["Leaf and a half","Double unequal"]];
-const cfgName=v=>(CONFIGS.find(c=>c[0]===v)||[0,v||""])[1];
+const cfgName=v=>(CONFIGS.find(c=>c[0]===v)||[0,v||""])[1];const twoLeaf=t=>t==="Double leaf"||t==="Leaf and a half";
 const HANDINGS=[["Left hand","Left Hand"],["Right hand","Right Hand"],["N/A","N/A"]];
 const handName=v=>(HANDINGS.find(c=>c[0]===v)||[0,v||""])[1];
 const LEAFMATS=["Timber","Steel","Aluminium","Glass","Composite","Unknown"],FRAMEMATS=["Timber","Steel","Aluminium","Composite","Other","Unknown"],WALLS=["Brick","Concrete","Stud (timber)","Stud (metal)","Other","Unknown"];
@@ -872,8 +872,8 @@ function doorsetText(d){return [cfgName(d.doorType),d.handing,sizeText(d.leafWid
 function featureText(f,none){f=f||{};const t=Object.keys(f).filter(k=>FEATNAME[k]).map(k=>(f[k]||[]).length?`${FEATNAME[k]} (${f[k].join(", ")})`:FEATNAME[k]).join("; ");return t||(none?"None":"")}
 function evText(ev,other){ev=ev||[];return ev.map(e=>e==="Other"&&other?`Other: ${other}`:e).join(", ")||"None held"}
 function dimOne(k,v){if(v===""||v==null)return"";const[a,b]=DIMS[k],n=Number(v);return isNaN(n)||n<a||n>b?`Outside valid range (${a}-${b}mm)`:""}
-function dimErr(get){for(const[k,l]of[["height","Height"],["width","Width"],["width2","2nd leaf width"],["thick","Thickness"]]){if(k==="width2"&&get("type")!=="Leaf and a half")continue;const e=dimOne(k,get(k));if(e)return `${l}: ${e.toLowerCase()}`}return""}
-function dimText(get){const h=get("height"),w=get("width"),w2=get("type")==="Leaf and a half"?get("width2"):"",t=get("thick");if(!h&&!w)return"";return `${h||"?"}H x ${w||"?"}W${w2?` + ${w2}W`:""}${t?` x ${t}T`:""} mm`}
+function dimErr(get){for(const[k,l]of[["height","Height"],["width","Width"],["width2","Leaf 2 width"],["thick","Thickness"]]){if(k==="width2"&&!twoLeaf(get("type")))continue;const e=dimOne(k,get(k));if(e)return `${l}: ${e.toLowerCase()}`}return""}
+function dimText(get){const h=get("height"),w=get("width"),w2=twoLeaf(get("type"))?get("width2"):"",t=get("thick");if(!h&&!w)return"";return `${h||"?"}H x ${w||"?"}W${w2?` + ${w2}W`:""}${t?` x ${t}T`:""} mm`}
 function thinWarn(){const t=+$("#f-thick").value,r=$("#f-rating").value;return t&&t<50&&/FD(60|90|120|240)/.test(r)?`${t} mm is thin for ${rDisp(r)} (usually 54 mm or more). Check it`:""}
 
 /* ---------- door records: set up once, each with its own QR code ---------- */
@@ -1051,7 +1051,7 @@ function edSecs(ed){return[
   {k:"rating",label:"Fire Rating",ic:"fire",sheet:1,done:()=>!!ed.get("rating"),val:()=>rDisp(ed.get("rating"))},
   {k:"type",label:"Configuration",ic:"gear",sheet:1,done:()=>!!ed.get("type"),val:()=>cfgName(ed.get("type"))},
   {k:"handing",label:"Handing",ic:"swap",sheet:1,done:()=>!!ed.get("handing"),val:()=>handName(ed.get("handing"))},
-  {k:"dims",label:"Dimensions",ic:"ruler",done:()=>!!ed.get("height")&&!!ed.get("width")&&!dimErr(ed.get),val:()=>dimText(ed.get)},
+  {k:"dims",label:"Dimensions",ic:"ruler",done:()=>!!ed.get("height")&&!!ed.get("width")&&(!twoLeaf(ed.get("type"))||!!ed.get("width2"))&&!dimErr(ed.get),val:()=>dimText(ed.get)},
   {k:"materials",label:"Materials",ic:"layers",done:()=>!!(ed.get("material")&&ed.get("frame")&&ed.get("wall")),val:()=>[ed.get("material"),ed.get("frame"),ed.get("wall")].map(x=>x||"–").join(", ")},
   {k:"features",label:"Special Features",ic:"star",done:()=>ed.featDone(),val:()=>featureText(ed.feat(),true)},
   {k:"evidence",label:"Evidence",ic:"doc",done:()=>ed.evDone(),val:()=>evText(ed.ev(),ed.get("evother"))},
@@ -1068,7 +1068,7 @@ function renderEditor(host,ed){const S=edSecs(ed),last=ed.cur<0?S.length-1:Math.
   wireEditor(host,ed,S);}
 function secBody(s,ed,done){const g=ed.get,closeBtn=ed.mode==="survey"&&done&&ed.open===s.k?`<button type="button" class="linkbtn" data-collapse>Done</button>`:"";
   if(s.k==="dims"){const inp=(k,l)=>{const v=g(k),e=dimOne(k,v);return `<label>${l} (mm)<input type="number" inputmode="numeric" data-dim="${k}" value="${esc(v)}" class="${e?"bad":""}" aria-label="${l} in millimetres"><span class="err" data-derr="${k}">${esc(e)}</span></label>`};
-    return `<h3>Leaf Dimensions${closeBtn}</h3><div class="dimrow">${inp("height","Height")}${inp("width","Width")}${inp("thick","Thickness")}</div>${g("type")==="Leaf and a half"?`<div class="dimrow">${inp("width2","2nd leaf width")}</div>`:""}
+    return `<h3>Leaf Dimensions${closeBtn}</h3><div class="dimrow">${inp("height","Height")}${inp("width",twoLeaf(g("type"))?"Leaf 1 width":"Width")}${inp("thick","Thickness")}</div>${twoLeaf(g("type"))?`<div class="dimrow">${inp("width2","Leaf 2 width")}</div>`:""}
       <div class="chips">${SIZECHIPS.map(([k,l,vals])=>`<span class="lbl">${l}</span>${vals.map(v=>chip("data-sz",k+":"+v,v,String(g(k))===v)).join("")}`).join("")}</div>`}
   if(s.k==="materials")return `<h3>Materials${closeBtn}</h3>${[["material","Leaf Material"],["frame","Frame Material"],["wall","Wall Structure Type"]].map(([k,l])=>`<button type="button" class="ddl" data-mat="${k}"><span><small>${l}</small><span class="${g(k)?"":"ph"}">${esc(g(k)||"Select…")}</span></span><span class="chev">⌄</span></button>`).join("")}`;
   if(s.k==="features")return `<h3>Special Features${closeBtn}</h3><div class="cbgrid">${FEATURES.map(([k,l])=>`<label class="cb"><input type="checkbox" data-feat="${k}" ${ed.feat()[k]?"checked":""}><span>${esc(l)}</span></label>`).join("")}</div>`;
@@ -1800,7 +1800,7 @@ async function submitSurvey(){if(state.ro)return;
     scan:state.scan||null,scanFlags:state.scan?Object.values(state.scan.items).filter(x=>x.verdict==="fail").length+(state.scan.issues||[]).filter(x=>x.severity==="high").length:null,
     overrides,checkerWarnings:W.map(x=>x[0]),videoInfo:state.videoInfo||null,geo:state.geo||null,
     siteId,group:$("#f-group").value.trim(),block:$("#f-block").value.trim(),handing:$("#f-handing").value,
-    leafWidth:numField("width"),leafWidth2:$("#f-type").value==="Leaf and a half"?numField("width2"):null,leafHeight:numField("height"),leafThickness:numField("thick"),
+    leafWidth:numField("width"),leafWidth2:twoLeaf($("#f-type").value)?numField("width2"):null,leafHeight:numField("height"),leafThickness:numField("thick"),
     frameMaterial:$("#f-frame").value,wallType:$("#f-wall").value,features,featureList:featureText(features,state.featDone),
     qrTag:$("#f-tag").value.trim(),evidenceOther:(state.evidence||[]).includes("Other")?$("#f-evother").value.trim():"",plan:state.plan||null,siteGeo:siteGeoOf(siteById(siteId)||sites.find(x=>x.name.toLowerCase()===String(site).toLowerCase())),correctionOf:state.correctionOf||null,doorSchedule:JSON.parse(JSON.stringify(state.sched||{}))};
   if(!editingId)doc.createdAt=doc.updatedAt;
