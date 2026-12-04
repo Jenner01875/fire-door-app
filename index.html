@@ -1130,7 +1130,7 @@ function pickMaterial(ed,k){if(ed.ro())return;const L={material:["Leaf Material"
     if(ed.mode==="add"&&ed.cur===edSecs(ed).findIndex(s=>s.k==="materials"))advance(ed);else ed.changed();});}
 function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.name||$("#f-site").value),sugg=suggestRef(site,ed.mode==="add"?ed.d.siteId:state.site?.id,ed.mode==="add"?ed.d.id:state.doorId);
   const grps=[...new Set(allDoors().filter(d=>sameSite(d,site)).map(d=>d.group).filter(Boolean))].slice(0,6);
-  openSheet("Door",`<label class="f">Door ID<input type="text" id="sh-ref" value="${esc(ed.get("ref")||sugg)}" placeholder="e.g. D1" autocapitalize="characters"></label>
+  openSheet("Door",`<label class="f">Door ID<input type="text" id="sh-ref" value="${esc(ed.get("ref")||sugg)}" placeholder="e.g. D1"></label>
     ${!ed.get("ref")&&sugg?`<span class="muted" style="font-size:12.5px;margin-top:-4px">Suggested next ID. Change it if the door has its own number.</span>`:""}
     <div class="fld" id="sh-blockfld"></div>
     <label class="f">Location<input type="text" id="sh-loc" value="${esc(ed.get("loc"))}" placeholder="e.g. Top floor, east wing"></label>
