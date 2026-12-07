@@ -2020,13 +2020,26 @@ async function processOutbox(){
       scheduleExcel(3000,true);
       }catch(ex){if(isNetErr(ex))throw ex;
         // one bad item must not hold up the rest: note the problem, try the others, and try this one again next time
-        it.lastError=ex?.message||ex?.code||"error";obxSave(it);failed++;}
+        it.lastError=ex?.message||ex?.code||"error";obxSave(it);failed++;
+        // and get a rescue copy off the phone straight away, so the survey is never stuck on one handset
+        if(!it.rescued&&window.JennerRepo?.putStatus){try{await window.JennerRepo.putStatus("rescue-"+(it.sid||it.qid),{device:DEVICE,error:it.lastError,at:new Date().toISOString(),item:it});it.rescued=true;obxSave(it)}catch{}}}
     }
     if(failed)throw Object.assign(new Error(`${failed} survey${failed>1?"s":""} couldn't be sent`),{code:"item"});
     syncMsg="";
   }catch(ex){syncMsg=isNetErr(ex)?"Signal dropped. Will retry automatically.":"Sending paused: "+(ex?.message||ex?.code||"error")+". Will retry.";}
-  finally{syncing=false;renderOutbox();}
+  finally{syncing=false;renderOutbox();reportStatus();}
 }
+/* ---------- phone health report: lets the office see, from anywhere, whether anything is stuck on this phone ---------- */
+const DEVICE=lsGet("fds-device",null)||(()=>{const d="ph_"+uid();lsSet("fds-device",d);return d})();
+let statusSig="",statusAt=0,statusBusy=false;
+async function reportStatus(force){const R=window.JennerRepo;if(!R?.putStatus||!navigator.onLine||statusBusy)return;
+  const q=lsGet("fds-outbox",[]);let draft=null;try{const d=JSON.parse(localStorage.getItem("fds-draft")||"null");if(d)draft={door:d.state?.doorId?findDoor(d.state.doorId)?.ref||d.state.doorId:null,started:d.state?.started||null}}catch{}
+  const body={device:DEVICE,surveyor:lsGet("fds-recent-surveyors",[])[0]||myName||"",waiting:q.length,
+    outbox:q.map(x=>({ref:x.doc?.doorRef||"",site:x.doc?.site||"",kind:x.kind||"survey",savedAt:x.savedAt||x.doc?.updatedAt||"",lastError:x.lastError||null,rescued:!!x.rescued,photosOnPhone:(x.doc?.photos||[]).filter(p=>p.local).length})),
+    doorsWaiting:doors.filter(d=>d.pending).map(d=>d.ref),syncMsg,draft,screen:ui.screen,phone:navigator.userAgent};
+  const sig=JSON.stringify(body);if(!force&&sig===statusSig&&Date.now()-statusAt<6*3600000)return;
+  statusBusy=true;try{await R.putStatus(DEVICE,{...body,at:new Date().toISOString()});statusSig=sig;statusAt=Date.now()}catch{}finally{statusBusy=false}}
+setTimeout(()=>reportStatus(true),12000);
 function renderOutbox(){
   const q=lsGet("fds-outbox",[]),rc=lsGet("fds-recheck",[]),el=$("#outbox");
   const on=navigator.onLine,pend=q.length+doors.filter(x=>x.pending).length+sites.filter(x=>x.pending).length;

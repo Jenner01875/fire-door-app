@@ -287,6 +287,12 @@
     // GitHub takes about 40 MB per upload from a browser, so files over 20 MB go up in 20 MB pieces
     // (<name>.parts/001.part …, then manifest.json last); Dave's register builder joins them back together.
     maxBytes: 200 * 1024 * 1024, partBytes: 20 * 1024 * 1024,
+    // Each phone's health report (what's waiting to send, and any errors), and rescue copies of surveys that wouldn't save,
+    // kept under status/ so the office can check every phone without having it in hand. Not part of the register.
+    async putStatus(name, obj) {
+      if (!navigator.onLine) throw err("unavailable", "No signal");
+      await writeFile(`status/${safeId(name)}.json`, b64.fromText(JSON.stringify(obj, null, 1)), `status: ${safeId(name)}`);
+    },
     async uploadDrop(building, block, file, onProgress) {
       if (!navigator.onLine) throw err("unavailable", "No signal");
       if (file.size > this.maxBytes) throw err("too_large", "Files over 200 MB are too big for the drop box");
