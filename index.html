@@ -82,6 +82,7 @@ textarea{min-height:70px;resize:vertical}
 .check .q{font-size:14.5px;min-width:0}
 .check .q small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .check.flash{animation:flash 1.4s ease}
+.stp.flash{animation:flash 1.4s ease;border-color:var(--warn)}
 @keyframes flash{0%,60%{background:var(--warn-bg)}100%{background:transparent}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--surface);color:var(--muted);padding:8px 12px;cursor:pointer;min-width:52px}
@@ -258,6 +259,12 @@ details.outsum > summary::-webkit-details-marker{display:none}
 details.outsum > summary .chg{color:var(--scan);font-weight:600;font-size:13px;white-space:nowrap}
 details.outsum[open] > summary .chg{display:none}
 details.outsum > .grid2{margin-top:12px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;font-weight:400}
+.opts button{font:inherit;font-size:14px;font-weight:600;flex:1 1 auto;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.opts button small{font-size:11px;font-weight:400;color:var(--muted)}
+.opts button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.opts button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.opts-src{display:none!important}
 @media (max-width:640px){
  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .stat{padding:8px 9px;border-radius:8px}
@@ -676,9 +683,9 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
         <section class="card" id="card-outcome">
           <details class="outsum" id="outsum"><summary><span id="outsum-txt"></span><span class="chg">Change</span></summary>
           <div class="grid2">
-            <label class="f">Action required<select id="f-action"><option value="none">None – compliant</option><option value="remedial">Remedial works</option><option value="replace">Replace door set</option></select></label>
-            <label class="f">Priority<select id="f-priority"><option>Low</option><option>Medium</option><option>High</option><option>Immediate</option></select></label>
-            <label class="f">Next inspection<select id="f-freq"><option value="3">3 months (communal doors)</option><option value="6">6 months</option><option value="12" selected>12 months (flat entrance doors)</option></select></label>
+            <div class="fld"><span>Action required</span><select id="f-action" class="opts-src" tabindex="-1" aria-hidden="true"><option value="none">None – compliant</option><option value="remedial">Remedial works</option><option value="replace">Replace door set</option></select><div class="opts" data-for="f-action" role="group" aria-label="Action required"></div></div>
+            <div class="fld"><span>Priority</span><select id="f-priority" class="opts-src" tabindex="-1" aria-hidden="true"><option>Low</option><option>Medium</option><option>High</option><option>Immediate</option></select><div class="opts" data-for="f-priority" role="group" aria-label="Priority"></div></div>
+            <div class="fld"><span>Next inspection</span><select id="f-freq" class="opts-src" tabindex="-1" aria-hidden="true"><option value="3">3 months (communal doors)</option><option value="6">6 months</option><option value="12" selected>12 months (flat entrance doors)</option></select><div class="opts" data-for="f-freq" role="group" aria-label="Next inspection"></div></div>
           </div></details>
           <div class="grid2"><div class="fld">Surveyor<input type="text" id="f-surveyor" placeholder="Your name"><div class="chips" id="chips-surveyor"></div></div><label class="f">Inspection date<input type="date" id="f-date"></label></div>
           <label class="f" for="f-remedial">Additional notes <span class="muted" style="font-weight:400">(optional)</span></label>
@@ -970,7 +977,7 @@ function renderDoorList(){const name=$("#f-site").value.trim(),list=siteDoorList
   $("#door-q").hidden=list.length<6&&!q;
   const shown=list.filter(d=>!q||[d.ref,d.block,d.loc,d.group,d.qr].join(" ").toLowerCase().includes(q)).sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
   $("#door-list").innerHTML=!name?`<div class="empty" style="padding:24px">Choose or add a site to see its doors.</div>`:!list.length?`<div class="empty" style="padding:24px">No doors at ${esc(name)} yet.<br>Tap <b>+ Add door</b> to add the first one.</div>`:
-    `<div class="muted" style="font-size:13px">${list.length} door${list.length===1?"":"s"} at this site</div>`+shown.map(d=>{const last=doorRows(d)[0];
+    `<div class="muted" style="font-size:13px">${list.length} door${list.length===1?"":"s"} at this site${(()=>{const u=list.filter(d=>!doorRows(d).length).length;return u?` · <b style="color:var(--fg)">${u} not surveyed yet</b>`:list.length>1?" · all surveyed":""})()}</div>`+shown.map(d=>{const last=doorRows(d)[0];
       const pill=!last?`<span class="pill p-na">Not surveyed</span>`:last.outcome==="fail"?`<span class="pill p-fail">${last.defectCount} fault${last.defectCount===1?"":"s"}</span>`:`<span class="pill p-pass">Pass</span>`;
       return `<button type="button" class="drow" data-door="${esc(d.id)}"><span class="ic">${ic("door")}</span><span class="tx"><b>${esc(d.ref)}${d.loc?` — ${esc(d.loc)}`:""}</b><small>${esc([d.block,rDisp(d.rating),cfgName(d.type),last?`last ${last.date}`:"",d.qr?`#${d.qr}`:"no QR yet"].filter(Boolean).join(" · "))}</small></span>${pill}</button>`}).join("");
   $("#door-list").querySelectorAll("[data-door]").forEach(b=>b.onclick=()=>{const d=findDoor(b.dataset.door);if(d)openDoor(d)});}
@@ -1409,12 +1416,15 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
   if(t.dataset.fphoto){if(!state.ro)$("#f-photo").click();return}
   if(t.dataset.rmfp!=null){if(state.ro)return;const k=t.dataset.k,id=t.dataset.rmfp;const i=state.photos.findIndex(p=>p.shot==="fault-"+k&&String(p.id||"")===id);if(i>=0)state.photos.splice(i,1);saveDraft();renderSurvey();return}
   if(t.dataset.rmrem){const k=t.dataset.rmrem;state.rems[k]=(state.rems[k]||[]).filter((_,i)=>i!==Number(t.dataset.i));refresh();return}
-  if(t.dataset.next){const nx=nextOpen(t.dataset.next);if(nx)openCompAndScroll(nx);else{state.openComp=null;renderSurvey();toast("All components inspected");}return}
+  if(t.dataset.next){const nx=nextOpen(t.dataset.next);if(nx)openCompAndScroll(nx);
+    // daily improvement 5 Dec: only say "all inspected" when it's true (the open one may still be blank, or a Fault still needs its defects / remedial)
+    else if(stepDone()[3]){state.openComp=null;renderSurvey();toast("All components inspected. Tap Next → to review");setTimeout(()=>$("#sv-body .sumbar")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}
+    else{const k=t.dataset.next,c=COMPMAP[k];toast(!state.checks[k]?`${c.name}: pick OK, Fault, N/A or Not Visible`:`${c.name}: pick the defects and remedial action`);}return}
   if(t.id==="btn-restok"){myComps().forEach(k=>{if(!state.checks[k]){state.checks[k]="pass";delete state.suggested[k]}});state.openComp=null;refresh();
     // daily improvement 3 Dec: say what's next (or open the fault that still needs its defects / remedial) instead of leaving the screen silent
     if(stepDone()[3]){toast("All components inspected. Tap Next → to review");setTimeout(()=>$("#sv-body .sumbar")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}
     else{const nx=nextOpen(null);if(nx){openCompAndScroll(nx);toast(`${COMPMAP[nx].name}: pick the defects and remedial action`)}}return}
-  if(t.dataset.go){const[st,tg]=t.dataset.go.split("|");setStep(Number(st));if(Number(st)===3&&COMPMAP[tg])openCompAndScroll(tg);else if(Number(st)===1&&tg){const i=secIdx(tg);if(i>=0)openSec(SED,i)}else if(Number(st)===4&&tg){const n=$(tg);if(n){n.scrollIntoView({behavior:"smooth",block:"center"});if(n.matches("details"))n.open=true;else if(n.matches("input,textarea")&&!state.ro)n.focus({preventScroll:true})}}return}
+  if(t.dataset.go){const[st,tg]=t.dataset.go.split("|");setStep(Number(st));if(Number(st)===3&&COMPMAP[tg])openCompAndScroll(tg);else if(Number(st)===1&&tg){const i=secIdx(tg);if(i>=0)openSec(SED,i)}else if(Number(st)===2&&tg==="gap"){setTimeout(()=>{const g=$("#sv-body .stp.unset");if(g){g.scrollIntoView({behavior:"smooth",block:"center"});g.classList.add("flash")}},60)}else if(Number(st)===4&&tg){const n=$(tg);if(n){n.scrollIntoView({behavior:"smooth",block:"center"});if(n.matches("details"))n.open=true;else if(n.matches("input,textarea")&&!state.ro)n.focus({preventScroll:true})}}return}
   if(t.id==="rv-copy"){copyText(`${APP_URL}#t-${encodeURIComponent($("#f-tag").value)}`);return}
   if(t.id==="rv-print"){const d=findDoor(state.doorId);if(d)printLabel(d);return}});
 $("#sv-body").addEventListener("input",e=>{const t=e.target;if(t.dataset.cnote){state.notes[t.dataset.cnote]=t.value;saveDraft()}else if(t.id==="sv-gen"){state.genNotes=t.value;saveDraft()}});
@@ -1439,7 +1449,7 @@ function precheck(){const B=[],W=[],comps=myComps(),rating=$("#f-rating").value;
   {const e=dimErr(SED.get);if(e)B.push([e,1,"dims"]);}
   if(!hasDoorMedia())B.push(["Take at least one photo of the door",1,"images"]);
   {const tg=$("#f-tag").value.trim(),o=findDoorByTag(tg);if(tg&&o&&o.id!==state.doorId)B.push([`QR tag ${tg} is already on door ${o.ref}`,1,""]);}
-  {const[n,t]=gapCount();if(n<t)B.push([`${t-n} gap measurement${t-n>1?"s":""} not taken`,2,""]);}
+  {const[n,t]=gapCount();if(n<t)B.push([`${t-n} gap measurement${t-n>1?"s":""} not taken`,2,"gap"]);}
   {const un=comps.filter(k=>!state.checks[k]);if(un.length)B.push([un.length===1?`Not inspected: ${COMPMAP[un[0]].name}`:`${un.length} components not inspected`,3,un[0]]);}
   comps.filter(k=>state.checks[k]==="fail").forEach(k=>{if(!(state.defs[k]||[]).length)B.push([`${COMPMAP[k].name}: pick the defects found`,3,k]);if(!(state.rems[k]||[]).length)B.push([`${COMPMAP[k].name}: pick the remedial action`,3,k]);});
   if(isSmoke(rating)&&state.checks.smoke==="na")B.push([`${rDisp(rating)} is smoke-rated: smoke seals can't be N/A`,3,"smoke"]);
@@ -1457,14 +1467,21 @@ function precheck(){const B=[],W=[],comps=myComps(),rating=$("#f-rating").value;
    if(miss.length)B.push([`Door Schedule not filled in: ${miss.join(", ")}`,1,"sched"]);}
   {const tw=thinWarn();if(tw)W.push([tw,1,"dims"]);}
   if(!(state.evidence||[]).length)W.push(["No evidence recorded. BS 8214:2026 expects findings checked against the door's evidence",1,"evidence"]);
-  else if(state.evidence.includes("Other")&&!$("#f-evother").value.trim())W.push(["Say what the other evidence is",1,"evidence"]);
+  else if(state.evidence.includes("Other")&&!$("#f-evother").value.trim())B.push(["Say what the other evidence is",1,"evidence"]);
+  comps.filter(k=>state.checks[k]==="fail"&&!state.photos.some(p=>p.shot==="fault-"+k)).forEach(k=>W.push([`${COMPMAP[k].name}: no photo of the fault`,3,k]));
   ALLITEMS.forEach(i=>{if(comps.includes(i.k)&&conflict(i.k))W.push([`AI saw a possible fault you marked OK: ${i.q}`,3,i.k])});
   if(state.scan?.label?.rating&&rating&&!/Unknown/.test(rating)&&state.scan.label.rating.toUpperCase()!==rating.toUpperCase())W.push([`Label reads ${state.scan.label.rating} but the door is set to ${rDisp(rating)}`,1,"rating"]);
   (state.scan?.issues||[]).filter(x=>x.severity==="high").forEach(x=>W.push([`AI flagged: ${x.text}`,1,""]));
   if(scanning)W.push(["The AI check is still running",1,""]);
   return{B,W}}
 function renderOutSummary(){const a=$("#f-action"),f=$("#f-freq");
-  $("#outsum-txt").innerHTML=`<b>${esc(a.options[a.selectedIndex]?.text||"")}</b> · ${esc($("#f-priority").value)} priority · re-inspect in ${esc(f.value)} months`;}
+  $("#outsum-txt").innerHTML=`<b>${esc(a.options[a.selectedIndex]?.text||"")}</b> · ${esc($("#f-priority").value)} priority · re-inspect in ${esc(f.value)} months`;syncOpts();}
+/* daily improvement 7 Dec: Action / Priority / Next inspection are one-tap buttons instead of drop-down wheels (the hidden selects still hold the saved values) */
+function syncOpts(){document.querySelectorAll("#card-outcome .opts").forEach(g=>{const s=$("#"+g.dataset.for);if(!s)return;
+  if(!g.children.length)g.innerHTML=[...s.options].map(o=>{const m=o.text.match(/^(.*?)\s*\((.*)\)$/);return `<button type="button" data-v="${esc(o.value)}">${esc(m?m[1]:o.text)}${m?`<small>${esc(m[2])}</small>`:""}</button>`}).join("");
+  g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===s.value)))})}
+$("#card-outcome").addEventListener("click",e=>{const b=e.target.closest(".opts button");if(!b||!state||state.ro)return;
+  const s=$("#"+b.closest(".opts").dataset.for);if(!s)return;if(s.value!==b.dataset.v){s.value=b.dataset.v;s.dispatchEvent(new Event("change",{bubbles:true}))}syncOpts()});
 function renderDetailChips(){const sv=$("#f-surveyor").value.trim(),names=[...new Set([myName,...lsGet("fds-recent-surveyors",[])].filter(Boolean))].slice(0,4);
   const el=$("#chips-surveyor");if(!el)return;el.innerHTML=names.filter(n=>n!==sv).map(n=>chip("data-sv",n,n,false)).join("");
   el.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{$("#f-surveyor").value=b.dataset.sv;saveDraft();renderDetailChips();if(ui.screen==="survey")renderSurvey()});}
