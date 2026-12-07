@@ -464,6 +464,7 @@ details.outsum > .grid2{margin-top:12px}
 .notice.ok{border-color:var(--pass);color:var(--pass);background:var(--pass-bg)}
 .gsides{display:grid;grid-template-columns:1fr 1fr;font-size:12px;color:var(--muted);font-weight:600}
 .gsides span:last-child{text-align:right}
+html{touch-action:manipulation}button,label,input,select,textarea,a{touch-action:manipulation}
 .stp{display:grid;grid-template-columns:minmax(30px,auto) 1fr minmax(30px,auto);align-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);min-height:46px;min-width:0}
 .stp button{border:0;background:none;font:inherit;font-size:21px;line-height:1;cursor:pointer;color:var(--fg);height:44px;padding:0;min-width:0}
 .stp button.v{font-family:var(--f-mono);font-size:15px;font-weight:600}
@@ -763,25 +764,25 @@ const OLD_SECTIONS=[
 const OLD_ITEMS=OLD_SECTIONS.flatMap(s=>s.items.map(i=>({k:i[0],q:i[1],sec:s.t})));
 // Components in Andy's order: [key, name, defects to pick from, remedial actions to pick from, feature that switches it on]
 const COMPONENTS=[
- ["wall","Wall Construction",["Wall damaged around the frame","Unsealed holes or penetrations","Wall not fire-rated construction"],["Make good the wall","Seal penetrations with fire-rated product","Refer to specialist"]],
- ["stopping","Linear Gap Seal",["Gap between frame and wall","Expanding foam used","Blue expanding foam used","Seal missing or incomplete"],["Fill with intumescent sealant","Remove foam and reseal","Fit tested linear gap seal"]],
- ["frame","Frame",["Frame loose","Frame split or damaged","Door stop missing or loose"],["Refix the frame","Repair the frame","Replace the door stop"]],
- ["leaf","Door Leaf",["Holes from removed fittings","Impact damage","Delaminating","Unapproved letterbox or spyhole","Leaf over-trimmed"],["Fill holes with approved filler","Repair the leaf (approved method)","Replace the door leaf"]],
- ["gapsck","Gap Measurements",["Gaps too large","Gaps too small","Uneven gaps","Threshold gap too large"],["Adjust or rehang the leaf","Pack the frame","Fit a drop-down seal","Replace the door"]],
- ["hinges","Hinges",["Fewer than 3 hinges","Missing screws","Intumescent hinge pads missing","Hinge worn or loose","Hinges not fire rated","Not CE / UKCA marked"],["Replace hinges","Fit missing screws","Fit intumescent hinge pads","Add a third hinge"]],
- ["latch","Lock/Latch",["Latch doesn't engage","Intumescent protection missing","Keep damaged","Lock not fire rated"],["Adjust the keep","Replace the latch","Fit intumescent pads"]],
- ["nonessential","Handles",["Handle loose","Through-holes from fixings","Not fire rated"],["Tighten the handles","Replace the handles","Fill holes with approved filler"]],
- ["intu","Intumescent Seals",["Painted over","Missing or broken","Damaged","Wrong size for the rating"],["Replace intumescent seals","Fit intumescent seals"]],
- ["smoke","Smoke Seals",["Smoke seal missing","Brush or fin flattened","Smoke seal torn"],["Replace smoke seals","Fit smoke seals"]],
- ["closer","Self-Closing Device",["Door not latching","Door not closing fully","Closer leaking or damaged","No closer fitted","Door wedged open"],["Adjust the closer","Replace the closer","Fit a closer","Remove the wedge"]],
- ["signage","Signage",["Signage missing","Wrong sign","Sign on one face only"],["Fit Fire Door Keep Shut signs"]]];
+ ["wall","Wall Construction",["Wall damaged around the frame","Unsealed holes or penetrations","Wall not fire-rated construction","Edge and lipping damage"],["Make good the wall","Seal penetrations with fire-rated product","Refer to specialist","Repair edge and lipping"]],
+ ["stopping","Linear Gap Seal",["Gap between frame and wall","Expanding foam used","Blue expanding foam used","Seal missing or incomplete","Edge and lipping damage"],["Fill with intumescent sealant","Remove foam and reseal","Fit tested linear gap seal","Repair edge and lipping"]],
+ ["frame","Frame",["Frame loose","Frame split or damaged","Door stop missing or loose","Edge and lipping damage"],["Refix the frame","Repair the frame","Replace the door stop","Repair edge and lipping"]],
+ ["leaf","Door Leaf",["Holes from removed fittings","Impact damage","Delaminating","Unapproved letterbox or spyhole","Leaf over-trimmed","Edge and lipping damage"],["Fill holes with approved filler","Repair the leaf (approved method)","Replace the door leaf","Repair edge and lipping"]],
+ ["gapsck","Gap Measurements",["Gaps too large","Gaps too small","Uneven gaps","Threshold gap too large","Edge and lipping damage"],["Adjust or rehang the leaf","Pack the frame","Fit a drop-down seal","Replace the door","Repair edge and lipping"]],
+ ["hinges","Hinges",["Fewer than 3 hinges","Missing screws","Intumescent hinge pads missing","Hinge worn or loose","Hinges not fire rated","Not CE / UKCA marked","Edge and lipping damage"],["Replace hinges","Fit missing screws","Fit intumescent hinge pads","Add a third hinge","Repair edge and lipping"]],
+ ["latch","Lock/Latch",["Latch doesn't engage","Intumescent protection missing","Keep damaged","Lock not fire rated","Edge and lipping damage"],["Adjust the keep","Replace the latch","Fit intumescent pads","Repair edge and lipping"]],
+ ["nonessential","Handles",["Handle loose","Through-holes from fixings","Not fire rated","Edge and lipping damage"],["Tighten the handles","Replace the handles","Fill holes with approved filler","Repair edge and lipping"]],
+ ["intu","Intumescent Seals",["Painted over","Missing or broken","Damaged","Wrong size for the rating","Edge and lipping damage"],["Replace intumescent seals","Fit intumescent seals","Repair edge and lipping"]],
+ ["smoke","Smoke Seals",["Smoke seal missing","Brush or fin flattened","Smoke seal torn","Edge and lipping damage"],["Replace smoke seals","Fit smoke seals","Repair edge and lipping"]],
+ ["closer","Self-Closing Device",["Door not latching","Door not closing fully","Closer leaking or damaged","No closer fitted","Door wedged open","Edge and lipping damage"],["Adjust the closer","Replace the closer","Fit a closer","Remove the wedge","Repair edge and lipping"]],
+ ["signage","Signage",["Signage missing","Wrong sign","Sign on one face only","Edge and lipping damage"],["Fit Fire Door Keep Shut signs","Repair edge and lipping"]]];
 const FEATCOMPS=[
- ["glazing","Glazing",["Glazing not marked","Beads loose or missing","Glazing cracked","Glazing seals missing"],["Replace the glazing","Refix the beads","Fit glazing seals"],"glazing"],
- ["holdopen","Hold-open Device",["Doesn't release on alarm","Not linked to fire alarm","Device damaged"],["Repair the hold-open device","Link to the fire alarm","Replace the device"],"holdopen"],
- ["vents","Air Transfer Grille",["Grille not fire-rated","Grille damaged","Grille blocked"],["Replace the grille","Clear the grille"],"grille"],
- ["smokethr","Dropdown Seal",["Seal not dropping","Seal damaged","Seal missing"],["Adjust the drop seal","Replace the drop seal"],"dropseal"],
- ["letter","Letter Plate",["Letter plate not fire-rated","No intumescent liner","Flap not closing"],["Replace the letter plate","Seal and plate over the opening"],"letter"],
- ["access","Access Control",["Doesn't release","Maglock or strike damaged","Not linked to fire alarm"],["Repair access control","Refer to access control contractor"],"access"]];
+ ["glazing","Glazing",["Glazing not marked","Beads loose or missing","Glazing cracked","Glazing seals missing","Edge and lipping damage"],["Replace the glazing","Refix the beads","Fit glazing seals","Repair edge and lipping"],"glazing"],
+ ["holdopen","Hold-open Device",["Doesn't release on alarm","Not linked to fire alarm","Device damaged","Edge and lipping damage"],["Repair the hold-open device","Link to the fire alarm","Replace the device","Repair edge and lipping"],"holdopen"],
+ ["vents","Air Transfer Grille",["Grille not fire-rated","Grille damaged","Grille blocked","Edge and lipping damage"],["Replace the grille","Clear the grille","Repair edge and lipping"],"grille"],
+ ["smokethr","Dropdown Seal",["Seal not dropping","Seal damaged","Seal missing","Edge and lipping damage"],["Adjust the drop seal","Replace the drop seal","Repair edge and lipping"],"dropseal"],
+ ["letter","Letter Plate",["Letter plate not fire-rated","No intumescent liner","Flap not closing","Edge and lipping damage"],["Replace the letter plate","Seal and plate over the opening","Repair edge and lipping"],"letter"],
+ ["access","Access Control",["Doesn't release","Maglock or strike damaged","Not linked to fire alarm","Edge and lipping damage"],["Repair access control","Refer to access control contractor","Repair edge and lipping"],"access"]];
 const SECTIONS=[{t:"Standard components",code:"A",items:COMPONENTS.map(c=>[c[0],c[1],""])},{t:"Special features",code:"B",items:FEATCOMPS.map(c=>[c[0],c[1],""])}];
 const COMPMAP=Object.fromEntries([...COMPONENTS,...FEATCOMPS].map(c=>[c[0],{k:c[0],name:c[1],defs:c[2],rems:c[3],feat:c[4]||null}]));
 const ALLITEMS=SECTIONS.flatMap(s=>s.items.map(i=>({k:i[0],q:i[1],sec:s.t})));
@@ -941,7 +942,7 @@ function ensureDoor(d){if(!d||!d.legacy)return d;const now=new Date().toISOStrin
   const rec={...d,id:"dr_"+uid(),qr:d.qr||genQr(),createdAt:now,createdBy:myName||$("#f-surveyor").value.trim()||""};delete rec.legacy;
   saveDoorRec(rec);if(ui.doorId===d.id){ui.doorId=rec.id;lsSet("fds-ui",ui)}return rec}
 async function uploadLocal(p){if(!p.local)return true;const m=lsGet("fds-upl",{});
-  if(m[p.local]){p.id=m[p.local];delete p.local;return true}
+  if(m[p.local]){const L=p.local;p.id=m[L];delete p.local;IDB.del(L).catch(()=>{});return true}
   if(!assets)return false;const b=await IDB.get(p.local);if(!b){p.missing=true;return false}
   const r=await assets.upload(b),L=p.local;m[L]=r.id;lsSet("fds-upl",m);p.id=r.id;delete p.local;await IDB.del(L);return true}
 async function flushDoors(){if(doorSyncing||!db||!navigator.onLine)return;doorSyncing=true;
@@ -1138,15 +1139,15 @@ function secBody(s,ed,done){const g=ed.get,closeBtn=ed.mode==="survey"&&done&&ed
 function wireEditor(host,ed,S){
   host.querySelectorAll("[data-eds]").forEach(b=>b.onclick=()=>openSec(ed,Number(b.dataset.eds)));
   host.querySelectorAll("[data-collapse]").forEach(b=>b.onclick=()=>{ed.open=null;ed.changed()});
-  host.querySelectorAll("[data-dim]").forEach(inp=>{inp.oninput=()=>{const k=inp.dataset.dim;ed.set(k,inp.value);const e=dimOne(k,inp.value);inp.classList.toggle("bad",!!e);const s=host.querySelector(`[data-derr="${k}"]`);if(s)s.textContent=e;ed.save()};inp.onchange=()=>ed.changed()});
+  host.querySelectorAll("[data-dim]").forEach(inp=>{inp.oninput=()=>{const k=inp.dataset.dim;ed.set(k,inp.value);const e=dimOne(k,inp.value);inp.classList.toggle("bad",!!e);const s=host.querySelector(`[data-derr="${k}"]`);if(s)s.textContent=e;ed.save()};inp.onchange=()=>laterChanged(ed)});
   host.querySelectorAll("[data-dimcopy]").forEach(b=>b.onclick=()=>{["height","width","thick"].forEach(k=>ed.set(k+"2",ed.get(k)));ed.changed()});
   host.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.sz.split(":");ed.set(k,String(ed.get(k))===v?"":v);ed.changed()});
   host.querySelectorAll("[data-mat]").forEach(b=>b.onclick=()=>pickMaterial(ed,b.dataset.mat));
   host.querySelectorAll("[data-feat]").forEach(cb=>cb.onchange=()=>{const f={...ed.feat()};if(cb.checked)f[cb.dataset.feat]=f[cb.dataset.feat]||[];else delete f[cb.dataset.feat];ed.setFeat(f);ed.setFeatDone(true);ed.changed()});
   host.querySelectorAll("[data-ev]").forEach(cb=>cb.onchange=()=>{const v=cb.dataset.ev;let a=[...ed.ev()];a=cb.checked?[...a.filter(x=>x!==v),v]:a.filter(x=>x!==v);ed.setEv(EVIDENCE.filter(x=>a.includes(x)));ed.setEvDone(true);ed.changed()});
-  host.querySelectorAll("[data-evother]").forEach(inp=>{inp.oninput=()=>{ed.set("evother",inp.value);ed.save()};inp.onchange=()=>ed.changed()});
+  host.querySelectorAll("[data-evother]").forEach(inp=>{inp.oninput=()=>{ed.set("evother",inp.value);ed.save()};inp.onchange=()=>laterChanged(ed)});
   host.querySelectorAll("[data-evall]").forEach(cb=>cb.onchange=()=>siteEvSave(ed,cb.checked));
-  host.querySelectorAll("[data-sch]").forEach(inp=>{inp.oninput=()=>{ed.setSched({...ed.sched(),[inp.dataset.sch]:inp.value.trim()});ed.setSchedDone(true);ed.save()};inp.onchange=()=>ed.changed()});
+  host.querySelectorAll("[data-sch]").forEach(inp=>{inp.oninput=()=>{ed.setSched({...ed.sched(),[inp.dataset.sch]:inp.value.trim()});ed.setSchedDone(true);ed.save()};inp.onchange=()=>laterChanged(ed)});
   host.querySelectorAll("[data-schc]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.schc.split("|");const sc={...ed.sched()};sc[k]=String(sc[k]??"")===v?"":v;ed.setSched(sc);ed.setSchedDone(true);ed.changed()});
   host.querySelectorAll("[data-iron]").forEach(cb=>cb.onchange=()=>{const v=cb.dataset.iron,sc={...ed.sched()};let a=(sc.iron||[]).filter(x=>x!==v);if(cb.checked)a.push(v);sc.iron=IRONMONGERY.filter(x=>a.includes(x));ed.setSched(sc);ed.setSchedDone(true);ed.changed()});
   host.querySelectorAll("[data-evphoto]").forEach(inp=>inp.onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)ed.addPhoto(f,inp.dataset.evphoto||"evidence")});
@@ -1161,6 +1162,9 @@ function openSec(ed,i){if(ed.ro())return;const S=edSecs(ed),s=S[i];if(!s)return;
   if(s.k==="handing")return openPick("Handing (stand on the pull side: which side are the hinges?)",[[null,HANDINGS]],ed.get("handing"),v=>{ed.set("handing",v);picked(ed,i)});
   if(ed.mode==="add"){ed.cur=i;delete ed.skipped[s.k]}else ed.open=ed.open===s.k?null:s.k;
   ed.changed();setTimeout(()=>{const n=document.querySelector(`#${ed.mode==="add"?"ad-body":"sv-body"} [data-sec="${s.k}"]`);if(n)n.scrollIntoView({behavior:"smooth",block:"start"})},60);}
+// After typing in a box, wait until the surveyor has finished with the boxes before redrawing.
+// Redrawing straight away (as the next box was tapped) threw that tap away, so a second tap was needed.
+function laterChanged(ed){setTimeout(()=>{if(typing()){document.activeElement.addEventListener("blur",()=>laterChanged(ed),{once:true});return}ed.changed()},150)}
 function picked(ed,i){if(ed.mode==="add"&&i===ed.cur)advance(ed);else ed.changed()}
 function advance(ed){const S=edSecs(ed);const cs=S[ed.cur];
   if(cs?.k==="features")ed.setFeatDone(true);if(cs?.k==="evidence")ed.setEvDone(true);if(cs?.k==="sched"&&Object.values(ed.sched()).some(v=>v&&v!=="N/A"&&(!Array.isArray(v)||v.length)))ed.setSchedDone(true);
@@ -1520,12 +1524,16 @@ const lsSet=(k,v)=>{memStore[k]=v;try{localStorage.setItem(k,JSON.stringify(v));
 async function hydrateLocal(photos){for(const p of photos){if(p.local&&!localUrls.has(p.local)){try{const b=await IDB.get(p.local);if(b){blobs.set(p.local,b);localUrls.set(p.local,URL.createObjectURL(b))}}catch{}}}}
 async function storeBlob(blob,shot){
   let p=null;
-  if(assets&&navigator.onLine){try{const r=await assets.upload(blob);p={id:r.id,shot};}catch{p=null}}
+  // The photo is kept on the phone and shown straight away; it's sent in the background (and again with the survey if that fails).
+  // It used to wait for the upload first, which on site signal took long enough that people thought it hadn't worked.
   if(!p){const local="l_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
     try{await IDB.put(local,blob);p={local,shot};localUrls.set(local,URL.createObjectURL(blob));}
     catch{p={data:(await shrink(blob,640,.6)).data,shot};}}
-  blobs.set(pkey(p),blob);return p;
+  blobs.set(pkey(p),blob);if(p.local)bgUpload(p,blob);return p;
 }
+async function bgUpload(p,blob){if(!assets||!navigator.onLine)return;const L=p.local;
+  try{const r=await assets.upload(blob);const m=lsGet("fds-upl",{});m[L]=r.id;lsSet("fds-upl",m);
+    if(p.local===L){p.id=r.id;delete p.local;blobs.set(r.id,blob);if(state&&state.photos.includes(p))saveDraft();}}catch{}}
 function maybeAutoScan(){
   const ready=scanReady();
   const keys=state.photos.map(pkey).sort().join("|");
@@ -1898,7 +1906,7 @@ document.addEventListener("click",e=>{const inp=e.target.closest?.('input[type="
   lsSet("fds-cam",{at:Date.now(),sel,screen:ui.screen,step:ui.step,y:window.scrollY,openComp:state?.openComp||null,sedOpen:SED.open,eOpen:E?.open??null});},true);
 document.addEventListener("change",e=>{if(e.target?.type==="file"){lsSet("fds-cam",null);if(photoAnchor)photoAnchor.until=Date.now()+6000;}},true);
 document.addEventListener("cancel",e=>{if(e.target?.type==="file")lsSet("fds-cam",null)},true);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>lsSet("fds-cam",null),5000)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){setTimeout(()=>lsSet("fds-cam",null),5000);setTimeout(()=>{if(typeof processOutbox==="function")processOutbox()},1500)}});
 function camRecover(){const c=lsGet("fds-cam",null);lsSet("fds-cam",null);if(!c||Date.now()-c.at>20*60000||c.screen!==ui.screen)return;
   if(ui.screen==="survey"&&state){if(c.openComp)state.openComp=c.openComp;if(c.sedOpen!=null)SED.open=c.sedOpen;renderSurvey()}
   else if(ui.screen==="add"&&E){if(c.eOpen!=null)E.open=c.eOpen;renderAdd()}
@@ -1946,7 +1954,7 @@ async function submitSurvey(){if(state.ro)return;
   lsSet("fds-lastref",doc.doorRef);lsSet("fds-lastsite",doc.site);
   // Everything goes through the on-device outbox first, so nothing is lost if signal drops mid-send.
   const q=lsGet("fds-outbox",[]);
-  q.push({qid:"q_"+Date.now().toString(36),editId:editingId,doc,needsScan:!state.scan&&scanReady(),det:{type:doc.doorType,rating,cert:doc.certification,material:doc.material},savedAt:doc.updatedAt});
+  q.push({qid:"q_"+uid(),sid:editingId?null:uid(),editId:editingId,doc,needsScan:!state.scan&&scanReady(),det:{type:doc.doorType,rating,cert:doc.certification,material:doc.material},savedAt:doc.updatedAt});
   if(!lsSet("fds-outbox",q)&&!(navigator.onLine&&db))toast("Phone storage is full: this door is held until the page closes. Get back into signal to send it now.");
   try{localStorage.removeItem("fds-draft")}catch{}
   const online=navigator.onLine&&db;
@@ -1961,14 +1969,22 @@ async function processOutbox(){
   if(syncing||!navigator.onLine||!db)return renderOutbox();
   syncing=true;
   try{
-    let q=lsGet("fds-outbox",[]);
-    for(let n=0;n<q.length;){
-      const it=q[n];syncMsg=`Sending ${it.doc.doorRef||"door"}…`;renderOutbox();
+    /* The queue is read fresh for every item and saved item by item, so a survey submitted while another is
+       sending is never wiped. Each survey has a fixed id, so a send that is cut off and retried can't make a copy. */
+    const obxSave=x=>{const c=lsGet("fds-outbox",[]),i=c.findIndex(y=>y.qid===x.qid);if(i<0)return;c[i]=x;lsSet("fds-outbox",c)};
+    const obxDrop=id=>lsSet("fds-outbox",lsGet("fds-outbox",[]).filter(y=>y.qid!==id));
+    const tried=new Set();let failed=0;
+    for(;;){
+      const it=lsGet("fds-outbox",[]).find(y=>!tried.has(y.qid));if(!it)break;tried.add(it.qid);
+      if(!it.kind&&!it.editId&&!it.sid){it.sid=uid();}
+      obxSave(it);
+      try{
+      syncMsg=`Sending ${it.doc.doorRef||"door"}…`;renderOutbox();
       // 1. upload photos stored on the phone
       for(const p of it.doc.photos){
         if(!p.local)continue;
         if(!(await uploadLocal(p))&&p.local&&!p.missing){const b=await IDB.get(p.local);if(b){p.data=(await shrink(b,640,.6)).data;await IDB.del(p.local);delete p.local}else p.missing=true}
-        if(p.missing)delete p.local;lsSet("fds-outbox",q);
+        if(p.missing)delete p.local;obxSave(it);
       }
       it.doc.photos=it.doc.photos.filter(p=>!p.missing);
       // 2. run the scan that couldn't run underground, and raise a recheck alert if it disagrees
@@ -1988,7 +2004,7 @@ async function processOutbox(){
           if(late.length){const rc=lsGet("fds-recheck",[]);rc.push({ref:it.doc.doorRef,site:it.doc.site,loc:it.doc.location,flags:late,at:new Date().toISOString()});lsSet("fds-recheck",rc);
             toast(`Recheck ${it.doc.doorRef} before leaving site: the scan flagged ${late.length} item${late.length>1?"s":""}`);}
         }catch(ex){if(isNetErr(ex))throw ex;it.doc.scanError=ex?.message||ex?.code||"scan failed";}
-        it.needsScan=false;lsSet("fds-outbox",q);
+        it.needsScan=false;obxSave(it);
       }
       // 3. send to the register
       if(it.kind==="fix"){
@@ -1998,11 +2014,15 @@ async function processOutbox(){
           await ref.update({defects:defs,updatedAt:new Date().toISOString()});}
       }
       else if(it.editId)await db.collection("surveys").doc(it.editId).update(it.doc);
-      else await db.collection("surveys").add(it.doc);
-      q.splice(n,1);lsSet("fds-outbox",q);
+      else await db.collection("surveys").doc(it.sid).set(it.doc);
+      obxDrop(it.qid);
       if(it.kind!=="fix")notifyDave(it.doc);
       scheduleExcel(3000,true);
+      }catch(ex){if(isNetErr(ex))throw ex;
+        // one bad item must not hold up the rest: note the problem, try the others, and try this one again next time
+        it.lastError=ex?.message||ex?.code||"error";obxSave(it);failed++;}
     }
+    if(failed)throw Object.assign(new Error(`${failed} survey${failed>1?"s":""} couldn't be sent`),{code:"item"});
     syncMsg="";
   }catch(ex){syncMsg=isNetErr(ex)?"Signal dropped. Will retry automatically.":"Sending paused: "+(ex?.message||ex?.code||"error")+". Will retry.";}
   finally{syncing=false;renderOutbox();}
@@ -2316,7 +2336,7 @@ function defectsHtml(d,actionable){
 function wireFixButtons(root){root.querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>{fixTarget={id:b.dataset.fix,idx:Number(b.dataset.idx)};$("#f-after").click();});}
 $("#f-after").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!fixTarget)return;const t=fixTarget;fixTarget=null;
   try{const{blob}=await shrink(f,1600,.85);const ph=await storeBlob(blob,"after");const d=rows.find(r=>r.id===t.id);
-    const q=lsGet("fds-outbox",[]);q.push({qid:"q_"+Date.now().toString(36),kind:"fix",docId:t.id,idx:t.idx,fixedAt:new Date().toISOString(),fixedBy:myName||$("#f-surveyor").value||"",
+    const q=lsGet("fds-outbox",[]);q.push({qid:"q_"+uid(),kind:"fix",docId:t.id,idx:t.idx,fixedAt:new Date().toISOString(),fixedBy:myName||$("#f-surveyor").value||"",
       doc:{doorRef:d?.doorRef||"",site:d?.site||"",location:d?.defects?.[t.idx]?.q||"Repair",photos:[ph]},savedAt:new Date().toISOString()});
     lsSet("fds-outbox",q);toast(navigator.onLine?"Repair recorded. Sending…":"Repair saved on this phone. Sends when back in signal.");renderOutbox();processOutbox();
   }catch(ex){toast("Couldn't save the repair photo: "+(ex?.message||"error"))}});
@@ -2412,6 +2432,7 @@ const DEFDESC={"Gaps too large":"The gap between leaf and frame is larger than t
  "Door not latching":"The door closes but does not engage the latch, so it can be pushed open by fire pressure.",
  "Fewer than 3 hinges":"Fire doors normally need at least three hinges to keep the leaf in place during a fire.",
  "Missing screws":"One or more hinge screws are missing, so the hinge may not hold the leaf in a fire.",
+ "Edge and lipping damage":"The edge of the door or its lipping (the timber strip on the door edge) is damaged. This can widen the gaps and stop the seals working in a fire.",
  "Intumescent hinge pads missing":"The intumescent pads behind the hinges are missing. In a fire, heat can pass through the hinge cut-outs and the hinges can fail early.",
  "Intumescent protection missing":"The lock or latch has no intumescent protection around it, creating a weak point in the leaf.",
  "Holes from removed fittings":"There are open holes in the leaf from fittings that have been removed.",
@@ -2619,6 +2640,7 @@ function bomFor(d){const rs=remState(d);if(rs==="none"||rs==="closed")return[];c
   if(d.action==="replace")return[{item:`Replacement ${d.rating||""} doorset (${d.doorType||""}, ${(d.material||"Timber").toLowerCase()})`,qty:1}];
   const out=[];for(const x of d.defects||[]){if(x.status==="fixed")continue;const k=x.k||"";
     if(k.startsWith("gap-")){out.push({item:"Gap adjustment: rehang, pack or adjust leaf (labour)",qty:1});continue}
+    if(/lipping/i.test(x.note||"")){out.push({item:"Edge / lipping repair: hardwood lipping (labour and materials)",qty:1});if(!(x.note||"").replace(/Edge and lipping damage/gi,"").replace(/[;,\s]/g,""))continue}
     if(k==="hinges"&&/pad/i.test(x.note||"")){out.push({item:"Intumescent hinge pads (set of 3)",qty:leaves});if(!/screw|fewer|worn|loose|marked|rated/i.test(x.note||""))continue}
     if(k==="hinges"&&/screw/i.test(x.note||"")&&!/fewer|worn|loose|marked/i.test(x.note||"")){out.push({item:"Steel woodscrews 4 × 38 mm (pack)",qty:1});continue}
     if(!BOM[k])continue;out.push({item:BOM[k],qty:["intu","smoke"].includes(k)?(leaves===2?5:3):["closer","smokethr","latch"].includes(k)?leaves:k==="stopping"?2:1})}

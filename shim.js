@@ -71,7 +71,14 @@
     if (!getKey()) throw err("not_granted", "Jenner key needed");
     const headers = { authorization: "Bearer " + getKey(), accept: "application/vnd.github+json", ...(extra || {}) };
     if (body !== undefined) headers["content-type"] = "application/json";
-    const r = await fetch(RP + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+    // Poor signal can leave a request hanging for ever, which used to stop the app sending anything until it was closed.
+    // So every call gives up after a while (longer for bigger uploads) and is treated as "no signal" to retry later.
+    const txt = body === undefined ? undefined : JSON.stringify(body);
+    const ac = new AbortController(), ms = 25000 + (txt ? Math.round(txt.length / 40) : 0), tm = setTimeout(() => ac.abort(), ms);
+    let r;
+    try { r = await fetch(RP + path, { method, headers, body: txt, cache: "no-store", signal: ac.signal }); }
+    catch (e) { throw err("unavailable", ac.signal.aborted ? "Signal too weak (timed out)" : "No signal"); }
+    finally { clearTimeout(tm); }
     if (r.status === 401) { showSetup("This device's Jenner key has stopped working. Enter the new one."); throw err("not_granted", "Jenner key needed"); }
     return r;
   }
