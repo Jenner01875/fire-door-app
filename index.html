@@ -432,7 +432,7 @@ details.outsum > .grid2{margin-top:12px}
 .gw.cur .stp{border-color:var(--warn);border-width:2.5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 30%,transparent)}
 .gguide{border:2px solid var(--warn);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
 .gg-now{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--warn)}
-.gg-what{font-size:19px;font-weight:800;line-height:1.25}
+.gg-what{font-size:19px;font-weight:800;line-height:1.25;min-height:2.5em}
 .gg-hint{font-size:13.5px;color:var(--muted)}
 .gg-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--warn);vertical-align:-1px}
 .gguide>svg{width:100%;max-width:300px;align-self:center;height:auto;margin:4px 0}
@@ -828,7 +828,7 @@ const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const isSmoke=r=>/(S|Sa)$/.test(r||"");
 
 let db=null,assets=null,downloads=null,user=null,sample=null,myId=null,myName="",canScanImages=null,scanning=false;
-let state=blank(); let editingId=null; let rows=[]; let selected=null; let ackWarn=false;
+let state=blank(); let editingId=null; let rows=[]; let selected=null; let ackWarn=false,dupArm=0,dupDoorArm=0;
 let ui={screen:"home",doorId:null,step:1};
 let doors=[],doorSyncing=false,doorsLoaded=false,pendingTag=null,E=null;
 const blobs=new Map();
@@ -1226,7 +1226,8 @@ function openAdd(door){
   E=addEd(d,door?-1:0,!!door);saveAdd();setUi({screen:"add"});window.scrollTo({top:0});
   if(!door)setTimeout(()=>openSec(E,0),200);}
 function lastDoorAt(site,siteId,exclude){return allDoors().filter(x=>x.id!==exclude&&!x.legacy&&sameSite(x,site,siteId)).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0]||null}
-function renderAdd(){if(!E){ui.screen="home";lsSet("fds-ui",ui);renderScreen();return}const d=E.d,st=siteOf(d);
+function renderAdd(){renderAdd0();applyAnchor()}
+function renderAdd0(){if(!E){ui.screen="home";lsSet("fds-ui",ui);renderScreen();return}const d=E.d,st=siteOf(d);
   $("#ad-back").innerHTML=ic("back");$("#ad-title").textContent=E.edit?`Edit ${d.ref||"Door"}`:"Add Door";
   $("#ad-site").innerHTML=`${ic("site")}<b>${esc(d.site||"No site")}</b><span class="spc">${esc(st?.postcode||"")}</span>`;
   const prev=!E.edit?lastDoorAt(d.site,d.siteId,d.id):null;
@@ -1250,6 +1251,9 @@ function saveDoor(){if(!E)return;const d=E.d;
   const de=dimErr(k=>d[k]??"");if(de){toast(de);E.cur=E.edit?-1:edSecs(E).findIndex(s=>s.k==="dims");renderAdd();return}
   const dup=allDoors().find(x=>x.id!==d.id&&sameSite(x,d.site,d.siteId)&&String(x.ref).trim().toLowerCase()===d.ref.trim().toLowerCase());
   if(dup&&!(d.legacy&&dup.id===d.id)){toast(`${d.site} already has a door ${dup.ref}`);return}
+  if(!E.edit){const nm=s=>String(s||"").toLowerCase().replace(/\b(unit|door|the|to|of)\b/g,"").replace(/[^a-z0-9]/g,""),me=nm(d.ref);
+    const like=me.length>=3&&allDoors().find(x=>x.id!==d.id&&!x.deleted&&sameSite(x,d.site,d.siteId)&&(()=>{const o=nm(x.ref);return o.length>=3&&(o===me||o.includes(me)||me.includes(o))})());
+    if(like&&Date.now()-dupDoorArm>6000){dupDoorArm=Date.now();toast(`${d.site} already has “${like.ref}”. If it's the same door, go back and open it instead. Tap Add Door again only if this is a different door.`);return}}
   if(d.qr){const o=findDoorByTag(d.qr);if(o&&o.id!==d.id){toast(`Tag ${d.qr} is already on door ${o.ref}`);return}}
   const now=new Date().toISOString(),isNew=!E.edit||d.legacy;
   const rec={...d,id:d.legacy||!d.id?"dr_"+uid():d.id,qr:d.qr||genQr()};delete rec.legacy;
@@ -1266,6 +1270,11 @@ function loadDoorFields(d){const m={ref:d.ref,loc:d.loc,group:d.group,block:d.bl
 function startSurvey(d){
   if(state.started&&!state.ro&&state.doorId===d.id){setUi({screen:"survey",doorId:d.id});return}
   if(state.started&&!state.ro&&state.doorId&&state.doorId!==d.id&&Date.now()-startArm>4000){startArm=Date.now();const o=findDoor(state.doorId);toast(`You have an unfinished survey for ${o?.ref||"another door"}. Tap Start again to discard it`);return}
+  {const t=today(),q=lsGet("fds-outbox",[]).filter(x=>x.doc&&!x.kind&&x.doc.doorId===d.id&&String(x.doc.date||"").slice(0,10)===t),
+     done=doorRows(d).filter(r=>String(r.date||"").slice(0,10)===t);
+   if((q.length||done.length)&&Date.now()-dupArm>6000){dupArm=Date.now();
+     toast(q.length?`${d.ref} already has a survey from today saved on this phone, waiting for signal to send. You don't need to do it again. Tap Start again only to do a new one.`
+       :`${d.ref} was already surveyed today${done[0].surveyor?` by ${done[0].surveyor}`:""}. Tap Start again only if you need a new survey.`);return}}
   const rec=ensureDoor(d);resetForm();loadDoorFields(rec);
   // photos taken when the door was added count for its first survey; later surveys take fresh ones
   if(!doorRows(rec).length)state.photos=(rec.photos||[]).map(p=>({...p}));
@@ -1278,7 +1287,8 @@ function stepDone(){const comps=myComps();
 function setStep(n){n=Math.max(1,Math.min(4,n));if(n>=3)autoGapComp();
   if(n===3&&!state.openComp)state.openComp=myComps().find(k=>!state.checks[k])||null;
   ui.step=n;lsSet("fds-ui",ui);saveDraft();renderSurvey();window.scrollTo({top:0});}
-function renderSurvey(){const step=ui.step||1,done=stepDone(),scr=$("#scr-survey");
+function renderSurvey(){renderSurvey0();applyAnchor()}
+function renderSurvey0(){const step=ui.step||1,done=stepDone(),scr=$("#scr-survey");
   scr.classList.toggle("ro",!!state.ro);
   $("#sv-back").innerHTML=ic("back");$("#sv-stop").innerHTML=ic("stop");
   $("#sv-title").textContent=state.ro?"Survey Review":editingId?"Edit Survey":"Survey";
@@ -1377,7 +1387,7 @@ function openCompAndScroll(k){state.openComp=k;renderSurvey();setTimeout(()=>{co
 $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!$("#sv-body").contains(t))return;
   if(t.matches(".stp button")){if(state.ro)return;const s=t.closest(".stp"),p=s.dataset.pos,i=Number(s.dataset.i),d=Number(t.dataset.d),cur=gv(p,i);
     let nv=cur==null?gStart(p,i):Math.max(0,Math.min(30,cur+0.5*d));if(cur!=null&&d===0)return;const wasFull=gapsFilled();
-    const a=[...(state.g12[p]||[null,null,null])];a[i]=nv;state.g12={...state.g12,[p]:a};syncGaps();saveDraft();renderSurvey();
+    const a=[...(state.g12[p]||[null,null,null])];a[i]=nv;state.g12={...state.g12,[p]:a};syncGaps();saveDraft();keepPlace(s,`.stp[data-pos="${p}"][data-i="${i}"]`,renderSurvey);
     if(!wasFull&&gapsFilled())toast(`All ${gapCount()[1]} gaps measured. Adjust any with − / +, then tap Next →`);return}
   if(t.dataset.open){const k=t.dataset.open;state.openComp=state.openComp===k?null:k;renderSurvey();return}
   if(t.dataset.set){if(state.ro)return;const k=t.dataset.k,v=t.dataset.set;state.checks[k]=v;delete state.suggested[k];if(k==="gapsck")state.gapTouched=true;
@@ -1436,9 +1446,15 @@ function precheck(){const B=[],W=[],comps=myComps(),rating=$("#f-rating").value;
   
   if(!$("#f-surveyor").value.trim())B.push(["Enter the surveyor name",4,"#f-surveyor"]);
   {const ev=evaluate({...state,comps});if(ev.fails.length&&$("#f-action").value==="none")B.push(["Faults recorded but the action is “None – compliant”",4,"#outsum"]);}
-  if(!$("#f-handing").value)W.push(["Handing not recorded",1,"handing"]);
-  if(!$("#f-height").value||!$("#f-width").value)W.push(["Leaf size not recorded",1,"dims"]);
-  if(!$("#f-material").value||!$("#f-frame").value||!$("#f-wall").value)W.push(["Materials not all recorded",1,"materials"]);
+  if(!$("#f-loc").value.trim())B.push(["Enter the door location",1,"door"]);
+  if(!$("#f-rating").value)B.push(["Choose the fire rating",1,"rating"]);
+  if(!$("#f-handing").value)B.push(["Choose the handing",1,"handing"]);
+  {const two=twoLeaf($("#f-type").value),need=two?[["height","left leaf height"],["width","left leaf width"],["thick","left leaf thickness"],["height2","right leaf height"],["width2","right leaf width"],["thick2","right leaf thickness"]]:[["height","height"],["width","width"],["thick","thickness"]],
+     miss=need.filter(([k])=>!String($("#f-"+k)?.value??"").trim()).map(x=>x[1]);
+   if(miss.length)B.push([`Leaf size missing: ${miss.join(", ")}`,1,"dims"]);}
+  {const miss=[["material","leaf"],["frame","frame"],["wall","wall"]].filter(([k])=>!$("#f-"+k).value).map(x=>x[1]);if(miss.length)B.push([`Choose the ${miss.join(", ")} material`,1,"materials"]);}
+  {const sc=state.sched||{},gl=!!(state.features||{}).glazing,miss=SCHEDKEYS.filter(([k,,, , ,need])=>(!need||(need==="glazing"&&gl))&&k!=="acoustic"&&!String(sc[k]??"").trim()).map(x=>x[1].toLowerCase());
+   if(miss.length)B.push([`Door Schedule not filled in: ${miss.join(", ")}`,1,"sched"]);}
   {const tw=thinWarn();if(tw)W.push([tw,1,"dims"]);}
   if(!(state.evidence||[]).length)W.push(["No evidence recorded. BS 8214:2026 expects findings checked against the door's evidence",1,"evidence"]);
   else if(state.evidence.includes("Other")&&!$("#f-evother").value.trim())W.push(["Say what the other evidence is",1,"evidence"]);
@@ -1851,6 +1867,26 @@ function refresh(){if(!state)return;
   saveDraft();
   if(typing())return;
   if(ui.screen==="survey")renderSurvey();else if(ui.screen==="home"||ui.screen==="door")renderScreen();}
+
+/* ---------- keep things where they are on screen ---------- */
+function keepPlace(el,sel,fn){const y=el?.getBoundingClientRect().top;fn();if(y==null)return;const n=document.querySelector(sel);if(n){const d=n.getBoundingClientRect().top-y;if(Math.abs(d)>1)window.scrollBy(0,d)}}
+/* a photo box: after the photo is added and the page redrawn, scroll so that box is where it was */
+let photoAnchor=null;
+function inputSel(inp){if(inp.id)return"#"+CSS.escape(inp.id);const a=[...inp.attributes].find(x=>x.name.startsWith("data-"));return a?`input[${a.name}="${CSS.escape(a.value)}"]`:null}
+function applyAnchor(){const a=photoAnchor;if(!a||Date.now()>a.until)return;const n=document.querySelector(a.sel);const box=n&&(n.closest("label")||n);if(!box)return;const d=box.getBoundingClientRect().top-a.y;if(Math.abs(d)>1)window.scrollBy(0,d)}
+document.addEventListener("click",e=>{const inp=e.target.closest?.('input[type="file"]')||e.target.closest?.("label")?.querySelector('input[type="file"]');if(!inp)return;
+  const sel=inputSel(inp);if(!sel)return;const box=inp.closest("label")||inp;
+  photoAnchor={sel,y:box.getBoundingClientRect().top,until:Date.now()+10*60000};
+  /* iPhones sometimes close the app while the camera is open; remember where we were */
+  lsSet("fds-cam",{at:Date.now(),sel,screen:ui.screen,step:ui.step,y:window.scrollY,openComp:state?.openComp||null,sedOpen:SED.open,eOpen:E?.open??null});},true);
+document.addEventListener("change",e=>{if(e.target?.type==="file"){lsSet("fds-cam",null);if(photoAnchor)photoAnchor.until=Date.now()+6000;}},true);
+document.addEventListener("cancel",e=>{if(e.target?.type==="file")lsSet("fds-cam",null)},true);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>lsSet("fds-cam",null),5000)});
+function camRecover(){const c=lsGet("fds-cam",null);lsSet("fds-cam",null);if(!c||Date.now()-c.at>20*60000||c.screen!==ui.screen)return;
+  if(ui.screen==="survey"&&state){if(c.openComp)state.openComp=c.openComp;if(c.sedOpen!=null)SED.open=c.sedOpen;renderSurvey()}
+  else if(ui.screen==="add"&&E){if(c.eOpen!=null)E.open=c.eOpen;renderAdd()}
+  setTimeout(()=>{window.scrollTo({top:c.y||0});photoAnchor={sel:c.sel,y:(()=>{const n=document.querySelector(c.sel);return n?(n.closest("label")||n).getBoundingClientRect().top:0})(),until:Date.now()+3000};
+    toast("The phone closed Ardeo while the camera was open, so that photo wasn't saved. Please take it again.")},150)}
 
 /* ---------- submit ---------- */
 $("#survey-form").addEventListener("submit",e=>{e.preventDefault();});
@@ -2759,6 +2795,7 @@ state.ro=false;
 if(ui.screen==="add"){const a=lsGet("fds-add",null);if(a?.d)E=addEd(a.d,a.cur,a.edit,a.skipped);else ui.screen="home"}
 if(ui.screen==="survey"&&!state.started&&!editingId)ui.screen=ui.doorId?"door":"home";
 renderScanSummary();renderPhotos();route();renderRegister();renderOutbox();
+camRecover();
 hydrateLocal(state.photos).then(()=>{renderPhotos();if(ui.screen==="survey"&&!typing())renderSurvey()});
 hydrateLocal(sites.flatMap(x=>x.plans||[])).then(()=>{renderSite();softRender()});
 hydrateLocal(doors.flatMap(d=>d.photos||[])).then(softRender);
