@@ -198,6 +198,7 @@ details#closeups summary{cursor:pointer;font-weight:600;font-size:13.5px}
 table.sheet{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
 .sheet th,.sheet td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
 .sheet th{position:sticky;top:0;background:var(--sunk);font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.sheet td.rn{touch-action:none;user-select:none;-webkit-user-select:none}.sheet td.rn label{display:flex;align-items:center;justify-content:flex-end;gap:6px;cursor:pointer;white-space:nowrap}.sheet td.rn input{width:18px;height:18px;margin:0;accent-color:var(--brand,#b3261e)}.sheet tr.picked td{background:rgba(179,38,30,.07)}.pickbar{margin-top:-4px}
 .sheet th.rn,.sheet td.rn{color:var(--muted);font-family:var(--f-mono);font-size:11.5px;text-align:right;background:var(--sunk);width:1%}
 .sheet tbody tr{cursor:pointer}
 .sheet tbody tr:hover td:not(.rn){background:var(--bg)}
@@ -715,6 +716,14 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
       <select id="fil-rem"><option value="">All remedial states</option><option value="open">Remedials open</option><option value="overdue">Remedials overdue</option><option value="reinspect">Fixed · re-inspect</option></select>
       <span class="muted" style="font-size:12.5px">Labels, reports and materials use the doors shown.</span>
     </div>
+    <div class="filters pickbar" id="pickbar">
+      <input type="text" id="pick-range" inputmode="numeric" placeholder="Rows to select, e.g. 21-45" aria-label="Rows to select, for example 21-45 or 3, 7, 10-12" style="max-width:230px">
+      <button type="button" class="btn sm" id="pick-go">Select rows</button>
+      <button type="button" class="btn sm" id="pick-all">Select all shown</button>
+      <button type="button" class="btn sm" id="pick-clear">Clear</button>
+      <span class="pill p-na" id="pick-count">None selected</span>
+      <button type="button" class="btn primary sm" id="pick-pdf" hidden>PDF of selected</button>
+    </div>
     <section class="card" id="bompanel" hidden style="margin-bottom:12px"></section>
     <section class="card" id="dropcard" hidden style="margin-bottom:12px"></section>
     <div class="layout" id="layout">
@@ -836,7 +845,7 @@ const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const isSmoke=r=>/(S|Sa)$/.test(r||"");
 
 let db=null,assets=null,downloads=null,user=null,sample=null,myId=null,myName="",canScanImages=null,scanning=false;
-let state=blank(); let editingId=null; let rows=[]; let selected=null; let ackWarn=false,dupArm=0,dupDoorArm=0;
+let state=blank(); let editingId=null; let rows=[]; let selected=null; let pick=new Set(),rowNum=new Map(); let ackWarn=false,dupArm=0,dupDoorArm=0;
 let ui={screen:"home",doorId:null,step:1};
 let doors=[],doorSyncing=false,doorsLoaded=false,pendingTag=null,E=null;
 const blobs=new Map();
@@ -2108,12 +2117,17 @@ function renderRegister(){
   $("#empty").hidden=f.length>0;
   if(rows.length&&!f.length)$("#empty").textContent="No inspections match these filters.";
   // with all jobs showing, each job gets its own block of rows under a heading
-  const rowHtml=(d,i)=>`<tr data-id="${esc(d.id)}" class="${selected===d.id?"sel":""}" tabindex="0"><td class="rn">${i+2}</td>${COLS.map(([k])=>`<td class="${["date","nextDue","defectCount","doorRef","scanFlags"].includes(k)?"mono":""}">${cell(d,k)}</td>`).join("")}</tr>`;
+  rowNum=new Map();
+  const rowHtml=(d,i)=>{rowNum.set(i+2,d.id);return `<tr data-id="${esc(d.id)}" class="${selected===d.id?"sel":""}${pick.has(d.id)?" picked":""}" tabindex="0"><td class="rn"><label title="Tick to put this door in the PDF. Press and drag down to tick more."><input type="checkbox" data-pick="${esc(d.id)}" ${pick.has(d.id)?"checked":""} aria-label="Select row ${i+2}">${i+2}</label></td>${COLS.map(([k])=>`<td class="${["date","nextDue","defectCount","doorRef","scanFlags"].includes(k)?"mono":""}">${cell(d,k)}</td>`).join("")}</tr>`};
   if(jobSel)$("#sheet tbody").innerHTML=f.map(rowHtml).join("");
   else{const groups=new Map();f.forEach(d=>{const k=String(d.site||"");if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)});let n=0;
     $("#sheet tbody").innerHTML=[...groups.keys()].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(k=>{const g=groups.get(k),fl=g.filter(d=>d.outcome==="fail").length;
       return `<tr class="grp"><td colspan="${COLS.length+1}">${esc(k||"No site")} · ${g.length} inspection${g.length===1?"":"s"}${fl?` · ${fl} non-compliant`:""}</td></tr>`+g.map(d=>rowHtml(d,n++)).join("")}).join("");}
-  $("#sheet tbody").querySelectorAll("tr[data-id]").forEach(tr=>{const open=()=>{selected=tr.dataset.id;renderRegister();if(innerWidth<1100)setTimeout(()=>$("#detail").scrollIntoView({behavior:"smooth",block:"start"}),60)};tr.onclick=open;tr.onkeydown=e=>{if(e.key==="Enter")open()}});
+  $("#sheet tbody").querySelectorAll("tr[data-id]").forEach(tr=>{const open=()=>{selected=tr.dataset.id;renderRegister();if(innerWidth<1100)setTimeout(()=>$("#detail").scrollIntoView({behavior:"smooth",block:"start"}),60)};tr.onclick=e=>{if(e.target.closest("td.rn"))return;open()};tr.onkeydown=e=>{if(e.key==="Enter"&&!e.target.matches("input"))open()}});
+  /* keyboard (space) still ticks a box; taps and drags are handled by the drag code below */
+  $("#sheet tbody").querySelectorAll("[data-pick]").forEach(cb=>{cb.onchange=()=>setPick(cb.dataset.pick,cb.checked);cb.onclick=e=>{if(e.detail)e.preventDefault()}});
+  $("#sheet tbody").querySelectorAll("td.rn label").forEach(l=>l.onclick=e=>{if(e.detail&&e.target===l)e.preventDefault()});
+  pickCount();
   renderDetail();
 }
 ["#q","#fil-outcome","#fil-review","#fil-rem"].forEach(s=>$(s).addEventListener("input",()=>{renderRegister();if(!$("#bompanel").hidden)renderBom()}));
@@ -2634,7 +2648,37 @@ async function buildSiteReport(list,allPhotos){
             font(7.5);grey();pdf.text(SHOTNAME[p.shot]||(p.shot==="after"?"After repair":p.shot==="frame"?"Video frame":"Defect photo"),M+col*(bw2+6),py+bh2+3.5)})}}
     }
   }catch(ex){toast("Couldn't build the report: "+(ex?.message||ex))}finally{btn.disabled=false;btn.textContent="Site report (PDF)"}}
-$("#btn-sitepdf").onclick=()=>{const all=uniqueDoors(filtered());if(!all.length){toast("No doors to report on");return}
+/* ---------- choose rows for the PDF: tick boxes, or type row numbers like 21-45 ---------- */
+function pickedRows(){const ids=new Set(rowNum.values());return filtered().filter(d=>pick.has(d.id)&&ids.has(d.id))}
+function pickCount(){const n=pickedRows().length,c=$("#pick-count"),b=$("#pick-pdf");if(!c)return;
+  c.textContent=n?`${n} selected`:"None selected";c.className="pill "+(n?"p-scan":"p-na");b.hidden=!n;b.textContent=`PDF of ${n} selected`;}
+function parseRange(t){const out=new Set();for(const part of String(t).split(/[,;\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:\s*[-–to]+\s*(\d+))?$/i);if(!m)return null;
+  let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=a;i<=b&&i-a<5000;i++)out.add(i)}return out}
+function setPick(id,on){on?pick.add(id):pick.delete(id);const tr=[...document.querySelectorAll("#sheet tbody tr[data-id]")].find(r=>r.dataset.id===id);
+  if(tr){tr.classList.toggle("picked",on);const cb=tr.querySelector("[data-pick]");if(cb)cb.checked=on}pickCount()}
+/* press on a row's tick box and drag up or down: every row you pass over gets the same tick (or untick) */
+let dragPick=null;
+$("#sheet tbody").addEventListener("pointerdown",e=>{const td=e.target.closest("td.rn");if(!td||e.button>0)return;const tr=td.closest("tr[data-id]");if(!tr)return;
+  e.preventDefault();try{td.releasePointerCapture(e.pointerId)}catch{}
+  const list=[...document.querySelectorAll("#sheet tbody tr[data-id]")].map(r=>r.dataset.id),on=!pick.has(tr.dataset.id);
+  dragPick={on,list,start:list.indexOf(tr.dataset.id),was:new Set(pick),id:e.pointerId};setPick(tr.dataset.id,on)});
+document.addEventListener("pointermove",e=>{if(!dragPick||e.pointerId!==dragPick.id)return;e.preventDefault();
+  const tr=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("#sheet tbody tr[data-id]");if(!tr)return;
+  const k=dragPick.list.indexOf(tr.dataset.id);if(k<0)return;const a=Math.min(k,dragPick.start),b=Math.max(k,dragPick.start);
+  dragPick.list.forEach((id,i)=>{const want=i>=a&&i<=b?dragPick.on:dragPick.was.has(id);if(pick.has(id)!==want)setPick(id,want)});
+  /* keep scrolling when the finger reaches the top or bottom of the screen */
+  if(e.clientY>innerHeight-60)scrollBy(0,18);else if(e.clientY<150)scrollBy(0,-18)},{passive:false});
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,e=>{if(dragPick&&e.pointerId===dragPick.id)dragPick=null}));
+$("#pick-go").onclick=()=>{const r=parseRange($("#pick-range").value);if(!r||!r.size){toast("Type row numbers like 21-45, or 3, 7, 10-12");return}
+  let n=0;r.forEach(i=>{const id=rowNum.get(i);if(id){pick.add(id);n++}});
+  if(!n){const nums=[...rowNum.keys()];toast(nums.length?`No rows with those numbers. Rows shown are ${Math.min(...nums)}-${Math.max(...nums)}.`:"No doors shown");return}
+  toast(`${n} row${n===1?"":"s"} selected`);renderRegister()};
+$("#pick-range").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#pick-go").click()}});
+$("#pick-all").onclick=()=>{rowNum.forEach(id=>pick.add(id));renderRegister()};
+$("#pick-clear").onclick=()=>{pick.clear();$("#pick-range").value="";renderRegister()};
+$("#pick-pdf").onclick=()=>sitePdfFor(pickedRows());
+$("#btn-sitepdf").onclick=()=>sitePdfFor(filtered());
+function sitePdfFor(list){const all=uniqueDoors(list);if(!all.length){toast("No doors to report on");return}
   const names=[...new Set(all.map(d=>d.site))].sort();
   // ask how many photos: all of them (bigger file) or a few per door (smaller, easier to email)
   const askPhotos=docs=>{const nPh=docs.reduce((a,d)=>a+pickReportPhotos(d,99,true).length,0);
