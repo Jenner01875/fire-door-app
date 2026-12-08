@@ -1315,7 +1315,11 @@ function renderSurvey0(){const step=ui.step||1,done=stepDone(),scr=$("#scr-surve
   $("#sv-ai").hidden=step!==1;$("#sv-dphotos").hidden=step!==3;$("#sv-out").hidden=step!==4||!!state.ro&&false;
   if(step===4){renderOutSummary();renderDetailChips();}
   $("#sv-prev").textContent=step===1?"← Door":"← Back";
-  const nx=$("#sv-next");nx.textContent=step<4?"Next →":state.ro?"✕ Close":editingId?"Save changes":"Submit survey";nx.className="btn lg "+(step===4&&state.ro?"dark":"go");}
+  const nx=$("#sv-next");nx.textContent=step<4?"Next →":state.ro?"✕ Close":editingId?"Save changes":"Submit survey";nx.className="btn lg "+(step===4&&state.ro?"dark":"go");nx.removeAttribute("aria-label");subLabel();}
+/* daily improvement 8 Dec: on Review the Submit button says how many things are left to fix, and keeps count as the surveyor fills the last boxes */
+function subLabel(){const nx=$("#sv-next");if(!nx||(ui.step||1)!==4||state.ro)return;let n=0;try{n=precheck().B.length}catch{}
+  const base=editingId?"Save changes":"Submit survey";nx.textContent=n?`${editingId?"Save":"Submit"} · ${n} to fix`:base;nx.setAttribute("aria-label",n?`${base}: ${n} thing${n>1?"s":""} to fix first`:base);}
+["input","change"].forEach(ev=>$("#sv-out").addEventListener(ev,()=>subLabel()));$("#sv-out").addEventListener("click",()=>setTimeout(subLabel,0));
 $("#sv-prev").onclick=()=>{if((ui.step||1)>1)setStep(ui.step-1);else if(state.ro)closeRO();else setUi({screen:"door"})};
 $("#sv-next").onclick=()=>{if((ui.step||1)<4)setStep((ui.step||1)+1);else if(state.ro)closeRO();else submitSurvey()};
 $("#sv-back").onclick=()=>{if(state.ro)closeRO();else setUi({screen:"door"})};
@@ -1477,6 +1481,8 @@ function precheck(){const B=[],W=[],comps=myComps(),rating=$("#f-rating").value;
   if(state.scan?.label?.rating&&rating&&!/Unknown/.test(rating)&&state.scan.label.rating.toUpperCase()!==rating.toUpperCase())W.push([`Label reads ${state.scan.label.rating} but the door is set to ${rDisp(rating)}`,1,"rating"]);
   (state.scan?.issues||[]).filter(x=>x.severity==="high").forEach(x=>W.push([`AI flagged: ${x.text}`,1,""]));
   if(scanning)W.push(["The AI check is still running",1,""]);
+  // daily improvement 8 Dec: list the things to fix in step order (Door → Gaps → Components → Review), so the surveyor works down the list
+  B.sort((a,b)=>a[1]-b[1]);W.sort((a,b)=>a[1]-b[1]);
   return{B,W}}
 function renderOutSummary(){const a=$("#f-action"),f=$("#f-freq");
   $("#outsum-txt").innerHTML=`<b>${esc(a.options[a.selectedIndex]?.text||"")}</b> · ${esc($("#f-priority").value)} priority · re-inspect in ${esc(f.value)} months`;syncOpts();}
@@ -1963,17 +1969,19 @@ async function submitSurvey(){if(state.ro)return;
 }
 
 /* ---------- outbox: sends queued doors when signal returns ---------- */
-let syncing=false,syncMsg="";
+let syncing=false,syncMsg="",syncAgain=false;
 async function processOutbox(){
   flushSites();flushDoors();
-  if(syncing||!navigator.onLine||!db)return renderOutbox();
-  syncing=true;
+  /* a survey finished while another is sending is picked up straight after, not 30 s later */
+  if(syncing){syncAgain=true;return renderOutbox();}
+  if(!navigator.onLine||!db)return renderOutbox();
+  syncing=true;const tried=new Set();
   try{
     /* The queue is read fresh for every item and saved item by item, so a survey submitted while another is
        sending is never wiped. Each survey has a fixed id, so a send that is cut off and retried can't make a copy. */
     const obxSave=x=>{const c=lsGet("fds-outbox",[]),i=c.findIndex(y=>y.qid===x.qid);if(i<0)return;c[i]=x;lsSet("fds-outbox",c)};
     const obxDrop=id=>lsSet("fds-outbox",lsGet("fds-outbox",[]).filter(y=>y.qid!==id));
-    const tried=new Set();let failed=0;
+    let failed=0;
     for(;;){
       const it=lsGet("fds-outbox",[]).find(y=>!tried.has(y.qid));if(!it)break;tried.add(it.qid);
       if(!it.kind&&!it.editId&&!it.sid){it.sid=uid();}
@@ -2027,7 +2035,8 @@ async function processOutbox(){
     if(failed)throw Object.assign(new Error(`${failed} survey${failed>1?"s":""} couldn't be sent`),{code:"item"});
     syncMsg="";
   }catch(ex){syncMsg=isNetErr(ex)?"Signal dropped. Will retry automatically.":"Sending paused: "+(ex?.message||ex?.code||"error")+". Will retry.";}
-  finally{syncing=false;renderOutbox();reportStatus();}
+  finally{syncing=false;renderOutbox();reportStatus();
+    if(syncAgain){syncAgain=false;if(navigator.onLine&&lsGet("fds-outbox",[]).some(y=>!tried.has(y.qid)))setTimeout(processOutbox,300);}}
 }
 /* ---------- phone health report: lets the office see, from anywhere, whether anything is stuck on this phone ---------- */
 const DEVICE=lsGet("fds-device",null)||(()=>{const d="ph_"+uid();lsSet("fds-device",d);return d})();
