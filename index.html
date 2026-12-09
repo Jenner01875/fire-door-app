@@ -526,6 +526,8 @@ html{touch-action:manipulation}button,label,input,select,textarea,a{touch-action
 .faults{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .faults li::marker{color:var(--fail)}
 .faults small{display:block;color:var(--muted)}
+/* daily improvement 9 Dec: tap a fault in Review to go straight back to that component */
+.faults .fgo{font:inherit;font-weight:700;text-align:left;background:none;border:0;padding:6px 0;min-height:40px;color:var(--fg);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 /* home and door page */
 .homeacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .homeacts .btn{position:relative;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15.5px;border-radius:10px}
@@ -933,7 +935,8 @@ function thinWarn(){const t=+$("#f-thick").value,r=$("#f-rating").value;return t
 function genQr(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(8));return [...r].map(b=>A[b%A.length]).join("")}
 const doorUrl=d=>`${APP_URL}#t-${encodeURIComponent(d.qr)}`;
 function sameSite(x,name,id){return (!!id&&x.siteId===id)||String(x.site||"").trim().toLowerCase()===String(name||"").trim().toLowerCase()}
-function matchRow(d,r){return (!!r.doorId&&r.doorId===d.id)||(!!d.qr&&!!r.qrTag&&r.qrTag===d.qr)||keyOf(r)===doorKey(d.site,d.ref)}
+function matchRow(d,r){if(r.doorId&&liveDoorIds().has(r.doorId))return r.doorId===d.id;/* a survey made against a door record belongs to that door only, even if another door has the same name */
+  return (!!r.doorId&&r.doorId===d.id)||(!!d.qr&&!!r.qrTag&&r.qrTag===d.qr)||keyOf(r)===doorKey(d.site,d.ref)}
 function rowToDoor(r){return{id:"L:"+keyOf(r),legacy:true,site:r.site,siteId:r.siteId||null,ref:r.doorRef,loc:r.location||"",group:r.group||"",block:r.block||"",rating:r.rating||"",type:r.doorType||"",handing:r.handing||"",
   height:r.leafHeight??"",width:r.leafWidth??"",width2:r.leafWidth2??"",thick:r.leafThickness??"",height2:r.leafHeight2??"",thick2:r.leafThickness2??"",material:r.material||"",frame:r.frameMaterial||"",wall:r.wallType||"",features:{...(r.features||{})},featDone:true,
   evidence:[...(r.evidence||[])],evDone:true,evother:r.evidenceOther||"",photos:(r.photos||[]).filter(p=>["faceA","faceB","faceC","label"].includes(p.shot)),qr:r.qrTag||"",plan:r.plan||null,sched:r.doorSchedule?JSON.parse(JSON.stringify(r.doorSchedule)):{},schedDone:!!r.doorSchedule}}
@@ -1414,7 +1417,10 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
     const a=[...(state.g12[p]||[null,null,null])];a[i]=nv;state.g12={...state.g12,[p]:a};syncGaps();saveDraft();keepPlace(s,`.stp[data-pos="${p}"][data-i="${i}"]`,renderSurvey);
     if(!wasFull&&gapsFilled())toast(`All ${gapCount()[1]} gaps measured. Adjust any with − / +, then tap Next →`);return}
   if(t.dataset.open){const k=t.dataset.open;state.openComp=state.openComp===k?null:k;renderSurvey();return}
-  if(t.dataset.set){if(state.ro)return;const k=t.dataset.k,v=t.dataset.set;state.checks[k]=v;delete state.suggested[k];if(k==="gapsck")state.gapTouched=true;
+  if(t.dataset.set){if(state.ro)return;const k=t.dataset.k,v=t.dataset.set;
+    // daily improvement 9 Dec: smoke seals can't be N/A on a smoke-rated door, so say so now instead of blocking at Review
+    if(k==="smoke"&&v==="na"&&isSmoke($("#f-rating").value)){toast(`${rDisp($("#f-rating").value)} is smoke-rated, so smoke seals can't be N/A. Pick OK, Fault or Not Visible`);return}
+    state.checks[k]=v;delete state.suggested[k];if(k==="gapsck")state.gapTouched=true;
     if(v!=="fail"){const nx=nextOpen(k);state.openComp=nx;refresh();if(nx)setTimeout(()=>{const n=$("#comp-"+nx);if(n)n.scrollIntoView({behavior:"smooth",block:"nearest"})},50);
       else if(stepDone()[3]){toast("All components inspected. Tap Next → to review");setTimeout(()=>$("#sv-body .sumbar")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}}
     else{refresh();if(!(state.defs[k]||[]).length)setTimeout(()=>$(`[data-defs="${k}"]`)?.click(),150)}return}
@@ -1455,7 +1461,7 @@ function renderReview(body){const comps=myComps(),ev=evaluate({...state,comps}),
      <div class="vbig">${left?`<div class="ico" style="background:var(--warn)">…</div><b style="color:var(--warn)">IN PROGRESS</b><span>${left} component${left===1?"":"s"} still to inspect</span>`:`<div class="ico" style="background:${n?"var(--fail)":"var(--pass)"}">${n?"✕":"✓"}</div><b style="color:${n?"var(--fail)":"var(--pass)"}">${n?"FAULT":"PASS"}</b><span>${n} fault${n===1?"":"s"} found</span>`}</div></div>
    <section class="card"><div><b style="font-size:16.5px">${esc([$("#f-ref").value,$("#f-loc").value].filter(Boolean).join(" — "))}</b><div class="muted" style="font-size:13.5px">${esc([rDisp($("#f-rating").value),cfgName($("#f-type").value),handName($("#f-handing").value)].filter(Boolean).join(" · "))}</div></div>
      <div class="cnt"><span class="o">${cnt.pass} OK</span><span class="f">${cnt.fail} Fault${cnt.fail===1?"":"s"}</span><span>${cnt.na} N/A</span><span class="v">${cnt.nv} Not Visible</span></div></section>
-   ${n?`<section class="card"><h3 style="display:flex;gap:8px;align-items:center;color:var(--fail)"><span style="width:20px;height:20px;display:inline-block">${ic("warn")}</span>${n} Fault${n===1?"":"s"} Found</h3><ul class="faults">${ev.fails.map(f=>`<li><b>${esc(f.q)}</b><small>${esc(f.note||"")}</small>${(state.rems[f.k]||[]).length?`<small>Action: ${esc(state.rems[f.k].join("; "))}</small>`:""}</li>`).join("")}</ul></section>`:""}
+   ${n?`<section class="card"><h3 style="display:flex;gap:8px;align-items:center;color:var(--fail)"><span style="width:20px;height:20px;display:inline-block">${ic("warn")}</span>${n} Fault${n===1?"":"s"} Found</h3><ul class="faults">${ev.fails.map(f=>`<li><b>${COMPMAP[f.k]?`<button type="button" class="fgo" data-go="3|${esc(f.k)}">${esc(f.q)}</button>`:esc(f.q)}</b><small>${esc(f.note||"")}</small>${(state.rems[f.k]||[]).length?`<small>Action: ${esc(state.rems[f.k].join("; "))}</small>`:""}</li>`).join("")}</ul></section>`:""}
    ${state.genNotes?`<section class="card"><b>General notes</b><div style="white-space:pre-wrap;font-size:14px">${esc(state.genNotes)}</div></section>`:""}
    ${state.ro?"":`<div class="pc ${B.length?"blocked":"clear"}" id="precheck"><div class="sec-head"><h3>${B.length?"Before you submit":"Ready to submit"}</h3><span class="pill ${B.length?"p-fail":W.length?"p-warn":"p-pass"}">${B.length?`${B.length} to fix`:W.length?`${W.length} to check`:"All done"}</span></div>
      ${B.length||W.length?`<ul>${B.map(x=>li(x,"p-fail","Fix")).join("")}${W.map(x=>li(x,"p-warn","Check")).join("")}</ul>`:`<span class="muted" style="font-size:13px">Door details, photos, all ${gapCount()[1]} gaps and every component are done.</span>`}</div>`}`;
@@ -2195,8 +2201,8 @@ function dsRow(door,last){
 function dsSheets(){
   // latest survey per door, found once (by door id, QR tag or site + ref)
   const byId=new Map(),byQr=new Map(),byKey=new Map(),put=(m,k,r)=>{if(!k)return;const c=m.get(k);if(!c||newer(r,c))m.set(k,r)};
-  for(const r of rows){put(byId,r.doorId,r);put(byQr,r.qrTag,r);put(byKey,keyOf(r),r)}
-  const latestOf=d=>[byId.get(d.id),d.qr&&byQr.get(d.qr),byKey.get(doorKey(d.site,d.ref))].filter(Boolean).reduce((a,b)=>!a||newer(b,a)?b:a,null);
+  for(const r of rows){put(byId,r.doorId,r);if(!liveDoorIds().has(r.doorId)){put(byQr,r.qrTag,r);put(byKey,keyOf(r),r)}}
+  const latestOf=d=>byId.get(d.id)||[byId.get(d.id),d.qr&&byQr.get(d.qr),byKey.get(doorKey(d.site,d.ref))].filter(Boolean).reduce((a,b)=>!a||newer(b,a)?b:a,null);
   const bySite=new Map();
   for(const d of allDoors()){if(!d.ref)continue;const k=String(d.site||"").trim().toLowerCase();if(!k)continue;const g=bySite.get(k)||{name:String(d.site).trim(),doors:[]};g.doors.push(d);bySite.set(k,g)}
   const used=new Set(["summary","register","sites","door types","inspection history","defects","remedials","bill of materials","about"]),now=new Date();
@@ -2360,7 +2366,12 @@ function doorIndex(){if(_memoRows!==rows){_memoRows=rows;_byKey=new Map();
   for(const r of rows){const k=keyOf(r);let a=_byKey.get(k);if(!a)_byKey.set(k,a=[]);a.push(r)}
   for(const a of _byKey.values())a.sort((x,y)=>newer(x,y)?-1:newer(y,x)?1:0);}return _byKey}
 function latestFor(key,excludeId){return(doorIndex().get(key)||[]).filter(r=>r.id!==excludeId)}
-function isSuperseded(d){const a=doorIndex().get(keyOf(d));return !!a&&a[0]!==d&&newer(a[0],d)}
+let _liveFor=null,_live=new Set(),_supRows=null,_supDoors=null,_sup=new Map();
+function liveDoorIds(){if(_liveFor!==doors){_liveFor=doors;_live=new Set(doors.filter(d=>!d.deleted).map(d=>d.id))}return _live}
+/* which door a survey belongs to: its own door record when that record exists, otherwise site + door ref */
+function rowKey(r){return r.doorId&&liveDoorIds().has(r.doorId)?"id:"+r.doorId:keyOf(r)}
+function isSuperseded(d){if(_supRows!==rows||_supDoors!==doors){_supRows=rows;_supDoors=doors;_sup=new Map();for(const r of rows){const k=rowKey(r),c=_sup.get(k);if(!c||newer(r,c))_sup.set(k,r)}}
+  const top=_sup.get(rowKey(d));return !!top&&top!==d&&newer(top,d)}
 function remDue(d){const t=new Date((d.date||today())+"T12:00:00");t.setDate(t.getDate()+(REMDAYS[d.priority]||28));return t.toISOString().slice(0,10)}
 function remState(d){const defs=d.defects||[];if(!defs.length)return"none";if(isSuperseded(d))return"closed";if(defs.every(x=>x.status==="fixed"))return"reinspect";return remDue(d)<today()?"overdue":"open"}
 function defectsHtml(d,actionable){
@@ -2386,7 +2397,7 @@ function applyDoorHash(){
   const d=allDoors().find(x=>doorKey(x.site,x.ref)===raw);
   if(d)openDoor(d);else toast("This label isn't linked to a door yet");
 }
-function uniqueDoors(list){const m=new Map();for(const d of list){const k=keyOf(d),c=m.get(k);if(!c||newer(d,c))m.set(k,d)}return[...m.values()]}
+function uniqueDoors(list){const m=new Map();for(const d of list){const k=rowKey(d),c=m.get(k);if(!c||newer(d,c))m.set(k,d)}return[...m.values()]}
 
 /* ---------- QR labels (Avery L7160 layout: 21 per A4) ---------- */
 function qrCanvas(text,size){const div=document.createElement("div");new QRCode(div,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});return div.querySelector("canvas")}
