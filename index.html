@@ -345,6 +345,10 @@ details.outsum > .grid2{margin-top:12px}
 .dimrow label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600;min-width:0}
 .dimrow input{font-family:var(--f-mono);font-size:17px;min-height:48px}
 .dimrow input.bad{border-color:var(--fail);border-width:2px}
+.szrow{margin-top:-4px;align-items:start}
+.szrow .chips{gap:6px}
+.szrow .chips button{min-height:44px;padding:6px 8px;min-width:44px}
+@media (max-width:400px){#sv-steps{gap:8px}#sv-steps .steppill{padding:7px 10px}#sv-steps .stepdots{gap:5px}#sv-steps .steptitle{font-size:14px;overflow-wrap:break-word}}
 .dimrow .err{font-size:11.5px;color:var(--fail);font-weight:600;min-height:14px;line-height:1.25}
 .ddl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:62px}
 .ddl>span:first-child{flex:1;min-width:0}
@@ -419,7 +423,7 @@ details.outsum > .grid2{margin-top:12px}
 .rocard{display:flex;align-items:center;gap:10px;background:var(--fail-bg);color:var(--fail);border:1px solid var(--fail);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .rocard div{flex:1;min-width:0}
 .rocard small{display:block;color:var(--muted)}
-.ro #sv-body .dcard,.ro #sv-body .ddl,.ro #sv-body input,.ro #sv-body textarea,.ro #sv-body .imgtile,.ro #sv-body .stp button,.ro #sv-body .seg4 button,.ro #sv-body [data-defs],.ro #sv-body [data-rems],.ro #sv-body [data-rmrem],.ro #sv-body #btn-restok,.ro #sv-body .cb,.ro #sv-body .plan,.ro #sv-out,.ro #sv-ai,.ro #sv-dphotos{pointer-events:none}
+.ro #sv-body .dcard,.ro #sv-body .ddl,.ro #sv-body input,.ro #sv-body textarea,.ro #sv-body .imgtile,.ro #sv-body .stp button,.ro #sv-body .seg4 button,.ro #sv-body [data-defs],.ro #sv-body [data-rems],.ro #sv-body [data-rmrem],.ro #sv-body [data-rmdef],.ro #sv-body #btn-restok,.ro #sv-body .cb,.ro #sv-body .plan,.ro #sv-out,.ro #sv-ai,.ro #sv-dphotos{pointer-events:none}
 .ro #sv-out,.ro #sv-ai,.ro #sv-dphotos{opacity:.75}
 /* gap measurements */
 .gapgrid{display:flex;flex-direction:column;gap:8px}
@@ -437,7 +441,7 @@ details.outsum > .grid2{margin-top:12px}
 .gtag{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .gtag.ok{color:var(--pass)} .gtag.bad{color:var(--fail)}
 .gw.cur .gtag{color:var(--warn);font-weight:800}
-.gw.cur .stp{border-color:var(--warn);border-width:2.5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 30%,transparent)}
+.gw.cur .stp,.stp.nx{border-color:var(--warn);border-width:2.5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 30%,transparent)}
 .gguide{border:2px solid var(--warn);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
 .gg-now{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--warn)}
 .gg-what{font-size:19px;font-weight:800;line-height:1.25;min-height:2.5em}
@@ -471,7 +475,7 @@ html{touch-action:manipulation}button,label,input,select,textarea,a{touch-action
 .stp button.v{font-family:var(--f-mono);font-size:15px;font-weight:600}
 .stp.ok{border-color:var(--pass)} .stp.ok button:last-child{color:var(--pass)}
 .stp.bad{border-color:var(--fail);border-width:2px} .stp.bad button:last-child{color:var(--fail)} .stp.bad .v{color:var(--fail)}
-.stp.unset .v{color:var(--muted)}
+.stp.unset .v{color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;letter-spacing:0}
 .guide{display:flex;gap:12px;background:var(--sunk);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--muted);line-height:1.45}
 .guide svg{flex:none;width:22px;height:22px;margin-top:2px}
 .guide b{color:var(--fg)}
@@ -509,7 +513,7 @@ html{touch-action:manipulation}button,label,input,select,textarea,a{touch-action
 .lblrow .n.req{background:var(--fail-bg);color:var(--fail)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{display:inline-flex;align-items:center;gap:6px;background:var(--sunk);border-radius:999px;padding:6px 12px;font-size:13.5px}
-.tags span.def{background:var(--fail-bg);color:var(--fail)}
+.tags span.def{background:var(--fail-bg);color:var(--fail)}.tags span.def button{color:var(--fail)}
 .tags button{border:0;background:none;cursor:pointer;font-size:15px;color:var(--muted);padding:0 0 0 2px;min-width:22px;min-height:22px}
 .ailine{font-size:12.5px;color:var(--scan);background:var(--scan-bg);border-radius:8px;padding:6px 10px}
 .nextc{background:var(--go);border-color:var(--go);color:var(--go-fg)}
@@ -533,6 +537,7 @@ html{touch-action:manipulation}button,label,input,select,textarea,a{touch-action
 .homeacts .btn{position:relative;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15.5px;border-radius:10px}
 .homeacts .btn svg{width:22px;height:22px;flex:none}
 .homeacts input{position:absolute;width:1px;height:1px;opacity:0}
+.dlhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .drow{display:flex;align-items:center;gap:12px;width:100%;font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;min-height:58px}
 .drow .tx{flex:1;min-width:0}
 .drow .tx b{display:block;font-size:15.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -593,6 +598,31 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
 .comp .fphoto small{font-weight:400;color:var(--muted)}
 .sheet tr.grp td{background:var(--sunk);font-weight:700;font-family:var(--f-display);font-size:14.5px;color:var(--fg);cursor:default;position:sticky;left:0}
 
+/* fire door updates register (legislation, standards, BM TRADA, manufacturers) */
+nav.tabs a .ubadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--fail);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.card.updstrip{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.updstrip a.btn,.updgate .btn{text-decoration:none}
+.updstrip .dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--pass)}
+.updstrip.warn{border-color:var(--warn);background:var(--warn-bg)}.updstrip.warn .dot{background:var(--warn)}
+.updstrip .tx{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}.updstrip .tx small{color:var(--muted);font-size:12.5px}
+.updhead{margin-bottom:14px}.updhead h2{margin:2px 0 6px}.updhead p{margin:0;color:var(--muted);font-size:13.5px;max-width:70ch}
+.card.updgate{border:2px solid var(--warn);background:var(--warn-bg);margin-bottom:14px}
+.updgate h3{margin:0 0 6px}
+.updh{font-family:var(--f-display);font-size:18px;margin:22px 0 10px;display:flex;align-items:baseline;gap:8px}.updh small{font-family:var(--f-body);font-size:12.5px;color:var(--muted);font-weight:500}
+.updgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.updcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.updcard.new{border-color:var(--warn);box-shadow:inset 4px 0 0 var(--warn)}
+.updcard h4{margin:0;font-size:15px}.updcard p{margin:0;font-size:13.5px}
+.updmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted);font-weight:600}
+.uchip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1.5px solid transparent}
+.uchip.ok{background:var(--pass-bg);color:var(--pass)}.uchip.amb{background:var(--warn-bg);color:var(--warn)}.uchip.blue{background:var(--scan-bg);color:var(--scan)}.uchip.red{background:var(--fail-bg);color:var(--fail)}.uchip.grey{border-color:var(--line);color:var(--muted)}
+.uchip.cat{border-color:var(--line);color:var(--fg);font-weight:600}
+.unote{background:var(--sunk);border-radius:8px;padding:9px 11px;font-size:13px}.unote b{display:block;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.usrc{font-size:12.5px;color:var(--fail);font-weight:600;text-decoration:none;margin-top:auto}.usrc:hover{text-decoration:underline}
+.ulist{list-style:none;margin:0;padding:0}.ulist li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line)}.ulist li:first-child{border-top:0}
+.ulist li>div{min-width:0;flex:1 1 260px;display:flex;flex-direction:column}.ulist small{color:var(--muted);font-size:12.5px}.ulist .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ucomp{border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:9px 11px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.ucomp b{color:var(--warn)}.ucomp small{color:var(--muted)}
 </style>
 <style>.mic{display:none!important}body{margin:0;padding-top:env(safe-area-inset-top)}img{max-width:100%}</style>
 </head><body>
@@ -604,6 +634,7 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
       <a href="#survey" id="tab-survey">Doors</a>
       <a href="#register" id="tab-register">Live register</a>
       <a href="hub.html" id="tab-hub">Jobs hub</a>
+      <a href="#updates" id="tab-updates">Legislation<span class="ubadge" id="upd-badge" hidden></span></a>
     </nav>
   </div>
 </header>
@@ -625,6 +656,7 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
     <!-- HOME -->
     <section class="scr" id="scr-home">
       <section class="card" id="outbox" hidden></section>
+      <section class="card updstrip" id="updstrip" hidden></section>
       <section class="card" id="card-site">
         <div class="sec-head"><h3>Site</h3><span class="code">Set up once per building</span></div>
         <div class="sitesum" id="sitesum" hidden></div>
@@ -734,6 +766,9 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
       <aside class="detail" id="detail" hidden></aside>
     </div>
   </div>
+
+  <!-- UPDATES VIEW: legislation, standards, BM TRADA and manufacturer notices -->
+  <div id="view-updates" hidden></div>
 </main>
 <div class="toast" id="toast" hidden></div>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Photo viewer"><img id="lb-img" alt=""><div class="lb-row"><button type="button" class="btn" id="lb-prev">Previous</button><span id="lb-cap"></span><button type="button" class="btn" id="lb-next">Next</button><button type="button" class="btn" id="lb-close">Close</button></div></div>
@@ -777,23 +812,23 @@ const OLD_ITEMS=OLD_SECTIONS.flatMap(s=>s.items.map(i=>({k:i[0],q:i[1],sec:s.t})
 const COMPONENTS=[
  ["wall","Wall Construction",["Wall damaged around the frame","Unsealed holes or penetrations","Wall not fire-rated construction","Edge and lipping damage"],["Make good the wall","Seal penetrations with fire-rated product","Refer to specialist","Repair edge and lipping"]],
  ["stopping","Linear Gap Seal",["Gap between frame and wall","Expanding foam used","Blue expanding foam used","Seal missing or incomplete","Edge and lipping damage"],["Fill with intumescent sealant","Remove foam and reseal","Fit tested linear gap seal","Repair edge and lipping"]],
- ["frame","Frame",["Frame loose","Frame split or damaged","Door stop missing or loose","Edge and lipping damage"],["Refix the frame","Repair the frame","Replace the door stop","Repair edge and lipping"]],
- ["leaf","Door Leaf",["Holes from removed fittings","Impact damage","Delaminating","Unapproved letterbox or spyhole","Leaf over-trimmed","Edge and lipping damage"],["Fill holes with approved filler","Repair the leaf (approved method)","Replace the door leaf","Repair edge and lipping"]],
+ ["frame","Frame",["Frame damage (cracks, splits, holes, rot)", "Frame joints failed/loose", "Frame loose in opening", "Fire stopping gaps visible", "Architrave damaged or not observed", "Door stop missing or loose", "Edge and lipping damage"],["Replace frame section", "Adjust/realign", "Fill and repair frame damage", "Tighten fixings", "Refix frame to wall", "Lubricate mechanism", "Replace the door stop", "Repair edge and lipping"]],
+ ["leaf","Door Leaf",["Surface damage (dents, holes, delamination)", "Edge/lipping damage", "Bowed, twisted or warped", "Water/moisture damage", "Door not closing into frame correctly", "Holes from removed fittings", "Unapproved letterbox or spyhole", "Leaf over-trimmed"],["Replace door leaf", "Adjust/realign", "Repair door leaf surface", "Tighten fixings", "Re-lipping door edge", "Lubricate mechanism", "Fill holes with approved filler"]],
  ["gapsck","Gap Measurements",["Gaps too large","Gaps too small","Uneven gaps","Threshold gap too large","Edge and lipping damage"],["Adjust or rehang the leaf","Pack the frame","Fit a drop-down seal","Replace the door","Repair edge and lipping"]],
- ["hinges","Hinges",["Fewer than 3 hinges","Missing screws","Intumescent hinge pads missing","Hinge worn or loose","Hinges not fire rated","Not CE / UKCA marked","Edge and lipping damage"],["Replace hinges","Fit missing screws","Fit intumescent hinge pads","Add a third hinge","Repair edge and lipping"]],
- ["latch","Lock/Latch",["Latch doesn't engage","Intumescent protection missing","Keep damaged","Lock not fire rated","Edge and lipping damage"],["Adjust the keep","Replace the latch","Fit intumescent pads","Repair edge and lipping"]],
- ["nonessential","Handles",["Handle loose","Through-holes from fixings","Not fire rated","Edge and lipping damage"],["Tighten the handles","Replace the handles","Fill holes with approved filler","Repair edge and lipping"]],
- ["intu","Intumescent Seals",["Painted over","Missing or broken","Damaged","Wrong size for the rating","Edge and lipping damage"],["Replace intumescent seals","Fit intumescent seals","Repair edge and lipping"]],
+ ["hinges","Hinges",["Insufficient hinges (less than 3)", "Hinge(s) worn/damaged/corroded", "Door dropped (hinge wear)", "Hinge screws loose or not observed", "Screw holes damaged", "Intumescent pads not observed at inspection", "Hinges binding/stiff", "Hinges not fire rated", "Not CE / UKCA marked", "Edge and lipping damage"],["Adjust/realign", "Replace hinges", "Tighten fixings", "Add additional hinge", "Lubricate mechanism", "Tighten hinge screws", "Minor repair", "Plug and re-drill screw holes", "Fit intumescent pads", "Repair edge and lipping"]],
+ ["latch","Lock/Latch",["Lock/latch not observed at inspection", "Latch not engaging", "Lock mechanism failed", "Intumescent protection not observed at inspection", "Keep damaged", "Lock not fire rated", "Edge and lipping damage"],["Adjust/realign", "Replace lock/latch", "Tighten fixings", "Adjust strike plate", "Lubricate mechanism", "Fit intumescent protection", "Minor repair", "Adjust the keep", "Repair edge and lipping"]],
+ ["nonessential","Handles",["Handle(s) damaged or not observed", "Handle(s) loose", "Spindle worn", "Through-holes from fixings", "Not fire rated", "Edge and lipping damage"],["Adjust/realign", "Replace handles", "Tighten fixings", "Tighten handle fixings", "Lubricate mechanism", "Replace spindle", "Minor repair", "Fill holes with approved filler", "Repair edge and lipping"]],
+ ["intu","Intumescent Seals",["Intumescent seals not observed at inspection", "Intumescent seals damaged/deteriorated", "Intumescent seals painted over", "Intumescent seals falling from groove", "Wrong size for the rating", "Edge and lipping damage"],["Adjust/realign", "Replace intumescent seal", "Tighten fixings", "Refix existing seal", "Lubricate mechanism", "Minor repair", "Fit intumescent seals", "Repair edge and lipping"]],
  ["smoke","Smoke Seals",["Smoke seal missing","Brush or fin flattened","Smoke seal torn","Edge and lipping damage"],["Replace smoke seals","Fit smoke seals","Repair edge and lipping"]],
- ["closer","Self-Closing Device",["Door not latching","Door not closing fully","Closer leaking or damaged","No closer fitted","Door wedged open","Edge and lipping damage"],["Adjust the closer","Replace the closer","Fit a closer","Remove the wedge","Repair edge and lipping"]],
- ["signage","Signage",["Signage missing","Wrong sign","Sign on one face only","Edge and lipping damage"],["Fit Fire Door Keep Shut signs","Repair edge and lipping"]]];
+ ["closer","Self-Closing Device",["Closer not observed at inspection", "Door not closing fully", "Door not latching", "Closing too fast/slow", "Closer leaking oil", "Closer/arm damaged", "Fixings loose", "No closer fitted", "Door wedged open", "Edge and lipping damage"],["Adjust/realign", "Replace door closer", "Tighten fixings", "Adjust closer speed/force", "Lubricate mechanism", "Tighten closer fixings", "Minor repair", "Replace closer arm", "Fit a closer", "Remove the wedge", "Repair edge and lipping"]],
+ ["signage","Signage",["No fire door sign observed at inspection", "Fire door sign damaged/illegible", "Incorrect sign type for application", "Sign on one side only (should be both)", "Sign positioned incorrectly", "Edge and lipping damage"],["Adjust/realign", "Replace fire door sign", "Tighten fixings", "Add additional sign", "Lubricate mechanism", "Reposition sign", "Minor repair", "Fit Fire Door Keep Shut signs", "Repair edge and lipping"]]];
 const FEATCOMPS=[
  ["glazing","Glazing",["Glazing not marked","Beads loose or missing","Glazing cracked","Glazing seals missing","Edge and lipping damage"],["Replace the glazing","Refix the beads","Fit glazing seals","Repair edge and lipping"],"glazing"],
  ["holdopen","Hold-open Device",["Doesn't release on alarm","Not linked to fire alarm","Device damaged","Edge and lipping damage"],["Repair the hold-open device","Link to the fire alarm","Replace the device","Repair edge and lipping"],"holdopen"],
  ["vents","Air Transfer Grille",["Grille not fire-rated","Grille damaged","Grille blocked","Edge and lipping damage"],["Replace the grille","Clear the grille","Repair edge and lipping"],"grille"],
  ["smokethr","Dropdown Seal",["Seal not dropping","Seal damaged","Seal missing","Edge and lipping damage"],["Adjust the drop seal","Replace the drop seal","Repair edge and lipping"],"dropseal"],
  ["letter","Letter Plate",["Letter plate not fire-rated","No intumescent liner","Flap not closing","Edge and lipping damage"],["Replace the letter plate","Seal and plate over the opening","Repair edge and lipping"],"letter"],
- ["access","Access Control",["Doesn't release","Maglock or strike damaged","Not linked to fire alarm","Edge and lipping damage"],["Repair access control","Refer to access control contractor","Repair edge and lipping"],"access"]];
+ ["access","Access Control",["Access control device not functioning", "Access control device damaged", "Access control device loose", "Access control device incorrectly fitted", "Doesn't release", "Maglock or strike damaged", "Not linked to fire alarm", "Edge and lipping damage"],["Adjust/realign", "Replace access control device", "Adjust/repair device", "Tighten fixings", "Lubricate mechanism", "Minor repair", "Refer to access control contractor", "Repair edge and lipping"],"access"]];
 const SECTIONS=[{t:"Standard components",code:"A",items:COMPONENTS.map(c=>[c[0],c[1],""])},{t:"Special features",code:"B",items:FEATCOMPS.map(c=>[c[0],c[1],""])}];
 const COMPMAP=Object.fromEntries([...COMPONENTS,...FEATCOMPS].map(c=>[c[0],{k:c[0],name:c[1],defs:c[2],rems:c[3],feat:c[4]||null}]));
 const ALLITEMS=SECTIONS.flatMap(s=>s.items.map(i=>({k:i[0],q:i[1],sec:s.t})));
@@ -816,7 +851,7 @@ const EVIDENCE=["Manufacturer label identified","Installer identified","Test evi
 const DIMS={height:[600,3500],width:[300,2400],width2:[150,2400],thick:[20,100],height2:[600,3500],thick2:[20,100]};
 // Door schedule (Venue template, columns B–Y): [key, label, quick picks, input kind, unit]
 const SCHED=[
- [["openH","Opening height",["2040","2100","2400"],"num","mm"],["openW","Opening width",["726","826","926","1300","1830"],"num","mm"]],
+ [["openH","Structural opening height",["2040","2100","2400"],"num","mm"],["openW","Structural opening width",["726","826","926","1300","1830"],"num","mm"]],
  [["acoustic","Acoustic rating",["N/A","Rw 29","Rw 35","Rw 40"]]],
  [["liningT","Lining thickness",["25","32","38"],"num","mm"],["liningD","Lining depth",["90","100","115","125","135"],"num","mm"]],
  [["construction","Door type",["Ply flush","Solid core flush","Panelled","Glazed","Steel","Other"]]],
@@ -826,8 +861,13 @@ const SCHED=[
  [["seals","Seals",["Smoke","Intumescent only","Intumescent and smoke","None"]]],
  [["lipping","Lipping",["N/A","Hardwood","Matching","Softwood"]]]];
 const SCHEDKEYS=SCHED.flat();
+/* more than one vision panel: one size box per panel (vpSize is panel 1, then vpSize2, vpSize3, vpSize4) */
+const vpCount=sc=>Math.min(4,Math.max(1,parseInt(String((sc||{}).vpNum??"").trim(),10)||1));
+const vpKeys=sc=>["vpSize",...[2,3,4].map(i=>"vpSize"+i)].slice(0,vpCount(sc));
+function vpSizeText(sc){sc=sc||{};const v=vpKeys(sc).map(k=>String(sc[k]??"").trim());if(v.length<2)return v[0]||"";
+  return v.every(x=>x&&x===v[0])?`${v.length} × ${v[0]}`:v.map((x,i)=>`P${i+1}: ${x||"?"}`).join(" / ")}
 const IRONMONGERY=["Pull handle","Lever handle","Push plate","Kick plate","Door closer","Sashlock","Deadlock","Latch","Flush bolt","Push bar","Floor spring / box","Lift-up lock","Digital lock","Hinges"];
-function schedText(sc){sc=sc||{};const t=[sc.openH&&sc.openW?`Opening ${sc.openH}×${sc.openW}`:"",sc.construction,sc.finish,sc.seals?`Seals: ${sc.seals}`:"",(sc.iron||[]).length?`${sc.iron.length} ironmongery`:""].filter(Boolean);return t.join(" · ")||"Recorded"}
+function schedText(sc){sc=sc||{};const t=[sc.openH&&sc.openW?`Structural opening ${sc.openH}×${sc.openW}`:"",sc.construction,sc.finish,sc.seals?`Seals: ${sc.seals}`:"",(sc.iron||[]).length?`${sc.iron.length} ironmongery`:""].filter(Boolean);return t.join(" · ")||"Recorded"}
 const SIZECHIPS=[["height","Height",["1981","2040"]],["width","Width",["626","726","762","826","838","926"]],["thick","Thick",["44","54"]]];
 const FLOORS=["Basement","Ground floor","First floor","Second floor","Third floor","Fourth floor","Fifth floor","Roof"];
 const AREAS=["Stair core","Corridor","Lobby","Lift lobby","North wing","East wing","South wing","West wing","Bathroom","Toilets","Kitchen","Office","Plant room","Riser","Store","Flat entrance"];
@@ -979,21 +1019,27 @@ function openDoor(d){pendingTag=null;
   setUi({screen:"door",doorId:d.id});if(!$("#view-register").hidden)location.hash="#survey";window.scrollTo({top:0});}
 
 /* home: the site and its doors */
-function renderHome(){renderSite();renderOutbox();renderTagBanner();
+function renderHome(){renderSite();renderOutbox();renderTagBanner();renderUpdStrip();
   const dr=state.started&&!state.ro&&state.doorId?findDoor(state.doorId):null;
   $("#home-draft").innerHTML=dr?`<button type="button" class="drow cont" id="hd-cont">${ic("doc")}<span class="tx"><b>Continue survey: ${esc(dr.ref)}</b><small>${esc(dr.loc||dr.site||"")} · step ${ui.step||1} of 4</small></span></button>`:"";
   const c=$("#hd-cont");if(c)c.onclick=()=>setUi({screen:"survey",doorId:dr.id});
   const name=$("#f-site").value.trim();$("#homeacts").hidden=!name;$("#home-more").hidden=!name;
   renderDoorList();}
 function siteDoorList(){const name=$("#f-site").value.trim(),st=currentSite();return name?allDoors().filter(d=>sameSite(d,name,st?.id)):[]}
-function renderDoorList(){const name=$("#f-site").value.trim(),list=siteDoorList(),q=$("#door-q").value.trim().toLowerCase();
+/* daily improvement 13 Dec: a survey saved on the phone with no signal yet counts as surveyed in the door list (it used to say "Not surveyed"),
+   and "Only these" shows just the doors still to survey */
+var dlTodo=false;
+function queuedDoorIds(){return new Set(lsGet("fds-outbox",[]).filter(it=>it&&it.kind!=="fix"&&it.doc&&it.doc.doorId).map(it=>it.doc.doorId))}
+function renderDoorList(){const name=$("#f-site").value.trim(),list=siteDoorList(),q=$("#door-q").value.trim().toLowerCase(),qd=queuedDoorIds(),todo=d=>!qd.has(d.id)&&!doorRows(d).length,u=list.filter(todo).length;
+  if(!u)dlTodo=false;
   $("#door-q").hidden=list.length<6&&!q;
-  const shown=list.filter(d=>!q||[d.ref,d.block,d.loc,d.group,d.qr].join(" ").toLowerCase().includes(q)).sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
+  const shown=list.filter(d=>(!dlTodo||todo(d))&&(!q||[d.ref,d.block,d.loc,d.group,d.qr].join(" ").toLowerCase().includes(q))).sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
   $("#door-list").innerHTML=!name?`<div class="empty" style="padding:24px">Choose or add a site to see its doors.</div>`:!list.length?`<div class="empty" style="padding:24px">No doors at ${esc(name)} yet.<br>Tap <b>+ Add door</b> to add the first one.</div>`:
-    `<div class="muted" style="font-size:13px">${list.length} door${list.length===1?"":"s"} at this site${(()=>{const u=list.filter(d=>!doorRows(d).length).length;return u?` · <b style="color:var(--fg)">${u} not surveyed yet</b>`:list.length>1?" · all surveyed":""})()}</div>`+shown.map(d=>{const last=doorRows(d)[0];
-      const pill=!last?`<span class="pill p-na">Not surveyed</span>`:last.outcome==="fail"?`<span class="pill p-fail">${last.defectCount} fault${last.defectCount===1?"":"s"}</span>`:`<span class="pill p-pass">Pass</span>`;
+    `<div class="dlhead"><span class="muted" style="font-size:13px">${list.length} door${list.length===1?"":"s"} at this site${u?` · <b style="color:var(--fg)">${u} not surveyed yet</b>`:list.length>1?" · all surveyed":""}</span>${u&&(u<list.length||dlTodo)?`<button type="button" class="btn sm" id="dl-todo" aria-pressed="${dlTodo}">${dlTodo?"Show all doors":"Only these"}</button>`:""}</div>`+shown.map(d=>{const last=doorRows(d)[0];
+      const pill=qd.has(d.id)?`<span class="pill p-warn">Waiting to send</span>`:!last?`<span class="pill p-na">Not surveyed</span>`:last.outcome==="fail"?`<span class="pill p-fail">${last.defectCount} fault${last.defectCount===1?"":"s"}</span>`:`<span class="pill p-pass">Pass</span>`;
       return `<button type="button" class="drow" data-door="${esc(d.id)}"><span class="ic">${ic("door")}</span><span class="tx"><b>${esc(d.ref)}${d.loc?` — ${esc(d.loc)}`:""}</b><small>${esc([d.block,rDisp(d.rating),cfgName(d.type),last?`last ${last.date}`:"",d.qr?`#${d.qr}`:"no QR yet"].filter(Boolean).join(" · "))}</small></span>${pill}</button>`}).join("");
-  $("#door-list").querySelectorAll("[data-door]").forEach(b=>b.onclick=()=>{const d=findDoor(b.dataset.door);if(d)openDoor(d)});}
+  $("#door-list").querySelectorAll("[data-door]").forEach(b=>b.onclick=()=>{const d=findDoor(b.dataset.door);if(d)openDoor(d)});
+  const dt=$("#dl-todo");if(dt)dt.onclick=()=>{dlTodo=!dlTodo;renderDoorList()};}
 function renderTagBanner(){const el=$("#tagbanner");if(!pendingTag){el.hidden=true;return}el.hidden=false;
   el.innerHTML=`<div><b>New QR tag ${esc(pendingTag)}</b><div class="muted" style="font-size:13px">This tag isn't on a door yet.${$("#f-site").value.trim()?"":" Choose the site first."}</div></div>
    <div class="actions" style="justify-content:flex-start"><button type="button" class="btn go sm" id="tb-add">Add a door with this tag</button><button type="button" class="btn sm" id="tb-link">Put it on an existing door</button><button type="button" class="btn sm" id="tb-x">Dismiss</button></div>`;
@@ -1023,7 +1069,7 @@ $("#f-qrscan").addEventListener("change",async e=>{const f=e.target.files[0];e.t
 /* door page: details, QR code, survey history */
 let delArmD=0,startArm=0;
 function renderDoorPage(){const el=$("#scr-door"),d=findDoor(ui.doorId);if(!d){ui.screen="home";lsSet("fds-ui",ui);renderScreen();return}
-  const hist=doorRows(d),last=hist[0],st=siteOf(d),here=!!state.started&&!state.ro&&state.doorId===d.id;
+  const hist=doorRows(d),last=hist[0],st=siteOf(d),here=!!state.started&&!state.ro&&state.doorId===d.id,qn=queuedDoorIds().has(d.id);
   const ph=(d.photos||[]).filter(p=>["faceA","faceB","faceC"].includes(p.shot));
   const kv=[["Block",d.block],["Location",d.loc],["Group",d.group],["Fire rating",rDisp(d.rating)],["Configuration",cfgName(d.type)],["Handing",handName(d.handing)],["Leaf size",dimText(k=>d[k]??"")],
     ["Materials",[d.material&&`${d.material} leaf`,d.frame&&`${d.frame} frame`,d.wall&&`${d.wall} wall`].filter(Boolean).join(", ")],["Special features",featureText(d.features,d.featDone)],["Evidence",d.evDone||(d.evidence||[]).length?evText(d.evidence,d.evother):""],
@@ -1038,9 +1084,10 @@ function renderDoorPage(){const el=$("#scr-door"),d=findDoor(ui.doorId);if(!d){u
      <div class="actions" style="justify-content:center"><button type="button" class="btn sm" id="dp-copy">Copy link</button><label class="btn sm" style="position:relative">Use a pre-printed tag<input type="file" accept="image/*" capture="environment" id="dp-linktag" style="position:absolute;width:1px;height:1px;opacity:0" aria-label="Photograph a pre-printed tag"></label></div>`
      :`<span class="muted" style="font-size:13px">This door has no QR code yet.</span><div class="actions" style="justify-content:center"><button type="button" class="btn go" id="dp-makeqr">Create QR code</button><label class="btn" style="position:relative">Use a pre-printed tag<input type="file" accept="image/*" capture="environment" id="dp-linktag" style="position:absolute;width:1px;height:1px;opacity:0" aria-label="Photograph a pre-printed tag"></label></div>`}</section>
    <section class="card"><div class="sec-head"><h3 style="display:flex;gap:8px;align-items:center"><span style="width:20px;height:20px;display:inline-block">${ic("hist")}</span>Survey History</h3><span class="pill ${hist.length?"p-scan":"p-na"}">${hist.length}</span></div>
+     ${qn?`<div class="notice">A survey of this door is saved on this phone, waiting to send. ${navigator.onLine?"Sending shortly.":"It sends by itself when you're back in signal."}</div>`:""}
      ${hist.length?`<div class="hlist">${hist.map(r=>`<button type="button" class="drow" data-hist="${esc(r.id)}"><span class="tx"><b>${esc(r.date)} · ${r.outcome==="fail"?`${r.defectCount} fault${r.defectCount===1?"":"s"}`:"Pass"}</b><small>${esc([r.surveyor,(STATUS[r.status]||STATUS.submitted)[0],r.correctionOf?"correction":""].filter(Boolean).join(" · "))}</small></span><span class="pill ${r.outcome==="fail"?"p-fail":"p-pass"}">${r.outcome==="fail"?"Fault":"Pass"}</span></button>`).join("")}</div>
        ${last&&(last.defects||[]).length?`<div><div class="eyebrow" style="margin-bottom:6px">Last survey's faults</div><div class="dlist">${defectsHtml(last,true)}</div></div>`:""}`
-     :`<div class="empty" style="padding:18px"><span style="width:34px;height:34px;display:inline-block;color:var(--muted)">${ic("chart")}</span><br><b style="color:var(--fg)">No surveys yet</b><br><small>Start your first survey for this door</small></div>`}</section>
+     :qn?"":`<div class="empty" style="padding:18px"><span style="width:34px;height:34px;display:inline-block;color:var(--muted)">${ic("chart")}</span><br><b style="color:var(--fg)">No surveys yet</b><br><small>Start your first survey for this door</small></div>`}</section>
    <div class="bnav"><div class="in"><button type="button" class="btn lg" id="dp-addnext" aria-label="Add another door at ${esc(d.site||"this site")}">+ Add door</button><button type="button" class="btn go lg" id="dp-start">${here?"Continue survey":"Start survey"}</button></div></div>`;
   if(d.qr){const q=$("#dp-qr");try{const div=document.createElement("div");q.prepend(div);qrInto(div,doorUrl(d),200)}catch{}}
   /* stay in this door's site: back and "+ Add door" both work inside the same site folder */
@@ -1058,7 +1105,7 @@ function renderDoorPage(){const el=$("#scr-door"),d=findDoor(ui.doorId);if(!d){u
   el.querySelectorAll("[data-hist]").forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id===b.dataset.hist);if(r)openReadOnly(r)});
   wireFixButtons(el);
   $("#dp-start").onclick=()=>startSurvey(d);}
-function qrInto(el,text,size){el.innerHTML="";if(!window.QRCode)throw new Error("QR library missing");new QRCode(el,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M})}
+function qrInto(el,text,size){el.innerHTML="";if(!window.QRCode){el.innerHTML=`<div style="color:#555;font-size:12px;line-height:1.35;text-align:center;padding:10px 4px">QR code appears once the phone has signal</div>`;throw new Error("QR library missing")}new QRCode(el,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M})}
 function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Link copied")).catch(()=>toast(t))}
 const labelItem=d=>({url:doorUrl(d),ref:d.ref,site:d.site,loc:d.loc,rating:rDisp(d.rating),code:d.qr});
 function rowLabel(r){const d=allDoors().find(x=>matchRow(x,r))||rowToDoor(r);let rec=ensureDoor(d);if(!rec.qr){rec={...rec,qr:genQr()};saveDoorRec(rec)}return labelItem(rec)}
@@ -1074,7 +1121,7 @@ $("#door-q").addEventListener("input",renderDoorList);
 function openSheet(title,html,foot){$("#sh-title").textContent=title;$("#sh-body").innerHTML=html;const f=$("#sh-foot");f.innerHTML="";
   (foot||[]).forEach(([lab,fn,cls])=>{const b=document.createElement("button");b.type="button";b.className="btn lg "+(cls||"go");b.style.flex="1";b.textContent=lab;b.onclick=()=>{if(fn()!==false)closeSheet()};f.appendChild(b)});
   $("#bsheet").hidden=false;}
-function closeSheet(){$("#bsheet").hidden=true;}
+function closeSheet(){$("#bsheet").hidden=true;try{UPD.open=false}catch{}}
 $("#sh-x").onclick=closeSheet;
 $("#bsheet").addEventListener("click",e=>{if(e.target.id==="bsheet")closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bsheet").hidden)closeSheet()});
@@ -1110,7 +1157,7 @@ function edSecs(ed){return[
   {k:"rating",label:"Fire Rating",ic:"fire",sheet:1,done:()=>!!ed.get("rating"),val:()=>rDisp(ed.get("rating"))},
   {k:"type",label:"Configuration",ic:"gear",sheet:1,done:()=>!!ed.get("type"),val:()=>cfgName(ed.get("type"))},
   {k:"handing",label:"Handing",ic:"swap",sheet:1,done:()=>!!ed.get("handing"),val:()=>handName(ed.get("handing"))},
-  {k:"dims",label:"Dimensions",ic:"ruler",done:()=>!!ed.get("height")&&!!ed.get("width")&&(!twoLeaf(ed.get("type"))||(!!ed.get("height2")&&!!ed.get("width2")))&&!dimErr(ed.get),val:()=>dimText(ed.get)},
+  {k:"dims",label:"Dimensions",ic:"ruler",done:()=>!!ed.get("height")&&!!ed.get("width")&&!!ed.get("thick")&&(!twoLeaf(ed.get("type"))||(!!ed.get("height2")&&!!ed.get("width2")&&!!ed.get("thick2")))&&!dimErr(ed.get),val:()=>dimText(ed.get)},
   {k:"materials",label:"Materials",ic:"layers",done:()=>!!(ed.get("material")&&ed.get("frame")&&ed.get("wall")),val:()=>[ed.get("material"),ed.get("frame"),ed.get("wall")].map(x=>x||"–").join(", ")},
   {k:"features",label:"Special Features",ic:"star",done:()=>ed.featDone(),val:()=>featureText(ed.feat(),true)},
   {k:"evidence",label:"Evidence",ic:"doc",done:()=>ed.evDone(),val:()=>evText(ed.ev(),ed.get("evother"))},
@@ -1126,9 +1173,8 @@ function renderEditor(host,ed){const S=edSecs(ed),last=ed.cur<0?S.length-1:Math.
     return `<div class="edsec" data-sec="${s.k}">${secBody(s,ed,done)}</div>`}).join("");
   wireEditor(host,ed,S);}
 function secBody(s,ed,done){const g=ed.get,closeBtn=ed.mode==="survey"&&done&&ed.open===s.k?`<button type="button" class="linkbtn" data-collapse>Done</button>`:"";
-  if(s.k==="dims"){const inp=(k,l)=>{const v=g(k),e=dimOne(k,v);return `<label>${l} (mm)<input type="number" inputmode="numeric" data-dim="${k}" value="${esc(v)}" class="${e?"bad":""}" aria-label="${l} in millimetres"><span class="err" data-derr="${k}">${esc(e)}</span></label>`};
-    return `<h3>Leaf Dimensions${closeBtn}</h3><p class="sub"><b>Measure the door only, not the frame.</b> Height: from the bottom of the door to the top of the door. Width: from one edge of the door to the other.</p>${twoLeaf(g("type"))?`<div class="eyebrow" style="margin-top:4px">Left leaf</div>`:""}<div class="dimrow">${inp("height","Height")}${inp("width","Width")}${inp("thick","Thickness")}</div>${twoLeaf(g("type"))?`<div class="eyebrow" style="margin-top:8px;display:flex;gap:10px;align-items:center">Right leaf <button type="button" class="linkbtn" data-dimcopy style="text-transform:none;letter-spacing:0">Same as left</button></div><div class="dimrow">${inp("height2","Height")}${inp("width2","Width")}${inp("thick2","Thickness")}</div>`:""}
-      <div class="chips">${SIZECHIPS.map(([k,l,vals])=>`<span class="lbl">${l}</span>${vals.map(v=>chip("data-sz",k+":"+v,v,String(g(k))===v)).join("")}`).join("")}</div>`}
+  if(s.k==="dims"){const szRow=sfx=>`<div class="dimrow szrow">${SIZECHIPS.map(([k,l,vals])=>`<div class="chips" role="group" aria-label="${l} sizes">${vals.map(v=>chip("data-sz",k+sfx+":"+v,v,String(g(k+sfx))===v)).join("")}</div>`).join("")}</div>`,inp=(k,l)=>{const v=g(k),e=dimOne(k,v);return `<label>${l} (mm)<input type="number" inputmode="numeric" data-dim="${k}" value="${esc(v)}" class="${e?"bad":""}" aria-label="${l} in millimetres"><span class="err" data-derr="${k}">${esc(e)}</span></label>`};
+    return `<h3>Leaf Dimensions${closeBtn}</h3><p class="sub"><b>Measure the door only, not the frame.</b> Height: from the bottom of the door to the top of the door. Width: from one edge of the door to the other.</p>${twoLeaf(g("type"))?`<div class="eyebrow" style="margin-top:4px">Left leaf</div>`:""}<div class="dimrow">${inp("height","Height")}${inp("width","Width")}${inp("thick","Thickness")}</div>${szRow("")}${twoLeaf(g("type"))?`<div class="eyebrow" style="margin-top:8px;display:flex;gap:10px;align-items:center">Right leaf <button type="button" class="linkbtn" data-dimcopy style="text-transform:none;letter-spacing:0">Same as left</button></div><div class="dimrow">${inp("height2","Height")}${inp("width2","Width")}${inp("thick2","Thickness")}</div>${szRow("2")}`:""}`}
   if(s.k==="materials")return `<h3>Materials${closeBtn}</h3>${[["material","Leaf Material"],["frame","Frame Material"],["wall","Wall Structure Type"]].map(([k,l])=>`<button type="button" class="ddl" data-mat="${k}"><span><small>${l}</small><span class="${g(k)?"":"ph"}">${esc(g(k)||"Select…")}</span></span><span class="chev">⌄</span></button>`).join("")}`;
   if(s.k==="features")return `<h3>Special Features${closeBtn}</h3><div class="cbgrid">${FEATURES.map(([k,l])=>`<label class="cb"><input type="checkbox" data-feat="${k}" ${ed.feat()[k]?"checked":""}><span>${esc(l)}</span></label>`).join("")}</div>`;
   if(s.k==="evidence"){const ev=ed.ev(),EVSHOT={"Manufacturer label identified":["label","Photo of the manufacturer's label"],"Other":["evidence","Photo of the other evidence"]},site=ed.site()?.name||(ed.mode==="add"?ed.d.site:state.site?.name)||"";
@@ -1138,7 +1184,11 @@ function secBody(s,ed,done){const g=ed.get,closeBtn=ed.mode==="survey"&&done&&ed
   if(s.k==="sched"){const sc=ed.sched(),gl=!!ed.feat().glazing,iron=sc.iron||[];
     const fld=([k,l,picks,kind,unit,need])=>need&&!ed.feat()[need]?"":`<div class="fld schf"><span>${esc(l)}</span><input type="${kind==="num"?"number":"text"}" ${kind==="num"?'inputmode="numeric"':""} data-sch="${k}" value="${esc(sc[k]??"")}" placeholder="${unit?unit:"Type or tap below"}" aria-label="${esc(l)}"><div class="chips">${picks.map(v=>chip("data-schc",k+"|"+v,v,String(sc[k]??"")===v)).join("")}</div></div>`;
     return `<h3>Door Schedule${closeBtn}</h3><p class="sub">For the client's door schedule. Tap a choice or type your own.</p>
-      ${SCHED.map(row=>{const h=row.map(fld).join("");return h?`<div class="schrow ${row.length>1?"two":""}">${h}</div>`:""}).join("")}
+      ${SCHED.map(row=>{const multi=gl&&vpCount(sc)>1;
+        const h=row.map(f=>f[0]==="vpSize"&&multi?fld([f[0],"Panel 1 size (w×h mm)",...f.slice(2)]):fld(f)).join("");if(!h)return"";
+        let extra="";if(multi&&row.some(f=>f[0]==="vpSize")){const pk=row.find(f=>f[0]==="vpSize")[2],p1=String(sc.vpSize??"").trim();
+          extra=vpKeys(sc).slice(1).map((k,j)=>`<div class="schrow">${fld([k,`Panel ${j+2} size (w×h mm)`,p1&&!pk.includes(p1)?[p1,...pk]:pk,"","","glazing"])}</div>`).join("")}
+        return `<div class="schrow ${row.length>1?"two":""}">${h}</div>${extra}`}).join("")}
       ${gl?"":`<div class="muted" style="font-size:12.5px">Vision panel details appear when Glazing is ticked in Special Features.</div>`}
       <label class="fld"><span>Comments (additional builder work)</span><textarea data-sch="comments" placeholder="e.g. 300x300 intumescent vent">${esc(sc.comments||"")}</textarea></label>`}
   if(s.k==="images"){const ph=ed.photos();return `<h3>Overall Door Images</h3><p class="sub">Photos of the entire door (max 3)</p><div class="imgs">${["faceA","faceB","faceC"].map((sh,n)=>{const p=ph.find(x=>x.shot===sh);
@@ -1194,7 +1244,7 @@ function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.n
   openSheet("Door",`<label class="f">Door ID<input type="text" id="sh-ref" value="${esc(ed.get("ref")||sugg)}" placeholder="e.g. D1"></label>
     ${!ed.get("ref")&&sugg?`<span class="muted" style="font-size:12.5px;margin-top:-4px">Suggested next ID. Change it if the door has its own number.</span>`:""}
     <label class="f">Location<input type="text" id="sh-loc" value="${esc(ed.get("loc"))}" placeholder="e.g. Top floor, east wing"></label>
-    <div class="chips"><span class="lbl">Floor</span>${FLOORS.map(f=>chip("data-sfl",f,f,false)).join("")}<span class="lbl">Area</span>${AREAS.map(a=>chip("data-sar",a,a,false)).join("")}</div>
+    <div class="chips"><span class="lbl">Floor</span>${FLOORS.map(f=>chip("data-sfl",f,f,false)).join("")}</div><div class="chips"><span class="lbl">Area</span>${AREAS.map(a=>chip("data-sar",a,a,false)).join("")}</div>
     <label class="f">Group <span class="muted" style="font-weight:400">(optional)</span><input type="text" id="sh-grp" value="${esc(ed.get("group"))}" placeholder="e.g. Corridor doors"></label>
     ${grps.length?`<div class="chips">${grps.map(g=>chip("data-sgr",g,g,false)).join("")}</div>`:""}`,
     [["Done",()=>{const ref=$("#sh-ref").value.trim();if(!ref){toast("Enter the door ID");$("#sh-ref").focus();return false}
@@ -1292,6 +1342,7 @@ function loadDoorFields(d){const m={ref:d.ref,loc:d.loc,group:d.group,block:d.bl
   state.plan=d.plan?{...d.plan}:null;state.sched=JSON.parse(JSON.stringify(d.sched||{acoustic:"N/A"}));state.schedDone=!!d.schedDone;state.doorId=d.id;state.site={name:d.site,id:d.siteId||null};}
 function startSurvey(d){
   if(state.started&&!state.ro&&state.doorId===d.id){setUi({screen:"survey",doorId:d.id});return}
+  if(updUnread().length){openUpdates(d.id);return}
   if(state.started&&!state.ro&&state.doorId&&state.doorId!==d.id&&Date.now()-startArm>4000){startArm=Date.now();const o=findDoor(state.doorId);toast(`You have an unfinished survey for ${o?.ref||"another door"}. Tap Start again to discard it`);return}
   {const t=today(),q=lsGet("fds-outbox",[]).filter(x=>x.doc&&!x.kind&&x.doc.doorId===d.id&&String(x.doc.date||"").slice(0,10)===t),
      done=doorRows(d).filter(r=>String(r.date||"").slice(0,10)===t);
@@ -1307,7 +1358,7 @@ function startSurvey(d){
 const STEPNAMES={1:"Door Information",2:"Gap Measurements",3:"Component Inspections",4:"Review & Submit"};
 function stepDone(){const comps=myComps();
   return{1:!!$("#f-ref").value.trim()&&hasDoorMedia()&&!dimErr(SED.get),2:gapsFilled(),3:comps.every(k=>state.checks[k]&&(state.checks[k]!=="fail"||((state.defs[k]||[]).length&&(state.rems[k]||[]).length))),4:!precheck().B.length}}
-function setStep(n){n=Math.max(1,Math.min(4,n));if(n>=3)autoGapComp();
+function setStep(n){n=Math.max(1,Math.min(4,n));if(n!==ui.step){clearTimeout(tt);$("#toast").hidden=true}if(n>=3)autoGapComp();
   if(n===3&&!state.openComp)state.openComp=myComps().find(k=>!state.checks[k])||null;
   ui.step=n;lsSet("fds-ui",ui);saveDraft();renderSurvey();window.scrollTo({top:0});}
 function renderSurvey(){renderSurvey0();applyAnchor()}
@@ -1340,8 +1391,8 @@ $("#sv-stop").onclick=()=>{if(Date.now()-stopArm>3500){stopArm=Date.now();toast(
   stopArm=0;const back=ui.doorId;resetForm();try{localStorage.removeItem("fds-draft")}catch{}toast("Survey abandoned");setUi({screen:back?"door":"home",doorId:back});};
 
 /* step 2: gap measurements */
-function stepper(pos,i,name){const v=gv(pos,i),k=edgeKey(pos),r=v==null?null:gapResult(k,v,$("#f-rating").value,gDrop());
-  return `<div class="stp ${v==null?"unset":r?"ok":"bad"}" data-pos="${pos}" data-i="${i}"><button type="button" data-d="-1" aria-label="${name} ${i+1}: less">−</button><button type="button" class="v" data-d="0" aria-label="${name} ${i+1}: ${v==null?"not measured, tap to set "+gStart(pos,i).toFixed(1):v+" mm"}">${v==null?"–":v.toFixed(1)}</button><button type="button" data-d="1" aria-label="${name} ${i+1}: more">+</button></div>`}
+function stepper(pos,i,name,nx){const v=gv(pos,i),k=edgeKey(pos),r=v==null?null:gapResult(k,v,$("#f-rating").value,gDrop());
+  return `<div class="stp ${v==null?"unset":r?"ok":"bad"}${nx?" nx":""}" data-pos="${pos}" data-i="${i}"><button type="button" data-d="-1" aria-label="${name} ${i+1}: less">−</button><button type="button" class="v" data-d="0" aria-label="${name} ${i+1}: ${v==null?"not measured, tap to set "+gStart(pos,i).toFixed(1):v+" mm"}">${v==null?"tap":v.toFixed(1)}</button><button type="button" data-d="1" aria-label="${name} ${i+1}: more">+</button></div>`}
 /* once every gap is measured: plain advice for gaps that can be put right by adjusting the door */
 function gapTip(p){if(p==="meeting"&&!isDouble())return"";const rating=$("#f-rating").value,drop=gDrop(),dbl=isDouble();
   const NM=dbl?{head:"Top gap",left:"Left side",right:"Right side",threshold:"Bottom gap",meeting:"Between the doors"}[p]:{head:"Head (top)",hinge:"Hinge side",lock:"Lock side",threshold:"Threshold (bottom)"}[edgeKey(p)];
@@ -1376,7 +1427,8 @@ function gapGuideDouble(cur){const XY={head:[[97,38],[150,38],[203,38]],left:[[4
    <text class="lbl" x="97" y="180">Left door</text><text class="lbl" x="203" y="180">Right door</text>${dots}</svg>
    <div class="gg-key"><span><i class="gp-k ok"></i>OK</span><span><i class="gp-k bad"></i>Outside guide</span><span><i class="gp-k unset"></i>Not measured</span><span>${n} of ${t} done</span></div>
    <div class="gg-hint" style="text-align:center">Close and latch both doors before measuring.</div></div>`}
-function renderGapsStep(body){const rating=$("#f-rating").value,dbl=isDouble(),cur=dbl?gNext():null,SB=(p,i,n)=>dbl?gTagged(p,i,n,cur):stepper(p,i,n),rh=$("#f-handing").value==="Right hand",thr=gapLimit("threshold",rating,gDrop()),iss=gapsFilled()?gapIssues():[];const[n,t]=gapCount();
+/* daily improvement 10 Dec: on single doors the next empty gap box is outlined, so the surveyor can see where to tap next (double doors already have the picture guide) */
+function renderGapsStep(body){const rating=$("#f-rating").value,dbl=isDouble(),cur=dbl?gNext():null,sNext=dbl?null:["head","left","right","threshold"].flatMap(p=>[0,1,2].map(i=>[p,i])).find(([p,i])=>gv(p,i)==null)||null,SB=(p,i,n)=>dbl?gTagged(p,i,n,cur):stepper(p,i,n,!!sNext&&sNext[0]===p&&sNext[1]===i),rh=$("#f-handing").value==="Right hand",thr=gapLimit("threshold",rating,gDrop()),iss=gapsFilled()?gapIssues():[];const[n,t]=gapCount();
   body.innerHTML=`<h3 style="font-size:20px">Gap Measurements</h3><p class="muted" style="margin:0;font-size:14px">Measure gaps around the door in millimetres. Tap a box to fill it (it starts at 3.0), then − or + in 0.5 steps. Colours are guides: you decide pass or fail.</p>
    ${dbl?gapGuideDouble(cur):""}
    <div class="gapgrid"><div class="gcap">${dbl?"Top gap":"Head"}</div><div class="grow3">${[0,1,2].map(i=>SB("head",i,"Head")).join("")}</div>${gapTip("head")}
@@ -1394,9 +1446,9 @@ function nextOpen(from){const comps=myComps(),i=comps.indexOf(from),need=k=>!sta
   return [...comps.slice(i+1),...comps.slice(0,Math.max(0,i))].find(need)||null}
 function compHtml(k){const c=COMPMAP[k],v=state.checks[k],open=state.openComp===k,defs=state.defs[k]||[],rems=state.rems[k]||[],sc=scanFor(k);
   return `<div class="comp ${v?"s-"+v:""} ${open?"open":""}" id="comp-${k}"><button type="button" class="hd" data-open="${k}" aria-expanded="${open}"><span class="st">${v?CHECKICO[v]:""}</span><span class="nm">${esc(c.name)}</span>${state.suggested[k]?`<span class="ai">${k==="gapsck"?"AUTO":"AI"}</span>`:""}${v?`<span class="pill ${CHECKPILL[v]}">${CHECKTXT[v]}</span>`:""}<span class="chev">${open?"⌃":"›"}</span></button>
-   ${open?`<div class="bd"><div class="seg4" role="group" aria-label="${esc(c.name)} result">${["pass","fail","na","nv"].map(x=>`<button type="button" data-set="${x}" data-k="${k}" class="${v===x?"on":""}" aria-pressed="${v===x}">${CHECKTXT[x]}</button>`).join("")}</div>
+   ${open?`<div class="bd"><div class="seg4" role="group" aria-label="${esc(c.name)} result">${["pass","fail","na","nv"].map(x=>`<button type="button" data-set="${x}" data-k="${k}" class="${v===x?"on":""}" aria-pressed="${v===x}">${CHECKTXT[x]}</button>`).join("")}</div>${updForComp(k)}
      ${sc&&sc.verdict!=="needs_test"?`<div class="ailine">AI: ${esc(({pass:"looks OK",fail:"possible fault",not_visible:"couldn't see it",na:"not fitted"})[sc.verdict]||sc.verdict)}${sc.evidence?` · ${esc(sc.evidence)}`:""}</div>`:""}
-     ${v==="fail"?`<div class="lblrow">Defects Found *<span class="n ${defs.length?"":"req"}">${defs.length} selected</span></div><button type="button" class="btn sm" data-defs="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${defs.length?`<div class="tags">${defs.map(x=>`<span class="def">⚠ ${esc(x)}</span>`).join("")}</div>`:""}
+     ${v==="fail"?`<div class="lblrow">Defects Found *<span class="n ${defs.length?"":"req"}">${defs.length} selected</span></div><button type="button" class="btn sm" data-defs="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${defs.length?`<div class="tags">${defs.map((x,i)=>`<span class="def">⚠ ${esc(x)}<button type="button" data-rmdef="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}
        <div class="lblrow">Remedial Actions *<span class="n ${rems.length?"":"req"}">${rems.length} selected</span></div><button type="button" class="btn sm" data-rems="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${rems.length?`<div class="tags">${rems.map((x,i)=>`<span>${esc(x)}<button type="button" data-rmrem="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}
        ${(()=>{const fp=state.photos.filter(p=>p.shot==="fault-"+k);return `<div class="lblrow">Photos of this fault<span class="n">${fp.length}</span></div><div class="fboxes">${fp.map(p=>`<div class="fbox has"><img alt="${esc(c.name)} fault photo" src="${esc(photoSrc(p))}">${state.ro?"":`<button type="button" class="rm" data-rmfp="${esc(p.id||"")}" data-k="${k}" aria-label="Remove this photo">✕</button>`}</div>`).join("")}${state.ro?"":`<label class="fbox add">${ic("cam")}<span>${fp.length?"Add another":"Add photo"}</span><input type="file" accept="image/*" capture="environment" data-fpin="${k}" aria-label="Take a photo of the ${esc(c.name.toLowerCase())} fault"></label>`}</div>`})()}`:""}
      <label class="f" style="font-weight:600">Notes <span class="muted" style="font-weight:400">(optional)</span><textarea data-cnote="${k}" placeholder="Add any additional notes" style="min-height:56px">${esc(state.notes[k]||"")}</textarea></label>
@@ -1438,6 +1490,8 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
       refresh()});return}
   if(t.dataset.fphoto){if(!state.ro)$("#f-photo").click();return}
   if(t.dataset.rmfp!=null){if(state.ro)return;const k=t.dataset.k,id=t.dataset.rmfp;const i=state.photos.findIndex(p=>p.shot==="fault-"+k&&String(p.id||"")===id);if(i>=0)state.photos.splice(i,1);saveDraft();renderSurvey();return}
+  // daily improvement 10 Dec: a picked defect can be removed with its ✕, the same as a remedial action
+  if(t.dataset.rmdef){if(state.ro)return;const k=t.dataset.rmdef;state.defs[k]=(state.defs[k]||[]).filter((_,i)=>i!==Number(t.dataset.i));if(k==="gapsck")state.gapTouched=true;refresh();return}
   if(t.dataset.rmrem){const k=t.dataset.rmrem;state.rems[k]=(state.rems[k]||[]).filter((_,i)=>i!==Number(t.dataset.i));refresh();return}
   if(t.dataset.next){const nx=nextOpen(t.dataset.next);if(nx)openCompAndScroll(nx);
     // daily improvement 5 Dec: only say "all inspected" when it's true (the open one may still be blank, or a Fault still needs its defects / remedial)
@@ -1487,6 +1541,7 @@ function precheck(){const B=[],W=[],comps=myComps(),rating=$("#f-rating").value;
    if(miss.length)B.push([`Leaf size missing: ${miss.join(", ")}`,1,"dims"]);}
   {const miss=[["material","leaf"],["frame","frame"],["wall","wall"]].filter(([k])=>!$("#f-"+k).value).map(x=>x[1]);if(miss.length)B.push([`Choose the ${miss.join(", ")} material`,1,"materials"]);}
   {const sc=state.sched||{},gl=!!(state.features||{}).glazing,miss=SCHEDKEYS.filter(([k,,, , ,need])=>(!need||(need==="glazing"&&gl))&&k!=="acoustic"&&!String(sc[k]??"").trim()).map(x=>x[1].toLowerCase());
+   if(gl)vpKeys(sc).slice(1).forEach((k,j)=>{if(!String(sc[k]??"").trim())miss.push(`panel ${j+2} size`)});
    if(miss.length)B.push([`Door Schedule not filled in: ${miss.join(", ")}`,1,"sched"]);}
   {const tw=thinWarn();if(tw)W.push([tw,1,"dims"]);}
   if(!(state.evidence||[]).length)W.push(["No evidence recorded. BS 8214:2026 expects findings checked against the door's evidence",1,"evidence"]);
@@ -1955,7 +2010,7 @@ async function submitSurvey(){if(state.ro)return;
     defects:ev.fails,defectCount:ev.fails.length,outcome:ev.fails.length?"fail":"pass",
     action:$("#f-action").value,priority:$("#f-priority").value,freq:Number($("#f-freq").value),nextDue:addMonths(date,$("#f-freq").value),
     remedial:[autoRem,extra].filter(Boolean).join("\n\n"),surveyorNotes:extra,generalNotes:(state.genNotes||"").trim(),defectsFound:defs,remedialActions:rems,componentNotes:{...state.notes},
-    status:"submitted",updatedAt:new Date().toISOString(),
+    status:"submitted",updatedAt:new Date().toISOString(),updatesRead:updReadIds(),
     scan:state.scan||null,scanFlags:state.scan?Object.values(state.scan.items).filter(x=>x.verdict==="fail").length+(state.scan.issues||[]).filter(x=>x.severity==="high").length:null,
     overrides,checkerWarnings:W.map(x=>x[0]),videoInfo:state.videoInfo||null,geo:state.geo||null,
     siteId,group:$("#f-group").value.trim(),block:$("#f-block").value.trim(),handing:$("#f-handing").value,
@@ -2064,8 +2119,11 @@ async function reportStatus(force){const R=window.JennerRepo;if(!R?.putStatus||!
   const sig=JSON.stringify(body);if(!force&&sig===statusSig&&Date.now()-statusAt<6*3600000)return;
   statusBusy=true;try{await R.putStatus(DEVICE,{...body,at:new Date().toISOString()});statusSig=sig;statusAt=Date.now()}catch{}finally{statusBusy=false}}
 setTimeout(()=>reportStatus(true),12000);
+var lastObxN=null;
 function renderOutbox(){
   const q=lsGet("fds-outbox",[]),rc=lsGet("fds-recheck",[]),el=$("#outbox");
+  /* daily improvement 13 Dec: when a waiting survey has gone, redraw the door list / door page so "Waiting to send" clears */
+  if(q.length!==lastObxN){const was=lastObxN;lastObxN=q.length;if(was!=null&&q.length<was)setTimeout(softRender,0)}
   const on=navigator.onLine,pend=q.length+doors.filter(x=>x.pending).length+sites.filter(x=>x.pending).length;
   const ns=$("#netstat");
   ns.className="pill "+(!on?"p-warn":pend?"p-scan":"p-pass");
@@ -2195,7 +2253,7 @@ function dsRow(door,last){
   const yn=(k,missing)=>{const v=ch[k];if(v==="pass")return"Y";if(v==="fail")return(defs[k]||[]).some(x=>missing.test(x))?"N":"Y";if(v==="na")return"N/A";return""};
   const glaz=!!f.glazing,iron=[...(sc.iron||[]).map((x,i)=>i?x.toLowerCase():x),s(sc.ironOther)].filter(Boolean).join(", ");
   return[s(door.ref),num(sc.openH),num(sc.openW),s(door.rating),s(sc.acoustic),s(door.frame),mm(sc.liningT),mm(sc.liningD),s(sc.construction),mm(door.thick),s(sc.finish),
-    glaz?s(sc.vpSpec):"",glaz?s(sc.vpSize):featKnown?"N/A":"",glaz?num(sc.vpNum):"",s(sc.seals),s(sc.lipping),
+    glaz?s(sc.vpSpec):"",glaz?s(vpSizeText(sc)):featKnown?"N/A":"",glaz?num(sc.vpNum):"",s(sc.seals),s(sc.lipping),
     yn("signage",/missing/i),f.access?"Y":featKnown?"N/A":"",yn("stopping",/missing|gap between/i),
     s(sc.archType),mmx(sc.archSize),s(sc.stopType),mmx(sc.stopSize),iron,s(sc.comments)]}
 function dsSheets(){
@@ -2465,7 +2523,7 @@ $("#btn-labels").onclick=async()=>{const list=filtered();if(!list.length){toast(
 const RPT_COLS=[["gapsck","Gaps"],["leaf","Leaf"],["frame","Frame"],["intu","Intumescent"],["smoke","Smoke seals"],["hinges","Hinges"],["closer","Closer"],["latch","Lock / latch"],["nonessential","Handles"],["signage","Signage"],["glazing","Glazing"],["stopping","Linear gap seal"],["smokethr","Drop seal"],["vents","Air grille"],["holdopen","Hold-open"],["letter","Letter plate"],["access","Access control"],["wall","Wall construction"]];
 const RPT_ST={pass:["C","Compliant",[30,122,75]],fail:["N","Non-compliant",[179,38,30]],nv:["NV","Not visible",[196,104,10]],na:["N/A","N/A",[110,116,112]]};
 // What each common defect means, in plain words, for the client reading the report
-const DEFDESC={"Gaps too large":"The gap between leaf and frame is larger than the guide for this door. Fire and smoke can pass through before the seals react.",
+const DEFDESC={"Frame damage (cracks, splits, holes, rot)":"The frame is cracked, split, holed or rotten, so it may not hold the door or resist fire as tested.","Frame joints failed/loose":"The frame joints have opened or come loose, which can leave gaps and let the frame move.","Frame loose in opening":"The frame moves in the wall opening. Fire and smoke can pass around it and the door may not close properly.","Fire stopping gaps visible":"There are visible gaps around the frame that are not fire-stopped.","Architrave damaged or not observed":"The architrave is damaged or missing, so the frame-to-wall joint can't be seen or may be exposed.","Surface damage (dents, holes, delamination)":"The leaf face is dented, holed or delaminating, which can weaken its fire resistance.","Edge/lipping damage":"The edge of the leaf or its lipping is damaged. This can widen gaps and weaken the leaf edge in a fire.","Bowed, twisted or warped":"The leaf is out of shape, so gaps are uneven and the seals may not meet the frame.","Water/moisture damage":"The leaf shows water or moisture damage, which can swell, soften or delaminate it.","Door not closing into frame correctly":"The leaf doesn't close fully into its frame, leaving gaps or stopping it latching.","Insufficient hinges (less than 3)":"The leaf has fewer than three hinges, which fire doors normally need to stay in place in a fire.","Hinge(s) worn/damaged/corroded":"One or more hinges are worn, damaged or corroded.","Door dropped (hinge wear)":"Worn hinges have let the leaf drop, so it binds or the gaps are uneven.","Hinge screws loose or not observed":"Hinge screws are loose or missing.","Screw holes damaged":"The screw holes are stripped or split, so the hinge can't be fixed securely.","Intumescent pads not observed at inspection":"No intumescent pads could be seen behind the hinges where the rating needs them.","Hinges binding/stiff":"The hinges are stiff or binding, which can stop the door closing on its own.","Latch not engaging":"The latch doesn't engage in the keep, so the door won't stay shut.","Lock mechanism failed":"The lock mechanism doesn't work.","Intumescent protection not observed at inspection":"No intumescent protection could be seen around the lock or latch where the rating needs it.","Intumescent seals painted over":"The intumescent seal has been painted over, which can stop it expanding as intended in a fire.","Intumescent seals damaged/deteriorated":"The intumescent seal is damaged or has deteriorated.","Intumescent seals falling from groove":"The intumescent seal is coming out of its groove.","Intumescent seals not observed at inspection":"No intumescent seal could be seen where one is needed.","Closing too fast/slow":"The closer shuts the door too fast or too slowly and needs adjusting.","Closer leaking oil":"The closer is leaking oil and is likely to fail.","Closer/arm damaged":"The closer or its arm is damaged.","Sign on one side only (should be both)":"The fire door sign is only on one face; it should be on both where required.","Access control device not functioning":"The access control device doesn't work as it should.","Gaps too large":"The gap between leaf and frame is larger than the guide for this door. Fire and smoke can pass through before the seals react.",
  "Gaps too small":"The gap is tighter than the guide. The leaf may bind in the frame and fail to close fully on its own.",
  "Uneven gaps":"The gaps vary around the leaf, so the door is not hanging square in its frame.",
  "Threshold gap too large":"The gap under the door is larger than the guide. Smoke can pass underneath; a threshold or drop-down seal may be needed.",
@@ -2718,8 +2776,8 @@ function bomFor(d){const rs=remState(d);if(rs==="none"||rs==="closed")return[];c
   const out=[];for(const x of d.defects||[]){if(x.status==="fixed")continue;const k=x.k||"";
     if(k.startsWith("gap-")){out.push({item:"Gap adjustment: rehang, pack or adjust leaf (labour)",qty:1});continue}
     if(/lipping/i.test(x.note||"")){out.push({item:"Edge / lipping repair: hardwood lipping (labour and materials)",qty:1});if(!(x.note||"").replace(/Edge and lipping damage/gi,"").replace(/[;,\s]/g,""))continue}
-    if(k==="hinges"&&/pad/i.test(x.note||"")){out.push({item:"Intumescent hinge pads (set of 3)",qty:leaves});if(!/screw|fewer|worn|loose|marked|rated/i.test(x.note||""))continue}
-    if(k==="hinges"&&/screw/i.test(x.note||"")&&!/fewer|worn|loose|marked/i.test(x.note||"")){out.push({item:"Steel woodscrews 4 × 38 mm (pack)",qty:1});continue}
+    if(k==="hinges"&&/pad/i.test(x.note||"")){out.push({item:"Intumescent hinge pads (set of 3)",qty:leaves});if(!/screw|fewer|insufficient|worn|corroded|dropped|binding|loose|marked|rated/i.test(x.note||""))continue}
+    if(k==="hinges"&&/screw/i.test(x.note||"")&&!/fewer|insufficient|worn|corroded|dropped|binding|marked/i.test(x.note||"")){out.push({item:"Steel woodscrews 4 × 38 mm (pack)",qty:1});continue}
     if(!BOM[k])continue;out.push({item:BOM[k],qty:["intu","smoke"].includes(k)?(leaves===2?5:3):["closer","smokethr","latch"].includes(k)?leaves:k==="stopping"?2:1})}
   return out;}
 function bomTotals(list){const m=new Map();for(const d of uniqueDoors(list))for(const b of bomFor(d)){const e=m.get(b.item)||{item:b.item,qty:0,doors:[]};e.qty+=b.qty;if(!e.doors.includes(d.doorRef))e.doors.push(d.doorRef);m.set(b.item,e)}return[...m.values()].sort((a,b)=>b.qty-a.qty)}
@@ -2770,10 +2828,10 @@ if(DROP)setTimeout(loadDrop,4000);
 function applyRegHash(){const h=location.hash.slice(1);if(!h.startsWith("r-")||!rowsLoaded)return;
   const d=latestFor("d-"+h.slice(2))[0];if(d&&selected!==d.id){selected=d.id;renderRegister();setTimeout(()=>$("#detail").scrollIntoView({behavior:"smooth"}),200)}}
 /* ---------- routing ---------- */
-function route(){const v=(location.hash==="#register"||location.hash.startsWith("#r-"))?"register":"survey";applyDoorHash();applyRegHash();
-  $("#view-survey").hidden=v!=="survey";$("#view-register").hidden=v!=="register";
-  $("#tab-survey").removeAttribute("aria-current");$("#tab-register").removeAttribute("aria-current");
-  $("#tab-"+v).setAttribute("aria-current","page");if(v==="survey")renderScreen();}
+function route(){if(location.hash==="#updates"){history.replaceState(null,"",location.pathname+location.search+(route.prev||"#survey"));setTimeout(()=>openUpdates(),0)}else route.prev=location.hash||"#survey";const v=(location.hash==="#register"||location.hash.startsWith("#r-"))?"register":"survey";applyDoorHash();applyRegHash();
+  $("#view-survey").hidden=v!=="survey";$("#view-register").hidden=v!=="register";$("#view-updates").hidden=true;
+  ["survey","register","updates"].forEach(t=>$("#tab-"+t).removeAttribute("aria-current"));
+  $("#tab-"+v).setAttribute("aria-current","page");if(v==="survey")renderScreen();else if(v==="updates")renderUpdates();}
 window.addEventListener("hashchange",route);
 
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3800)}
@@ -2901,6 +2959,59 @@ function blankTagsPdf(n){
   return pdf;}
 $("#btn-blanktags").onclick=async()=>{try{await savePdf(blankTagsPdf(21),`Blank QR tags - ${today()}.pdf`,{upload:false})}catch(ex){toast("Couldn't make the tags: "+(ex?.message||ex))}};
 
+/* ---------- fire door updates: legislation, standards, BM TRADA and manufacturer notices ----------
+   A register kept in the data store ("law" items + "lawmeta/status"), checked every week by a
+   scheduled Claude task, like the RAMS Builder legislation register. New items must be read
+   once on each phone before its next survey; matching items show on the component check. */
+const UPD={items:lsGet("fds-upd-items",[]),meta:lsGet("fds-upd-meta",null),q:"",cat:"",after:null};
+const UPD_GONE=s=>/^(Withdrawn|Superseded|Revoked)$/.test(s||"");
+const UPD_CHIP={"In force":"ok","Published":"ok","Amended":"amb","Manufacturer notice":"amb","Coming into force":"blue","Consultation":"grey","Proposed":"grey","Withdrawn":"red","Superseded":"red","Revoked":"red"};
+const UPD_CATS=["Legislation","Standards","Certification (BM TRADA)","Manufacturer notices","Guidance"];
+const updKey=x=>x.id+"@"+(x.changed||"");
+const updRead=()=>new Set(lsGet("fds-upd-read",[]));
+function updUnread(){const r=updRead();return UPD.items.filter(x=>x&&x.t&&x.alert!==false&&!UPD_GONE(x.status)&&!r.has(updKey(x))).sort((a,b)=>String(b.changed||"").localeCompare(String(a.changed||"")))}
+function updReadIds(){const r=updRead();return UPD.items.filter(x=>x&&x.alert!==false&&r.has(updKey(x))).map(x=>x.id)}
+function updMarkRead(list){const r=updRead();list.forEach(x=>r.add(updKey(x)));lsSet("fds-upd-read",[...r].slice(-400));updBadge()}
+const uDate=iso=>{const d=iso?new Date(String(iso).slice(0,10)+"T12:00:00"):null;return d&&!isNaN(d)?d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):""};
+const uChip=s=>`<span class="uchip ${UPD_CHIP[s]||"grey"}">${esc(s||"—")}</span>`;
+const uSrc=x=>/^https:\/\//.test(x.src||"")?`<a class="usrc" href="${esc(x.src)}" target="_blank" rel="noopener">Source: ${esc(x.srcName||x.src.replace(/^https:\/\/(www\.)?/,"").split("/")[0])} ↗</a>`:"";
+function updBadge(){const n=updUnread().length,b=$("#upd-badge");if(b){b.hidden=!n;b.textContent=n}}
+function updCard(x,isNew){const fut=x.effective&&String(x.effective)>today();
+  return `<article class="updcard ${isNew?"new":""}"><div class="updmeta">${uChip(x.status)}<span class="uchip cat">${esc(x.cat||"Guidance")}</span>${x.effective?`<span>${fut?"From":"Effective"} ${esc(uDate(x.effective))}</span>`:""}${isNew?`<span class="uchip amb">New to you</span>`:""}</div>
+    <h4>${esc(x.t)}</h4><p>${esc(x.change||x.summary||"")}</p>
+    ${x.note?`<div class="unote"><b>What it means on site</b>${esc(x.note)}</div>`:""}
+    ${(x.comps||[]).length?`<div class="updmeta">Shows on: ${x.comps.map(k=>esc(COMPMAP[k]?.name||k)).join(", ")}</div>`:""}
+    ${uSrc(x)}</article>`}
+function updForComp(k){const list=UPD.items.filter(x=>x&&x.t&&!UPD_GONE(x.status)&&(x.comps||[]).includes(k)&&x.note);
+  if(!list.length)return"";
+  return list.slice(0,3).map(x=>`<div class="ucomp"><b>⚠ Update: ${esc(x.short||x.t)}</b><span>${esc(x.note)}</span>${x.changed?`<small>${esc(x.cat||"")} · ${esc(uDate(x.changed))}</small>`:""}</div>`).join("")}
+function renderUpdStrip(){const el=$("#updstrip");if(!el)return;
+  if(!UPD.items.length){el.hidden=true;return}
+  const n=updUnread().length,ck=UPD.meta?.checked;el.hidden=false;el.classList.toggle("warn",!!n);
+  el.innerHTML=`<span class="dot">${n?"!":"✓"}</span><div class="tx"><b>${n?`${n} new fire door update${n===1?"":"s"} to read before your next survey`:"Fire door legislation: you're up to date"}</b><small>Legislation, BS 8214, BM TRADA and manufacturers${ck?` · checked ${esc(uDate(ck))}`:""} · checked every Monday</small></div><button type="button" class="btn sm ${n?"primary":""}" id="upd-open">${n?"Read updates":"See the list"}</button>`;
+  $("#upd-open").onclick=()=>openUpdates()}
+function openUpdates(afterId){UPD.after=afterId||null;UPD.open=true;renderUpdates()}
+function renderUpdates(){
+  const ck=UPD.meta?.checked,nx=UPD.meta?.next,unread=updUnread(),uk=new Set(unread.map(x=>x.id)),after=UPD.after?findDoor(UPD.after):null;
+  const live=UPD.items.filter(x=>x&&x.t&&!UPD_GONE(x.status));
+  const cats=[...new Set([...UPD_CATS,...live.map(x=>x.cat||"Guidance")])].filter(c=>live.some(x=>(x.cat||"Guidance")===c));
+  const html=`<p class="muted" style="margin:6px 0 0;font-size:13px">${ck?`Last checked ${esc(uDate(ck))}`:"Not checked yet"}${nx?` · next check ${esc(uDate(nx))}`:""} · checked every Monday</p>`+
+    (unread.length?`<section class="card updgate"><h3>${unread.length} new update${unread.length===1?"":"s"}${after?` to read before surveying ${esc(after.ref)}`:""}</h3><div class="updgrid">${unread.map(x=>updCard(x,true)).join("")}</div></section>`:"")+
+    (!live.length?`<p class="muted">${db?"Loading the list…":"The list appears once the phone is connected."}</p>`:
+    `<h3 class="updh">Legislation we work to <small>${live.length} items</small></h3>`+
+    cats.map(c=>`<div class="eyebrow" style="margin-top:6px">${esc(c)}</div><ul class="ulist">${live.filter(x=>(x.cat||"Guidance")===c).sort((a,b)=>a.t.localeCompare(b.t)).map(x=>`<li><div><b>${esc(x.t)}</b><small>${esc(x.note||x.summary||x.change||"")}</small></div><div class="r">${uChip(x.status)}${x.effective&&String(x.effective)>today()?`<small>From ${esc(uDate(x.effective))}</small>`:""}${/^https:\/\//.test(x.src||"")?`<a href="${esc(x.src)}" target="_blank" rel="noopener" aria-label="Source for ${esc(x.t)}">↗</a>`:""}</div></li>`).join("")}</ul>`).join(""));
+  const go=()=>{const d=after;UPD.after=null;UPD.open=false;if(d)setTimeout(()=>startSurvey(d),0)};
+  const foot=unread.length?[[after?`I've read ${unread.length===1?"it":"these"} – start the survey`:`I've read ${unread.length===1?"it":"these"}`,()=>{updMarkRead(unread);renderUpdStrip();if(!after)toast("Thanks – marked as read");go()}]]
+    :[[after?`Start the survey for ${after.ref}`:"Close",()=>{go()}]];
+  openSheet("Fire door legislation",html,foot);}
+function updRefresh(){updBadge();if(UPD.open&&!$("#bsheet").hidden)renderUpdates();else UPD.open=false;
+  if(updUnread().length&&!UPD.shown&&$("#bsheet").hidden&&ui.screen==="home"&&!$("#view-survey").hidden){UPD.shown=true;openUpdates()}
+  if(ui.screen==="home"&&!$("#view-survey").hidden)renderUpdStrip();else if(ui.screen==="survey"&&ui.step===3&&!typing())renderSurvey()}
+function watchUpdates(){try{
+  db.collection("law").onSnapshot(snap=>{UPD.items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.t);lsSet("fds-upd-items",UPD.items);updRefresh()},()=>{});
+  db.collection("lawmeta").onSnapshot(snap=>{const s=snap.docs.find(d=>d.id==="status");UPD.meta=s?s.data():null;lsSet("fds-upd-meta",UPD.meta);updRefresh()},()=>{});
+}catch{}}
+
 /* ---------- boot ---------- */
 Object.assign(ui,lsGet("fds-ui",{}));doors=lsGet("fds-doors",[]);
 $("#ic-qr").innerHTML=ic("qr");$("#ic-qr").style.cssText="width:22px;height:22px;display:inline-flex";
@@ -2910,7 +3021,7 @@ if(!loadDraft())resetForm();
 state.ro=false;
 if(ui.screen==="add"){const a=lsGet("fds-add",null);if(a?.d)E=addEd(a.d,a.cur,a.edit,a.skipped);else ui.screen="home"}
 if(ui.screen==="survey"&&!state.started&&!editingId)ui.screen=ui.doorId?"door":"home";
-renderScanSummary();renderPhotos();route();renderRegister();renderOutbox();
+renderScanSummary();renderPhotos();route();renderRegister();renderOutbox();updBadge();
 camRecover();
 hydrateLocal(state.photos).then(()=>{renderPhotos();if(ui.screen==="survey"&&!typing())renderSurvey()});
 hydrateLocal(sites.flatMap(x=>x.plans||[])).then(()=>{renderSite();softRender()});
@@ -2929,7 +3040,7 @@ hydrateLocal(doors.flatMap(d=>d.photos||[])).then(softRender);
   else{canScanImages=false;}
   if(!db)return;
   clearTimeout(timer);$("#conn").hidden=true;
-  renderOutbox();loadNotifySettings().then(processOutbox);watchSites();flushSites();watchDoors();flushDoors();
+  renderOutbox();loadNotifySettings().then(processOutbox);watchUpdates();watchSites();flushSites();watchDoors();flushDoors();
   db.collection("surveys").orderBy("date","desc").limit(1000).onSnapshot(snap=>{
     rows=snap.docs.map(s=>({id:s.id,...s.data()}));
     $("#live").className="live on";$("#live").innerHTML=`<i></i><span>Live · updated ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span>`;
