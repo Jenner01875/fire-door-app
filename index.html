@@ -77,12 +77,15 @@ section.card{background:var(--surface);border:1px solid var(--line);border-radiu
 label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;min-width:0}
 input[type=text],input[type=date],input[type=number],select,textarea{font:inherit;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:9px 10px;width:100%;min-width:0}
 textarea{min-height:70px;resize:vertical}
+/* daily improvement 18 Dec: the Review notes box is tall enough to show its whole hint at 375px */
+#f-remedial{min-height:96px}
 .check{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding-block:12px;border-top:1px solid var(--line)}
 .check:first-of-type{border-top:0}
 .check .q{font-size:14.5px;min-width:0}
 .check .q small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .check.flash{animation:flash 1.4s ease}
 .stp.flash{animation:flash 1.4s ease;border-color:var(--warn)}
+.fbox.flash{animation:flash 1.4s ease}
 @keyframes flash{0%,60%{background:var(--warn-bg)}100%{background:transparent}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--surface);color:var(--muted);padding:8px 12px;cursor:pointer;min-width:52px}
@@ -192,6 +195,25 @@ details#closeups summary{cursor:pointer;font-weight:600;font-size:13.5px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .stat b{display:block;font-family:var(--f-display);font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
 .stat.f b{color:var(--fail)} .stat.p b{color:var(--pass)} .stat.w b{color:var(--warn)}
+button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;margin:0;-webkit-tap-highlight-color:transparent}
+button.stat.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+/* doors surveyed per day / week / month / year (29 Dec) */
+#pace{margin:0 0 18px}
+.pace-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;margin-bottom:8px}
+.pace-h small{color:var(--muted);font-size:12px}
+.pace-h .eyebrow{white-space:nowrap}
+.pace-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:10px}
+.pace-tiles .stat small{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.25}
+.pace-list{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:2px 14px}
+.pace-row{display:grid;grid-template-columns:8em minmax(0,1fr) 2.6em;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.pace-row:first-child{border-top:0}
+.pace-row>span{font-size:13.5px;white-space:nowrap}
+.pace-row .bar{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden}
+.pace-row .bar i{display:block;height:100%;background:var(--accent);border-radius:5px;min-width:0}
+.pace-row b{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+.pace-row small{grid-column:2/4;color:var(--muted);font-size:12px;line-height:1.3;margin-top:3px}
+.pace-row.we>span,.pace-row.zero b{color:var(--muted)}
+.pace-row.miss b{color:var(--fail)}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .filters input,.filters select{width:auto;flex:1 1 180px;max-width:320px}
 .sheet-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
@@ -205,6 +227,7 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-nu
 .sheet tbody tr.sel td:not(.rn){background:var(--warn-bg)}
 .sheet td.mono{font-family:var(--f-mono);font-size:12.5px}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty a{display:inline-block;padding:12px 10px;margin-top:2px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 @media (min-width:1100px){.layout.has-detail{grid-template-columns:minmax(0,1fr) 420px}}
 aside.detail{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px;align-self:start;min-width:0}
@@ -234,7 +257,7 @@ aside.detail{background:var(--surface);border:1px solid var(--line);border-radiu
  .brand{font-size:17px;gap:8px}
  .bar-inner{gap:6px 8px;padding-block:8px}
  nav.tabs{margin-left:0;flex-basis:100%}
- nav.tabs a{flex:1;text-align:center;padding:7px 8px;font-size:14px}
+ nav.tabs a{flex:1;text-align:center;padding:10px 8px;font-size:14px}
  #netstat{margin-left:auto}
  .steps{padding-block:0 8px}
  .steps button{padding:5px 2px}
@@ -271,8 +294,15 @@ details.outsum > .grid2{margin-top:12px}
  .stat{padding:8px 9px;border-radius:8px}
  .stat .eyebrow{font-size:10px;letter-spacing:.03em;line-height:1.25;display:block}
  .stat b{font-size:22px}
+ .pace-tiles{gap:6px}
+ .pace-tiles .stat small{font-size:10.5px}
+ .pace-list{padding:2px 10px}
+ .pace-row{grid-template-columns:6.9em minmax(0,1fr) 2.3em;column-gap:8px}
+ .pace-row>span{font-size:13px}
  .reg-head .actions{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;padding-bottom:4px;-webkit-overflow-scrolling:touch}
  .reg-head .actions > *{flex:none;white-space:nowrap}
+ /* daily improvement 15 Dec: fade the right edge while more tools are hidden off-screen, so it's clear the row scrolls */
+ .reg-head .actions.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent)}
 }
 .doorsvg svg{width:100%;height:auto;display:block}
 .gappick{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -417,6 +447,7 @@ details.outsum > .grid2{margin-top:12px}
 .stepdots{display:flex;gap:7px;flex:none}
 .stepdots button{width:32px;height:32px;border-radius:50%;border:0;background:var(--sunk);color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:grid;place-items:center;padding:0}
 .stepdots button.ok{background:var(--pass);color:#fff}
+.stepdots button{position:relative}.stepdots button::after{content:"";position:absolute;inset:-8px -2px}
 .stepdots button.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .stepbar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
 .stepbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
@@ -469,6 +500,8 @@ details.outsum > .grid2{margin-top:12px}
 .notice.ok{border-color:var(--pass);color:var(--pass);background:var(--pass-bg)}
 .gsides{display:grid;grid-template-columns:1fr 1fr;font-size:12px;color:var(--muted);font-weight:600}
 .gsides span:last-child{text-align:right}
+/* daily improvement 20 Dec: side labels sit above the side boxes, where the surveyor starts measuring them */
+.gsides.top{margin-bottom:-2px}
 html{touch-action:manipulation}button,label,input,select,textarea,a{touch-action:manipulation}
 .stp{display:grid;grid-template-columns:minmax(30px,auto) 1fr minmax(30px,auto);align-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);min-height:46px;min-width:0}
 .stp button{border:0;background:none;font:inherit;font-size:21px;line-height:1;cursor:pointer;color:var(--fg);height:44px;padding:0;min-width:0}
@@ -561,6 +594,8 @@ html{touch-action:manipulation}button,label,input,select,textarea,a{touch-action
 .schrow.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .schf input{font-size:16px;min-height:46px}
 .schf .chips button{min-height:36px}
+/* daily improvement 23 Dec: Door Schedule quick picks as big as the leaf-size picks on phones (were 36px), for gloved taps */
+@media (max-width:640px){.schf .chips button{min-height:44px;min-width:44px}}
 .ro #sv-body [data-schc],.ro #sv-body [data-sch]{pointer-events:none}
 /* daily improvement 29 Nov: bigger remove button on the door photo tiles, so a gloved tap removes the photo instead of opening the camera */
 .imgtile .rm{min-width:40px;min-height:40px;font-size:16px;display:grid;place-items:center;padding:6px}
@@ -577,6 +612,8 @@ html{touch-action:manipulation}button,label,input,select,textarea,a{touch-action
 .stp button.v{font-size:14.5px;letter-spacing:-.02em}
 /* daily improvement 2 Dec: on phones the register's door detail is scrolled into view below the sticky header; bigger floor-plan remove targets for gloved taps */
 aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
+/* daily improvement 16 Dec: sections and components jumped to (Next Component, Review "Fix" links) stop below the sticky top bar instead of under it */
+.edsec,[id^="comp-"],#card-site{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 104px)}
 .plans .plan button{min-width:32px;min-height:32px;font-size:14px;display:grid;place-items:center}
 [data-planrm]{min-height:40px;padding:4px 6px}
 /* each job (building) kept separate in the register */
@@ -597,6 +634,10 @@ aside.detail{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
 .comp .fphoto .ic{width:20px;height:20px;flex:none;display:inline-flex}.comp .fphoto .ic svg{width:100%;height:100%}
 .comp .fphoto small{font-weight:400;color:var(--muted)}
 .sheet tr.grp td{background:var(--sunk);font-weight:700;font-family:var(--f-display);font-size:14.5px;color:var(--fg);cursor:default;position:sticky;left:0}
+/* daily improvement 22 Dec: pop-up messages use the phone's full width (they were squeezed into half the screen, so long ones stood tall over the page);
+   door names in the door list show up to two lines, so the location isn't cut off */
+.toast{width:max-content}
+.drow .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
 
 /* fire door updates register (legislation, standards, BM TRADA, manufacturers) */
 nav.tabs a .ubadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--fail);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
@@ -724,7 +765,7 @@ nav.tabs a .ubadge{display:inline-grid;place-items:center;min-width:18px;height:
             <div class="fld"><span>Next inspection</span><select id="f-freq" class="opts-src" tabindex="-1" aria-hidden="true"><option value="3">3 months (communal doors)</option><option value="6">6 months</option><option value="12" selected>12 months (flat entrance doors)</option></select><div class="opts" data-for="f-freq" role="group" aria-label="Next inspection"></div></div>
           </div></details>
           <div class="grid2"><div class="fld">Surveyor<input type="text" id="f-surveyor" placeholder="Your name"><div class="chips" id="chips-surveyor"></div></div><label class="f">Inspection date<input type="date" id="f-date"></label></div>
-          <label class="f" for="f-remedial">Additional notes <span class="muted" style="font-weight:400">(optional)</span></label>
+          <label class="f" for="f-remedial"><span>Additional notes <span class="muted" style="font-weight:400">(optional)</span></span></label>
           <div class="withmic"><textarea id="f-remedial" placeholder="Anything else for Dave, e.g. will probably need to replace the door and frame"></textarea><button type="button" class="mic" data-mic="#f-remedial" aria-label="Dictate notes" hidden></button></div>
         </section>
       </div>
@@ -743,6 +784,7 @@ nav.tabs a .ubadge{display:inline-grid;place-items:center;min-width:18px;height:
     </div>
     <div class="chips jobbar" id="jobbar" aria-label="Jobs"></div>
     <div class="stats" id="stats"></div>
+    <div id="pace" aria-live="polite"></div>
     <div class="filters">
       <input type="text" id="q" placeholder="Search site, ref, location, surveyor">
       <select id="fil-outcome"><option value="">All outcomes</option><option value="pass">Compliant</option><option value="fail">Non-compliant</option></select>
@@ -1118,9 +1160,9 @@ $("#btn-adddoor").onclick=()=>openAdd(null);
 $("#door-q").addEventListener("input",renderDoorList);
 
 /* ---------- bottom-sheet pickers ---------- */
-function openSheet(title,html,foot){$("#sh-title").textContent=title;$("#sh-body").innerHTML=html;const f=$("#sh-foot");f.innerHTML="";
+function openSheet(title,html,foot){$("#sh-title").textContent=title;$("#sh-body").innerHTML=html;$("#sh-body").scrollTop=0;const f=$("#sh-foot");f.innerHTML="";
   (foot||[]).forEach(([lab,fn,cls])=>{const b=document.createElement("button");b.type="button";b.className="btn lg "+(cls||"go");b.style.flex="1";b.textContent=lab;b.onclick=()=>{if(fn()!==false)closeSheet()};f.appendChild(b)});
-  $("#bsheet").hidden=false;}
+  $("#bsheet").hidden=false;$("#sh-body").scrollTop=0;}
 function closeSheet(){$("#bsheet").hidden=true;try{UPD.open=false}catch{}}
 $("#sh-x").onclick=closeSheet;
 $("#bsheet").addEventListener("click",e=>{if(e.target.id==="bsheet")closeSheet()});
@@ -1130,8 +1172,21 @@ function openPick(title,groups,value,onPick){
   openSheet(title,groups.map(([g,opts])=>`${g?`<div class="sh-grp">${esc(g)}</div>`:""}${opts.map(([v,t])=>`<button type="button" class="opt ${v===value?"on":""}" data-pv="${esc(v)}"><span class="rd"></span>${esc(t)}</button>`).join("")}`).join(""));
   $("#sh-body").querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{closeSheet();onPick(b.dataset.pv)});
   const on=$("#sh-body .opt.on");if(on)on.scrollIntoView({block:"center"});}
-function openMulti(title,opts,values,onDone){let sel=[...(values||[])];
-  const draw=()=>{$("#sh-body").innerHTML=opts.map(o=>`<button type="button" class="opt ${sel.includes(o)?"on":""}" data-mv="${esc(o)}"><span class="sq">${sel.includes(o)?"✓":""}</span>${esc(o)}</button>`).join("");
+// daily improvement 26 Dec: the first time a fault's remedial list opens, tick the remedy that obviously matches each defect picked (the surveyor can untick it)
+const REM_FOR={"Wall damaged around the frame":"Make good the wall","Unsealed holes or penetrations":"Seal penetrations with fire-rated product",
+ "Gap between frame and wall":"Fill with intumescent sealant","Expanding foam used":"Remove foam and reseal","Blue expanding foam used":"Remove foam and reseal","Seal missing or incomplete":"Fit tested linear gap seal",
+ "Door stop missing or loose":"Replace the door stop","Frame loose in opening":"Refix frame to wall","Holes from removed fittings":"Fill holes with approved filler","Edge/lipping damage":"Re-lipping door edge",
+ "Insufficient hinges (less than 3)":"Add additional hinge","Hinge screws loose or not observed":"Tighten hinge screws","Screw holes damaged":"Plug and re-drill screw holes","Intumescent pads not observed at inspection":"Fit intumescent pads",
+ "Intumescent protection not observed at inspection":"Fit intumescent protection","Spindle worn":"Replace spindle","Through-holes from fixings":"Fill holes with approved filler","Handle(s) loose":"Tighten handle fixings",
+ "Intumescent seals not observed at inspection":"Fit intumescent seals","Intumescent seals falling from groove":"Refix existing seal","Smoke seal missing":"Fit smoke seals","Smoke seal torn":"Replace smoke seals","Brush or fin flattened":"Replace smoke seals",
+ "Closing too fast/slow":"Adjust closer speed/force","Fixings loose":"Tighten closer fixings","No closer fitted":"Fit a closer","Door wedged open":"Remove the wedge","Closer/arm damaged":"Replace closer arm",
+ "No fire door sign observed at inspection":"Fit Fire Door Keep Shut signs","Sign on one side only (should be both)":"Add additional sign","Sign positioned incorrectly":"Reposition sign","Fire door sign damaged/illegible":"Replace fire door sign",
+ "Beads loose or missing":"Refix the beads","Glazing seals missing":"Fit glazing seals","Not linked to fire alarm":"Link to the fire alarm","Grille blocked":"Clear the grille","Grille damaged":"Replace the grille",
+ "Seal not dropping":"Adjust the drop seal","Seal damaged":"Replace the drop seal","Seal missing":"Replace the drop seal","No intumescent liner":"Seal and plate over the opening"};
+function remSuggest(c,defs){const out=[];(defs||[]).forEach(d=>{let r=REM_FOR[d];if(!r&&d==="Edge and lipping damage")r="Repair edge and lipping";
+  if(r&&c.rems.includes(r)&&!out.includes(r))out.push(r)});return out}
+function openMulti(title,opts,values,onDone,hint){let sel=[...(values||[])];
+  const draw=()=>{$("#sh-body").innerHTML=(hint?`<p style="margin:10px 0 4px;font-size:13.5px;color:var(--muted)">${esc(hint)}</p>`:"")+opts.map(o=>`<button type="button" class="opt ${sel.includes(o)?"on":""}" data-mv="${esc(o)}"><span class="sq">${sel.includes(o)?"✓":""}</span>${esc(o)}</button>`).join("");
     $("#sh-body").querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const v=b.dataset.mv;sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];draw()})};
   openSheet(title,"",[["Done",()=>{onDone(sel)}]]);draw();}
 
@@ -1158,7 +1213,7 @@ function edSecs(ed){return[
   {k:"type",label:"Configuration",ic:"gear",sheet:1,done:()=>!!ed.get("type"),val:()=>cfgName(ed.get("type"))},
   {k:"handing",label:"Handing",ic:"swap",sheet:1,done:()=>!!ed.get("handing"),val:()=>handName(ed.get("handing"))},
   {k:"dims",label:"Dimensions",ic:"ruler",done:()=>!!ed.get("height")&&!!ed.get("width")&&!!ed.get("thick")&&(!twoLeaf(ed.get("type"))||(!!ed.get("height2")&&!!ed.get("width2")&&!!ed.get("thick2")))&&!dimErr(ed.get),val:()=>dimText(ed.get)},
-  {k:"materials",label:"Materials",ic:"layers",done:()=>!!(ed.get("material")&&ed.get("frame")&&ed.get("wall")),val:()=>[ed.get("material"),ed.get("frame"),ed.get("wall")].map(x=>x||"–").join(", ")},
+  {k:"materials",label:"Materials",ic:"layers",done:()=>!!(ed.get("material")&&ed.get("frame")&&ed.get("wall")),val:()=>`${ed.get("material")||"–"} leaf, ${ed.get("frame")||"–"} frame, ${ed.get("wall")||"–"} wall`},
   {k:"features",label:"Special Features",ic:"star",done:()=>ed.featDone(),val:()=>featureText(ed.feat(),true)},
   {k:"evidence",label:"Evidence",ic:"doc",done:()=>ed.evDone(),val:()=>evText(ed.ev(),ed.get("evother"))},
   {k:"sched",label:"Door Schedule",ic:"ruler",done:()=>ed.schedDone(),val:()=>schedText(ed.sched())},
@@ -1198,19 +1253,24 @@ function secBody(s,ed,done){const g=ed.get,closeBtn=ed.mode==="survey"&&done&&ed
       :`<div class="plans">${plans.map((p,i)=>{const src=photoSrc(p)||"",img=/^image\//.test(p.type||"image/")&&src;return `<button type="button" class="plan ${pl?.idx===i?"on":""}" data-plan="${i}" aria-label="Place on ${esc(p.name||"plan")}">${img?`<img alt="" src="${esc(src)}">`:`<span>${esc((p.name||"Plan").slice(0,22))}</span>`}${pl?.idx===i&&pl.x!=null?`<i class="pinmini" style="left:${+pl.x}%;top:${+pl.y}%"></i>`:""}</button>`}).join("")}</div>
       ${pl?`<div class="muted" style="font-size:13px">Placed on ${esc(plans[pl.idx]?.name||"plan")} · <button type="button" class="linkbtn" data-planrm>Remove</button></div>`:`<div class="muted" style="font-size:13px">Tap a plan, then tap where the door is.</div>`}`}`}
   return ""}
+/* daily improvement 29 Dec: in the survey, Special Features / Evidence / Door Schedule stay open while they're being filled in (the first tick used to fold them away); "Done" or the next section closes them */
+function hold(ed,k){if(ed.mode==="survey")ed.open=k}
+function redrawAt(ed,k){const q=`#sv-body [data-sec="${k}"]`;if(ed.mode==="survey")keepPlace(document.querySelector(q),q,()=>ed.changed());else ed.changed()}
 function wireEditor(host,ed,S){
   host.querySelectorAll("[data-eds]").forEach(b=>b.onclick=()=>openSec(ed,Number(b.dataset.eds)));
   host.querySelectorAll("[data-collapse]").forEach(b=>b.onclick=()=>{ed.open=null;ed.changed()});
   host.querySelectorAll("[data-dim]").forEach(inp=>{inp.oninput=()=>{const k=inp.dataset.dim;ed.set(k,inp.value);const e=dimOne(k,inp.value);inp.classList.toggle("bad",!!e);const s=host.querySelector(`[data-derr="${k}"]`);if(s)s.textContent=e;ed.save()};inp.onchange=()=>laterChanged(ed)});
   host.querySelectorAll("[data-dimcopy]").forEach(b=>b.onclick=()=>{["height","width","thick"].forEach(k=>ed.set(k+"2",ed.get(k)));ed.changed()});
-  host.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.sz.split(":");ed.set(k,String(ed.get(k))===v?"":v);ed.changed()});
+  host.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.sz.split(":"),ds=S.find(x=>x.k==="dims"),was=!!ds&&ds.done();ed.set(k,String(ed.get(k))===v?"":v);
+    // Adding a door: the size chip that completes the sizes moves on by itself (as the pick lists do), saving a tap on Next.
+    if(ed.mode==="add"&&ds&&!was&&ds.done()&&S[ed.cur]===ds&&!typing())advance(ed);else ed.changed()});
   host.querySelectorAll("[data-mat]").forEach(b=>b.onclick=()=>pickMaterial(ed,b.dataset.mat));
-  host.querySelectorAll("[data-feat]").forEach(cb=>cb.onchange=()=>{const f={...ed.feat()};if(cb.checked)f[cb.dataset.feat]=f[cb.dataset.feat]||[];else delete f[cb.dataset.feat];ed.setFeat(f);ed.setFeatDone(true);ed.changed()});
-  host.querySelectorAll("[data-ev]").forEach(cb=>cb.onchange=()=>{const v=cb.dataset.ev;let a=[...ed.ev()];a=cb.checked?[...a.filter(x=>x!==v),v]:a.filter(x=>x!==v);ed.setEv(EVIDENCE.filter(x=>a.includes(x)));ed.setEvDone(true);ed.changed()});
+  host.querySelectorAll("[data-feat]").forEach(cb=>cb.onchange=()=>{const f={...ed.feat()};if(cb.checked)f[cb.dataset.feat]=f[cb.dataset.feat]||[];else delete f[cb.dataset.feat];ed.setFeat(f);ed.setFeatDone(true);hold(ed,"features");redrawAt(ed,"features")});
+  host.querySelectorAll("[data-ev]").forEach(cb=>cb.onchange=()=>{const v=cb.dataset.ev;let a=[...ed.ev()];a=cb.checked?[...a.filter(x=>x!==v),v]:a.filter(x=>x!==v);ed.setEv(EVIDENCE.filter(x=>a.includes(x)));ed.setEvDone(true);hold(ed,"evidence");redrawAt(ed,"evidence")});
   host.querySelectorAll("[data-evother]").forEach(inp=>{inp.oninput=()=>{ed.set("evother",inp.value);ed.save()};inp.onchange=()=>laterChanged(ed)});
   host.querySelectorAll("[data-evall]").forEach(cb=>cb.onchange=()=>siteEvSave(ed,cb.checked));
-  host.querySelectorAll("[data-sch]").forEach(inp=>{inp.oninput=()=>{ed.setSched({...ed.sched(),[inp.dataset.sch]:inp.value.trim()});ed.setSchedDone(true);ed.save()};inp.onchange=()=>laterChanged(ed)});
-  host.querySelectorAll("[data-schc]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.schc.split("|");const sc={...ed.sched()};sc[k]=String(sc[k]??"")===v?"":v;ed.setSched(sc);ed.setSchedDone(true);ed.changed()});
+  host.querySelectorAll("[data-sch]").forEach(inp=>{inp.oninput=()=>{ed.setSched({...ed.sched(),[inp.dataset.sch]:inp.value.trim()});ed.setSchedDone(true);hold(ed,"sched");ed.save()};inp.onchange=()=>laterChanged(ed,"sched")});
+  host.querySelectorAll("[data-schc]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.schc.split("|");const sc={...ed.sched()};sc[k]=String(sc[k]??"")===v?"":v;ed.setSched(sc);ed.setSchedDone(true);hold(ed,"sched");redrawAt(ed,"sched")});
   host.querySelectorAll("[data-iron]").forEach(cb=>cb.onchange=()=>{const v=cb.dataset.iron,sc={...ed.sched()};let a=(sc.iron||[]).filter(x=>x!==v);if(cb.checked)a.push(v);sc.iron=IRONMONGERY.filter(x=>a.includes(x));ed.setSched(sc);ed.setSchedDone(true);ed.changed()});
   host.querySelectorAll("[data-evphoto]").forEach(inp=>inp.onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)ed.addPhoto(f,inp.dataset.evphoto||"evidence")});
   host.querySelectorAll("[data-img]").forEach(inp=>inp.onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)ed.addPhoto(f,inp.dataset.img)});
@@ -1226,8 +1286,10 @@ function openSec(ed,i){if(ed.ro())return;const S=edSecs(ed),s=S[i];if(!s)return;
   ed.changed();setTimeout(()=>{const n=document.querySelector(`#${ed.mode==="add"?"ad-body":"sv-body"} [data-sec="${s.k}"]`);if(n)n.scrollIntoView({behavior:"smooth",block:"start"})},60);}
 // After typing in a box, wait until the surveyor has finished with the boxes before redrawing.
 // Redrawing straight away (as the next box was tapped) threw that tap away, so a second tap was needed.
-function laterChanged(ed){setTimeout(()=>{if(typing()){document.activeElement.addEventListener("blur",()=>laterChanged(ed),{once:true});return}ed.changed()},150)}
-function picked(ed,i){if(ed.mode==="add"&&i===ed.cur)advance(ed);else ed.changed()}
+function laterChanged(ed,k){setTimeout(()=>{if(typing()){document.activeElement.addEventListener("blur",()=>laterChanged(ed,k),{once:true});return}if(k)redrawAt(ed,k);else ed.changed()},150)}
+/* daily improvement 21 Dec: in the survey, picking Fire Rating / Configuration / Handing opens the next one still empty (as materials do) */
+function picked(ed,i){if(ed.mode==="add"&&i===ed.cur){advance(ed);return}ed.changed();
+  if(ed.mode!=="add"){const S=edSecs(ed),j=S.findIndex((s,n)=>n!==i&&s.sheet&&s.k!=="door"&&!s.done());if(j>=0)setTimeout(()=>openSec(ed,j),180)}}
 function advance(ed){const S=edSecs(ed);const cs=S[ed.cur];
   if(cs?.k==="features")ed.setFeatDone(true);if(cs?.k==="evidence")ed.setEvDone(true);if(cs?.k==="sched"&&Object.values(ed.sched()).some(v=>v&&v!=="N/A"&&(!Array.isArray(v)||v.length)))ed.setSchedDone(true);
   do{ed.cur++}while(ed.cur<S.length-1&&S[ed.cur].done()&&!S[ed.cur].always);
@@ -1237,7 +1299,7 @@ function advance(ed){const S=edSecs(ed);const cs=S[ed.cur];
   else setTimeout(()=>{const n=document.querySelector(`#ad-body [data-sec="${s.k}"]`);if(n)n.scrollIntoView({behavior:"smooth",block:"start"})},60);}
 function pickMaterial(ed,k){if(ed.ro())return;const L={material:["Leaf Material",LEAFMATS],frame:["Frame Material",FRAMEMATS],wall:["Wall Structure Type",WALLS]}[k];
   openPick(L[0],[[null,L[1].map(x=>[x,x])]],ed.get(k),v=>{ed.set(k,v);const next=["material","frame","wall"].find(x=>!ed.get(x));
-    if(ed.mode==="add"&&next){ed.changed();setTimeout(()=>pickMaterial(ed,next),180);return}
+    if(next){ed.changed();setTimeout(()=>pickMaterial(ed,next),180);return}
     if(ed.mode==="add"&&ed.cur===edSecs(ed).findIndex(s=>s.k==="materials"))advance(ed);else ed.changed();});}
 function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.name||$("#f-site").value),sugg=suggestRef(site,ed.mode==="add"?ed.d.siteId:state.site?.id,ed.mode==="add"?ed.d.id:state.doorId);
   const grps=[...new Set(allDoors().filter(d=>sameSite(d,site)).map(d=>d.group).filter(Boolean))].slice(0,6);
@@ -1245,7 +1307,7 @@ function openDoorSheet(ed,i){const site=ed.mode==="add"?ed.d.site:(state.site?.n
     ${!ed.get("ref")&&sugg?`<span class="muted" style="font-size:12.5px;margin-top:-4px">Suggested next ID. Change it if the door has its own number.</span>`:""}
     <label class="f">Location<input type="text" id="sh-loc" value="${esc(ed.get("loc"))}" placeholder="e.g. Top floor, east wing"></label>
     <div class="chips"><span class="lbl">Floor</span>${FLOORS.map(f=>chip("data-sfl",f,f,false)).join("")}</div><div class="chips"><span class="lbl">Area</span>${AREAS.map(a=>chip("data-sar",a,a,false)).join("")}</div>
-    <label class="f">Group <span class="muted" style="font-weight:400">(optional)</span><input type="text" id="sh-grp" value="${esc(ed.get("group"))}" placeholder="e.g. Corridor doors"></label>
+    <label class="f"><span>Group <span class="muted" style="font-weight:400">(optional)</span></span><input type="text" id="sh-grp" value="${esc(ed.get("group"))}" placeholder="e.g. Corridor doors"></label>
     ${grps.length?`<div class="chips">${grps.map(g=>chip("data-sgr",g,g,false)).join("")}</div>`:""}`,
     [["Done",()=>{const ref=$("#sh-ref").value.trim();if(!ref){toast("Enter the door ID");$("#sh-ref").focus();return false}
       const dup=allDoors().find(x=>x.id!==(ed.mode==="add"?ed.d.id:state.doorId)&&sameSite(x,site)&&String(x.ref).trim().toLowerCase()===ref.toLowerCase());
@@ -1312,7 +1374,7 @@ function renderAdd0(){if(!E){ui.screen="home";lsSet("fds-ui",ui);renderScreen();
   renderEditor($("#ad-body"),E);
   const S=edSecs(E),cur=S[E.cur],imgI=S.findIndex(s=>s.k==="images");
   $("#ad-skip").hidden=E.cur<0||E.cur>=S.length-1;$("#ad-nav").classList.toggle("one",$("#ad-skip").hidden);
-  $("#ad-skip").textContent=cur&&cur.done()?"Next":"Skip";
+  $("#ad-skip").textContent=cur&&cur.done()?"Next":cur?.k==="features"?"None fitted":cur?.k==="evidence"?"None held":"Skip";/* daily improvement 23 Dec: on Special Features and Evidence this button records "None", so it says so instead of "Skip" */
   $("#ad-add").textContent=E.edit?"Save Door":"Add Door";$("#ad-add").disabled=!d.ref||(!E.edit&&E.cur<imgI);}
 $("#ad-skip").onclick=()=>{if(!E)return;const S=edSecs(E),cur=S[E.cur];if(cur&&!cur.done()&&!["features","evidence"].includes(cur.k))E.skipped[cur.k]=true;advance(E);};
 let adBackArm=0;
@@ -1378,13 +1440,14 @@ function renderSurvey0(){const step=ui.step||1,done=stepDone(),scr=$("#scr-surve
   $("#sv-ai").hidden=step!==1;$("#sv-dphotos").hidden=step!==3;$("#sv-out").hidden=step!==4||!!state.ro&&false;
   if(step===4){renderOutSummary();renderDetailChips();}
   $("#sv-prev").textContent=step===1?"← Door":"← Back";
-  const nx=$("#sv-next");nx.textContent=step<4?"Next →":state.ro?"✕ Close":editingId?"Save changes":"Submit survey";nx.className="btn lg "+(step===4&&state.ro?"dark":"go");nx.removeAttribute("aria-label");subLabel();}
+  const nx=$("#sv-next");nx.textContent=step<4?(reviewJump()?"Review →":"Next →"):state.ro?"✕ Close":editingId?"Save changes":"Submit survey";nx.className="btn lg "+(step===4&&state.ro?"dark":"go");nx.removeAttribute("aria-label");subLabel();}
 /* daily improvement 8 Dec: on Review the Submit button says how many things are left to fix, and keeps count as the surveyor fills the last boxes */
 function subLabel(){const nx=$("#sv-next");if(!nx||(ui.step||1)!==4||state.ro)return;let n=0;try{n=precheck().B.length}catch{}
   const base=editingId?"Save changes":"Submit survey";nx.textContent=n?`${editingId?"Save":"Submit"} · ${n} to fix`:base;nx.setAttribute("aria-label",n?`${base}: ${n} thing${n>1?"s":""} to fix first`:base);}
 ["input","change"].forEach(ev=>$("#sv-out").addEventListener(ev,()=>subLabel()));$("#sv-out").addEventListener("click",()=>setTimeout(subLabel,0));
 $("#sv-prev").onclick=()=>{if((ui.step||1)>1)setStep(ui.step-1);else if(state.ro)closeRO();else setUi({screen:"door"})};
-$("#sv-next").onclick=()=>{if((ui.step||1)<4)setStep((ui.step||1)+1);else if(state.ro)closeRO();else submitSurvey()};
+function reviewJump(){const s=ui.step||1;if(s>=3||state.ro)return 0;try{const d=stepDone();for(let i=s+1;i<=3;i++)if(!d[i])return 0;return 4}catch{return 0}}
+$("#sv-next").onclick=()=>{if((ui.step||1)<4)setStep(reviewJump()||(ui.step||1)+1);else if(state.ro)closeRO();else submitSurvey()};
 $("#sv-back").onclick=()=>{if(state.ro)closeRO();else setUi({screen:"door"})};
 let stopArm=0;
 $("#sv-stop").onclick=()=>{if(Date.now()-stopArm>3500){stopArm=Date.now();toast("Tap the red button again to abandon this survey");return}
@@ -1429,11 +1492,12 @@ function gapGuideDouble(cur){const XY={head:[[97,38],[150,38],[203,38]],left:[[4
    <div class="gg-hint" style="text-align:center">Close and latch both doors before measuring.</div></div>`}
 /* daily improvement 10 Dec: on single doors the next empty gap box is outlined, so the surveyor can see where to tap next (double doors already have the picture guide) */
 function renderGapsStep(body){const rating=$("#f-rating").value,dbl=isDouble(),cur=dbl?gNext():null,sNext=dbl?null:["head","left","right","threshold"].flatMap(p=>[0,1,2].map(i=>[p,i])).find(([p,i])=>gv(p,i)==null)||null,SB=(p,i,n)=>dbl?gTagged(p,i,n,cur):stepper(p,i,n,!!sNext&&sNext[0]===p&&sNext[1]===i),rh=$("#f-handing").value==="Right hand",thr=gapLimit("threshold",rating,gDrop()),iss=gapsFilled()?gapIssues():[];const[n,t]=gapCount();
-  body.innerHTML=`<h3 style="font-size:20px">Gap Measurements</h3><p class="muted" style="margin:0;font-size:14px">Measure gaps around the door in millimetres. Tap a box to fill it (it starts at 3.0), then − or + in 0.5 steps. Colours are guides: you decide pass or fail.</p>
+  body.innerHTML=`<p class="muted" style="margin:0;font-size:14px">Measure gaps around the door in millimetres. Tap a box to fill it (it starts at 3.0), then − or + in 0.5 steps. Colours are guides: you decide pass or fail.</p>
    ${dbl?gapGuideDouble(cur):""}
    <div class="gapgrid"><div class="gcap">${dbl?"Top gap":"Head"}</div><div class="grow3">${[0,1,2].map(i=>SB("head",i,"Head")).join("")}</div>${gapTip("head")}
+     <div class="gsides top"><span>${dbl?"Left side":rh?"Lock side":"Hinge side"}</span><span>${dbl?"Right side":rh?"Hinge side":"Lock side"}</span></div>
      <div class="gmid"><div class="gcol">${[0,1,2].map(i=>SB("left",i,dbl?"Left side":rh?"Lock side":"Hinge side")).join("")}</div><div class="gdoor ${rh?"rh":""} ${dbl?"dbl":""}" aria-hidden="true">${dbl?'<i class="meet"></i>':""}<b class="hg" style="top:10%"></b><b class="hg" style="top:46%"></b><b class="hg" style="top:82%"></b>${dbl?'<b class="hg r" style="top:10%"></b><b class="hg r" style="top:46%"></b><b class="hg r" style="top:82%"></b>':""}</div><div class="gcol">${[0,1,2].map(i=>SB("right",i,dbl?"Right side":rh?"Hinge side":"Lock side")).join("")}</div></div>
-     <div class="gsides"><span>${dbl?"Left side":rh?"Lock side":"Hinge side"}</span><span>${dbl?"Right side":rh?"Hinge side":"Lock side"}</span></div>${gapTip("left")}${gapTip("right")}
+${gapTip("left")}${gapTip("right")}
      <div class="grow3">${[0,1,2].map(i=>SB("threshold",i,"Threshold")).join("")}</div><div class="gcap">${dbl?"Bottom gap":"Threshold"}</div>${gapTip("threshold")}
      ${dbl?`<div class="gcap" style="margin-top:6px">Between the two doors</div><div class="grow3">${[0,1,2].map(i=>SB("meeting",i,"Between the doors")).join("")}</div>${gapTip("meeting")}`:""}</div>
    <div class="muted" style="font-size:13px;text-align:center">${n} of ${t} measured</div>
@@ -1448,16 +1512,16 @@ function compHtml(k){const c=COMPMAP[k],v=state.checks[k],open=state.openComp===
   return `<div class="comp ${v?"s-"+v:""} ${open?"open":""}" id="comp-${k}"><button type="button" class="hd" data-open="${k}" aria-expanded="${open}"><span class="st">${v?CHECKICO[v]:""}</span><span class="nm">${esc(c.name)}</span>${state.suggested[k]?`<span class="ai">${k==="gapsck"?"AUTO":"AI"}</span>`:""}${v?`<span class="pill ${CHECKPILL[v]}">${CHECKTXT[v]}</span>`:""}<span class="chev">${open?"⌃":"›"}</span></button>
    ${open?`<div class="bd"><div class="seg4" role="group" aria-label="${esc(c.name)} result">${["pass","fail","na","nv"].map(x=>`<button type="button" data-set="${x}" data-k="${k}" class="${v===x?"on":""}" aria-pressed="${v===x}">${CHECKTXT[x]}</button>`).join("")}</div>${updForComp(k)}
      ${sc&&sc.verdict!=="needs_test"?`<div class="ailine">AI: ${esc(({pass:"looks OK",fail:"possible fault",not_visible:"couldn't see it",na:"not fitted"})[sc.verdict]||sc.verdict)}${sc.evidence?` · ${esc(sc.evidence)}`:""}</div>`:""}
-     ${v==="fail"?`<div class="lblrow">Defects Found *<span class="n ${defs.length?"":"req"}">${defs.length} selected</span></div><button type="button" class="btn sm" data-defs="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${defs.length?`<div class="tags">${defs.map((x,i)=>`<span class="def">⚠ ${esc(x)}<button type="button" data-rmdef="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}
-       <div class="lblrow">Remedial Actions *<span class="n ${rems.length?"":"req"}">${rems.length} selected</span></div><button type="button" class="btn sm" data-rems="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} Edit selection</button>${rems.length?`<div class="tags">${rems.map((x,i)=>`<span>${esc(x)}<button type="button" data-rmrem="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}
+     ${v==="fail"?`<div class="lblrow">Defects Found *<span class="n ${defs.length?"":"req"}">${defs.length} selected</span></div><button type="button" class="btn sm" data-defs="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} ${defs.length?"Edit selection":"Choose defects"}</button>${defs.length?`<div class="tags">${defs.map((x,i)=>`<span class="def">⚠ ${esc(x)}<button type="button" data-rmdef="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}
+       <div class="lblrow">Remedial Actions *<span class="n ${rems.length?"":"req"}">${rems.length} selected</span></div><button type="button" class="btn sm" data-rems="${k}" style="align-self:flex-start">${ic("pen").replace('aria-hidden="true"','aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"')} ${rems.length?"Edit selection":"Choose remedial actions"}</button>${rems.length?`<div class="tags">${rems.map((x,i)=>`<span>${esc(x)}<button type="button" data-rmrem="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div>`:""}
        ${(()=>{const fp=state.photos.filter(p=>p.shot==="fault-"+k);return `<div class="lblrow">Photos of this fault<span class="n">${fp.length}</span></div><div class="fboxes">${fp.map(p=>`<div class="fbox has"><img alt="${esc(c.name)} fault photo" src="${esc(photoSrc(p))}">${state.ro?"":`<button type="button" class="rm" data-rmfp="${esc(p.id||"")}" data-k="${k}" aria-label="Remove this photo">✕</button>`}</div>`).join("")}${state.ro?"":`<label class="fbox add">${ic("cam")}<span>${fp.length?"Add another":"Add photo"}</span><input type="file" accept="image/*" capture="environment" data-fpin="${k}" aria-label="Take a photo of the ${esc(c.name.toLowerCase())} fault"></label>`}</div>`})()}`:""}
-     <label class="f" style="font-weight:600">Notes <span class="muted" style="font-weight:400">(optional)</span><textarea data-cnote="${k}" placeholder="Add any additional notes" style="min-height:56px">${esc(state.notes[k]||"")}</textarea></label>
+     <label class="f" style="font-weight:600"><span>Notes <span class="muted" style="font-weight:400">(optional)</span></span><textarea data-cnote="${k}" placeholder="Add any additional notes" style="min-height:56px">${esc(state.notes[k]||"")}</textarea></label>
      <button type="button" class="btn lg nextc" data-next="${k}">Next Component</button></div>`:""}</div>`}
 function renderComps(body){const comps=myComps(),std=comps.filter(k=>COMPONENTS.some(c=>c[0]===k)),fe=comps.filter(k=>!std.includes(k));
   const cnt={pass:0,fail:0,na:0,nv:0};comps.forEach(k=>{const v=state.checks[k];if(v)cnt[v]++});const done=comps.filter(k=>state.checks[k]).length,left=comps.length-done;
   body.innerHTML=`<div class="iprog"><div class="top">${ic("check")}<div><b>Inspection Progress</b><span>${done} of ${comps.length} components inspected</span></div></div><div class="bar"><i style="width:${comps.length?Math.round(done/comps.length*100):0}%"></i></div>
      <div class="cnt"><span class="o">${cnt.pass} OK</span><span class="f">${cnt.fail} Fault${cnt.fail===1?"":"s"}</span><span>${cnt.na} N/A</span><span class="v">${cnt.nv} Not Visible</span></div>
-     ${left&&!state.ro?`<button type="button" class="btn sm" id="btn-restok" style="align-self:flex-start">Mark the other ${left} OK</button>`:""}</div>
+     ${left&&!state.ro?`<button type="button" class="btn sm" id="btn-restok" style="align-self:flex-start">${done?`Mark the other ${left} OK`:`Mark all ${left} OK`}</button>`:""}</div>
    <div class="sechd">Standard Components</div>${std.map(compHtml).join("")}
    ${fe.length?`<div class="sechd">Special Features</div>${fe.map(compHtml).join("")}`:""}
    <section class="card"><label class="f" style="font-size:15px">General Notes<textarea id="sv-gen" placeholder="Any additional observations about the components…">${esc(state.genNotes||"")}</textarea></label></section>
@@ -1467,7 +1531,7 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
   if(t.matches(".stp button")){if(state.ro)return;const s=t.closest(".stp"),p=s.dataset.pos,i=Number(s.dataset.i),d=Number(t.dataset.d),cur=gv(p,i);
     let nv=cur==null?gStart(p,i):Math.max(0,Math.min(30,cur+0.5*d));if(cur!=null&&d===0)return;const wasFull=gapsFilled();
     const a=[...(state.g12[p]||[null,null,null])];a[i]=nv;state.g12={...state.g12,[p]:a};syncGaps();saveDraft();keepPlace(s,`.stp[data-pos="${p}"][data-i="${i}"]`,renderSurvey);
-    if(!wasFull&&gapsFilled())toast(`All ${gapCount()[1]} gaps measured. Adjust any with − / +, then tap Next →`);return}
+    if(!wasFull&&gapsFilled())toast(`All ${gapCount()[1]} gaps measured. Adjust any with − / +, then tap ${reviewJump()?"Review →":"Next →"}`);return}
   if(t.dataset.open){const k=t.dataset.open;state.openComp=state.openComp===k?null:k;renderSurvey();return}
   if(t.dataset.set){if(state.ro)return;const k=t.dataset.k,v=t.dataset.set;
     // daily improvement 9 Dec: smoke seals can't be N/A on a smoke-rated door, so say so now instead of blocking at Review
@@ -1478,7 +1542,7 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
     else{refresh();if(!(state.defs[k]||[]).length)setTimeout(()=>$(`[data-defs="${k}"]`)?.click(),150)}return}
   if(t.dataset.defs){const k=t.dataset.defs,c=COMPMAP[k];openMulti(`${c.name}: defects found`,[...c.defs,"Other (specify in notes)"],state.defs[k],sel=>{state.defs[k]=sel;if(k==="gapsck")state.gapTouched=true;
       if(sel.length&&!(state.rems[k]||[]).length){refresh();setTimeout(()=>$(`[data-rems="${k}"]`)?.click(),150)}else refresh()});return}
-  if(t.dataset.rems){const k=t.dataset.rems,c=COMPMAP[k],first=!(state.rems[k]||[]).length;openMulti(`${c.name}: remedial actions`,[...c.rems,"Custom action (specify in notes)"],state.rems[k],sel=>{state.rems[k]=sel;
+  if(t.dataset.rems){const k=t.dataset.rems,c=COMPMAP[k],first=!(state.rems[k]||[]).length,sug=first&&!state.ro?remSuggest(c,state.defs[k]):[];openMulti(`${c.name}: remedial actions`,[...c.rems,"Custom action (specify in notes)"],sug.length?sug:state.rems[k],sel=>{state.rems[k]=sel;
       // daily improvement 28 Nov: once a fault has its defects and remedial picked, move straight on to the next component (one less tap)
       const needNote=[...(state.defs[k]||[]),...sel].some(x=>/specify in notes/i.test(x))&&!String(state.notes[k]||"").trim();
       if(first&&sel.length&&(state.defs[k]||[]).length&&!state.ro&&state.openComp===k){
@@ -1487,7 +1551,7 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
         if(nx)setTimeout(()=>{const n=$("#comp-"+nx);if(n)n.scrollIntoView({behavior:"smooth",block:"nearest"})},50);
         else if(stepDone()[3]){toast("All components inspected. Tap Next → to review");setTimeout(()=>$("#sv-body .sumbar")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}
         return}
-      refresh()});return}
+      refresh()},sug.length?"Ticked to match the defects you picked. Tap to change, then Done.":"");return}
   if(t.dataset.fphoto){if(!state.ro)$("#f-photo").click();return}
   if(t.dataset.rmfp!=null){if(state.ro)return;const k=t.dataset.k,id=t.dataset.rmfp;const i=state.photos.findIndex(p=>p.shot==="fault-"+k&&String(p.id||"")===id);if(i>=0)state.photos.splice(i,1);saveDraft();renderSurvey();return}
   // daily improvement 10 Dec: a picked defect can be removed with its ✕, the same as a remedial action
@@ -1501,7 +1565,7 @@ $("#sv-body").addEventListener("click",e=>{const t=e.target.closest("button");if
     // daily improvement 3 Dec: say what's next (or open the fault that still needs its defects / remedial) instead of leaving the screen silent
     if(stepDone()[3]){toast("All components inspected. Tap Next → to review");setTimeout(()=>$("#sv-body .sumbar")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}
     else{const nx=nextOpen(null);if(nx){openCompAndScroll(nx);toast(`${COMPMAP[nx].name}: pick the defects and remedial action`)}}return}
-  if(t.dataset.go){const[st,tg]=t.dataset.go.split("|");setStep(Number(st));if(Number(st)===3&&COMPMAP[tg])openCompAndScroll(tg);else if(Number(st)===1&&tg){const i=secIdx(tg);if(i>=0)openSec(SED,i)}else if(Number(st)===2&&tg==="gap"){setTimeout(()=>{const g=$("#sv-body .stp.unset");if(g){g.scrollIntoView({behavior:"smooth",block:"center"});g.classList.add("flash")}},60)}else if(Number(st)===4&&tg){const n=$(tg);if(n){n.scrollIntoView({behavior:"smooth",block:"center"});if(n.matches("details"))n.open=true;else if(n.matches("input,textarea")&&!state.ro)n.focus({preventScroll:true})}}return}
+  if(t.dataset.go){const[st,tg,sub]=t.dataset.go.split("|");setStep(Number(st));if(Number(st)===3&&COMPMAP[tg]){if(sub==="photo"){state.openComp=tg;renderSurvey();setTimeout(()=>{const b=$(`#comp-${tg} .fbox.add`);if(b){b.scrollIntoView({behavior:"smooth",block:"center"});b.classList.add("flash")}else openCompAndScroll(tg)},80)}else if(sub==="note"){state.openComp=tg;renderSurvey();const n=$(`[data-cnote="${tg}"]`);if(n){n.focus({preventScroll:true});setTimeout(()=>$(`[data-cnote="${tg}"]`)?.scrollIntoView({behavior:"smooth",block:"center"}),80)}}else openCompAndScroll(tg)}else if(Number(st)===1&&tg){const i=secIdx(tg);if(i>=0)openSec(SED,i)}else if(Number(st)===2&&tg==="gap"){setTimeout(()=>{const g=$("#sv-body .stp.unset");if(g){g.scrollIntoView({behavior:"smooth",block:"center"});g.classList.add("flash")}},60)}else if(Number(st)===4&&tg){const n=$(tg);if(n){n.scrollIntoView({behavior:"smooth",block:"center"});if(n.matches("details"))n.open=true;else if(n.matches("input,textarea")&&!state.ro)n.focus({preventScroll:true})}}return}
   if(t.id==="rv-copy"){copyText(`${APP_URL}#t-${encodeURIComponent($("#f-tag").value)}`);return}
   if(t.id==="rv-print"){const d=findDoor(state.doorId);if(d)printLabel(d);return}});
 $("#sv-body").addEventListener("input",e=>{const t=e.target;if(t.dataset.cnote){state.notes[t.dataset.cnote]=t.value;saveDraft()}else if(t.id==="sv-gen"){state.genNotes=t.value;saveDraft()}});
@@ -1510,7 +1574,7 @@ $("#sv-body").addEventListener("input",e=>{const t=e.target;if(t.dataset.cnote){
 function renderReview(body){const comps=myComps(),ev=evaluate({...state,comps}),n=ev.fails.length,left=ev.total-ev.answered;
   const cnt={pass:0,fail:0,na:0,nv:0};comps.forEach(k=>{const v=state.checks[k];if(v)cnt[v]++});const qr=$("#f-tag").value.trim();
   const{B,W}=state.ro?{B:[],W:[]}:precheck();
-  const li=(x,cls,lab)=>`<li><span class="pill ${cls}">${lab}</span><button type="button" data-go="${x[1]}|${esc(x[2]||"")}">${esc(x[0])}</button></li>`;
+  const li=(x,cls,lab)=>`<li><span class="pill ${cls}">${lab}</span><button type="button" data-go="${x[1]}|${esc(x[2]||"")}${x[3]?"|"+x[3]:""}">${esc(x[0])}</button></li>`;
   body.innerHTML=`<div class="verdictbox"><div>${qr?`<div class="qr" id="rv-qr"></div><div class="actions" style="justify-content:center;margin-top:6px;gap:6px"><button type="button" class="btn sm" id="rv-copy">Copy</button><button type="button" class="btn sm" id="rv-print">Print</button></div>`:""}</div>
      <div class="vbig">${left?`<div class="ico" style="background:var(--warn)">…</div><b style="color:var(--warn)">IN PROGRESS</b><span>${left} component${left===1?"":"s"} still to inspect</span>`:`<div class="ico" style="background:${n?"var(--fail)":"var(--pass)"}">${n?"✕":"✓"}</div><b style="color:${n?"var(--fail)":"var(--pass)"}">${n?"FAULT":"PASS"}</b><span>${n} fault${n===1?"":"s"} found</span>`}</div></div>
    <section class="card"><div><b style="font-size:16.5px">${esc([$("#f-ref").value,$("#f-loc").value].filter(Boolean).join(" — "))}</b><div class="muted" style="font-size:13.5px">${esc([rDisp($("#f-rating").value),cfgName($("#f-type").value),handName($("#f-handing").value)].filter(Boolean).join(" · "))}</div></div>
@@ -1544,9 +1608,11 @@ function precheck(){const B=[],W=[],comps=myComps(),rating=$("#f-rating").value;
    if(gl)vpKeys(sc).slice(1).forEach((k,j)=>{if(!String(sc[k]??"").trim())miss.push(`panel ${j+2} size`)});
    if(miss.length)B.push([`Door Schedule not filled in: ${miss.join(", ")}`,1,"sched"]);}
   {const tw=thinWarn();if(tw)W.push([tw,1,"dims"]);}
-  if(!(state.evidence||[]).length)W.push(["No evidence recorded. BS 8214:2026 expects findings checked against the door's evidence",1,"evidence"]);
+  if(!(state.evidence||[]).length)W.push(["Evidence: none held. BS 8214:2026 expects findings checked against the door's evidence, so tap here if you find a label or certificate",1,"evidence"]);
   else if(state.evidence.includes("Other")&&!$("#f-evother").value.trim())B.push(["Say what the other evidence is",1,"evidence"]);
-  comps.filter(k=>state.checks[k]==="fail"&&!state.photos.some(p=>p.shot==="fault-"+k)).forEach(k=>W.push([`${COMPMAP[k].name}: no photo of the fault`,3,k]));
+  comps.filter(k=>state.checks[k]==="fail"&&!state.photos.some(p=>p.shot==="fault-"+k)).forEach(k=>W.push([`${COMPMAP[k].name}: no photo of the fault`,3,k,"photo"]));
+  // daily improvement 29 Dec: "Other / Custom action (specify in notes)" picked but the note is empty
+  comps.filter(k=>state.checks[k]==="fail"&&[...(state.defs[k]||[]),...(state.rems[k]||[])].some(x=>/specify in notes/i.test(x))&&!String(state.notes[k]||"").trim()).forEach(k=>W.push([`${COMPMAP[k].name}: add the detail in Notes`,3,k,"note"]));
   ALLITEMS.forEach(i=>{if(comps.includes(i.k)&&conflict(i.k))W.push([`AI saw a possible fault you marked OK: ${i.q}`,3,i.k])});
   if(state.scan?.label?.rating&&rating&&!/Unknown/.test(rating)&&state.scan.label.rating.toUpperCase()!==rating.toUpperCase())W.push([`Label reads ${state.scan.label.rating} but the door is set to ${rDisp(rating)}`,1,"rating"]);
   (state.scan?.issues||[]).filter(x=>x.severity==="high").forEach(x=>W.push([`AI flagged: ${x.text}`,1,""]));
@@ -1554,8 +1620,9 @@ function precheck(){const B=[],W=[],comps=myComps(),rating=$("#f-rating").value;
   // daily improvement 8 Dec: list the things to fix in step order (Door → Gaps → Components → Review), so the surveyor works down the list
   B.sort((a,b)=>a[1]-b[1]);W.sort((a,b)=>a[1]-b[1]);
   return{B,W}}
-function renderOutSummary(){const a=$("#f-action"),f=$("#f-freq");
-  $("#outsum-txt").innerHTML=`<b>${esc(a.options[a.selectedIndex]?.text||"")}</b> · ${esc($("#f-priority").value)} priority · re-inspect in ${esc(f.value)} months`;syncOpts();}
+/* daily improvement 18 Dec: while components are still to inspect, the auto-set outcome reads "So far:" so it doesn't look final */
+function renderOutSummary(){const a=$("#f-action"),f=$("#f-freq"),left=state.ro?0:myComps().filter(k=>!state.checks[k]).length;
+  $("#outsum-txt").innerHTML=`${left?"So far: ":""}<b>${esc(a.options[a.selectedIndex]?.text||"")}</b> · ${esc($("#f-priority").value)} priority · re-inspect in ${esc(f.value)} months`;syncOpts();}
 /* daily improvement 7 Dec: Action / Priority / Next inspection are one-tap buttons instead of drop-down wheels (the hidden selects still hold the saved values) */
 function syncOpts(){document.querySelectorAll("#card-outcome .opts").forEach(g=>{const s=$("#"+g.dataset.for);if(!s)return;
   if(!g.children.length)g.innerHTML=[...s.options].map(o=>{const m=o.text.match(/^(.*?)\s*\((.*)\)$/);return `<button type="button" data-v="${esc(o.value)}">${esc(m?m[1]:o.text)}${m?`<small>${esc(m[2])}</small>`:""}</button>`}).join("");
@@ -2167,17 +2234,57 @@ function renderJobBar(){const counts=new Map();rows.forEach(d=>{const k=String(d
   el.hidden=jobs.length<1;
   el.innerHTML=`<button type="button" data-job="" class="${jobSel?"":"on"}">All jobs<small>${rows.length}</small></button>`+jobs.map(j=>`<button type="button" data-job="${esc(j)}" class="${jobSel===j?"on":""}">${esc(j||"No site")}<small>${counts.get(j)}</small></button>`).join("");
   el.querySelectorAll("[data-job]").forEach(b=>b.onclick=()=>{jobSel=b.dataset.job;lsSet("fds-job",jobSel);selected=null;renderRegister();if(!$("#bompanel").hidden)renderBom()});}
+/* 29 Dec (user request): doors surveyed per day / week / month / year, for Dave.
+   Counts every survey in the register by its inspection date (re-checks count; a correction of a survey is not counted again).
+   Follows the job picked in the job bar. Tap a box to choose the breakdown. Read-only: nothing is saved except the chosen breakdown on this device. */
+function paceUnit(){const u=lsGet("fds-pace","day");return["day","week","month","year"].includes(u)?u:"day"}
+function paceRender(){const host=$("#pace");if(!host)return;
+  const unit=paceUnit(),list=jobRows().filter(d=>/^\d{4}-\d{2}-\d{2}/.test(String(d.date||""))&&!d.correctionOf);
+  const pad=n=>String(n).padStart(2,"0"),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
+    at=s=>new Date(s.slice(0,10)+"T12:00:00"),mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);x.setDate(x.getDate()-((x.getDay()+6)%7));return x},
+    plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+  const KEY={day:s=>s.slice(0,10),week:s=>ymd(mon(at(s))),month:s=>s.slice(0,7),year:s=>s.slice(0,4)};
+  const now=new Date(),t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12),T=ymd(t);
+  const tally=u=>{const m=new Map();for(const d of list){const k=KEY[u](d.date);let e=m.get(k);if(!e)m.set(k,e={n:0,by:new Map()});e.n++;const who=String(d.surveyor||"").trim()||"No name";e.by.set(who,(e.by.get(who)||0)+1)}return m};
+  const T4={day:tally("day"),week:tally("week"),month:tally("month"),year:tally("year")},n=(u,k)=>(T4[u].get(k)||{n:0}).n;
+  const lastMonth=new Date(t.getFullYear(),t.getMonth()-1,1,12);
+  const cur={day:T,week:ymd(mon(t)),month:T.slice(0,7),year:T.slice(0,4)},
+    prev={day:["Yesterday",ymd(plus(t,-1))],week:["Last week",ymd(plus(mon(t),-7))],month:["Last month",ymd(lastMonth).slice(0,7)],year:["Last year",String(t.getFullYear()-1)]},
+    LAB={day:"Today",week:"This week",month:"This month",year:"This year"};
+  const tiles=["day","week","month","year"].map(u=>`<button type="button" class="stat${u===unit?" on":""}" data-pu="${u}" aria-pressed="${u===unit}"><span class="eyebrow">${LAB[u]}</span><b>${n(u,cur[u])}</b><small>${prev[u][0]} ${n(u,prev[u][1])}</small></button>`).join("");
+  const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  let per=[];
+  if(unit==="day")for(let i=0;i<14;i++){const d=plus(t,-i),wd=d.getDay();per.push({k:ymd(d),l:i===0?"Today":i===1?"Yesterday":`${DN[wd]} ${d.getDate()} ${MN[d.getMonth()]}`,we:wd===0||wd===6,past:i>0})}
+  else if(unit==="week")for(let i=0;i<8;i++){const d=plus(mon(t),-7*i);per.push({k:ymd(d),l:i===0?"This week":`w/c ${d.getDate()} ${MN[d.getMonth()]}`})}
+  else if(unit==="month")for(let i=0;i<12;i++){const d=new Date(t.getFullYear(),t.getMonth()-i,1,12);per.push({k:ymd(d).slice(0,7),l:`${MN[d.getMonth()]} ${d.getFullYear()}`})}
+  else{const ys=new Set([cur.year,...T4.year.keys()]);per=[...ys].sort().reverse().map(y=>({k:y,l:y}))}
+  const max=Math.max(1,...per.map(p=>n(unit,p.k)));
+  const rowsH=per.map(p=>{const e=T4[unit].get(p.k),c=e?e.n:0,who=e?[...e.by].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([w,x])=>`${esc(w)} ${x}`).join(" · "):"";
+    return `<div class="pace-row${p.we?" we":""}${c?"":p.past&&!p.we?" zero miss":" zero"}"><span>${esc(p.l)}</span><span class="bar" aria-hidden="true"><i style="width:${Math.round(c/max*100)}%"></i></span><b>${c}</b>${who?`<small>${who}</small>`:""}</div>`}).join("");
+  const capped=rows.length>=1000?" · newest 1,000 surveys":"";
+  host.innerHTML=`<div class="pace-h"><span class="eyebrow">Doors surveyed${jobSel?` · ${esc(jobSel)}`:""}</span><small>Tap a box for the breakdown${capped}</small></div>
+    <div class="pace-tiles">${tiles}</div>
+    <div class="pace-list" aria-label="Doors surveyed by ${unit}">${rowsH}</div>`;
+  host.querySelectorAll("[data-pu]").forEach(b=>b.onclick=()=>{lsSet("fds-pace",b.dataset.pu);paceRender()});}
 function renderRegister(){
   renderJobBar();if(typeof renderDrop==="function")renderDrop();
   const f=filtered(),base=jobRows();
   const tot=base.length,fail=base.filter(d=>d.outcome==="fail").length,await_=base.filter(d=>d.status==="submitted").length,over=base.filter(d=>d.nextDue&&d.nextDue<today()).length;
-  $("#stats").innerHTML=`<div class="stat"><span class="eyebrow">Doors inspected</span><b>${tot}</b></div>
-    <div class="stat p"><span class="eyebrow">Compliant</span><b>${tot-fail}</b></div>
-    <div class="stat f"><span class="eyebrow">Non-compliant</span><b>${fail}</b></div>
-    <div class="stat w"><span class="eyebrow">Awaiting Dave's review</span><b>${await_}</b></div>
+  // daily improvement 20 Dec: tap a tile to show just those doors (sets the matching filter; tap again or "Doors inspected" to show all)
+  const fo=$("#fil-outcome").value,fr=$("#fil-review").value,fm=$("#fil-rem").value,anyF=fo||fr||fm,
+    tile=(cls,f,v,label,n)=>{const on=f==="all"?false:$("#fil-"+f).value===v;return `<button type="button" class="stat ${cls}${on?" on":""}" data-sf="${f}" data-sv="${v}" aria-pressed="${on}">
+      <span class="eyebrow">${label}</span><b>${n}</b></button>`};
+  $("#stats").innerHTML=`${tile("","all","","Doors inspected"+(anyF?" · show all":""),tot)}
+    ${tile("p","outcome","pass","Compliant",tot-fail)}
+    ${tile("f","outcome","fail","Non-compliant",fail)}
+    ${tile("w","review","submitted","Awaiting Dave's review",await_)}
     <div class="stat"><span class="eyebrow">Re-inspection overdue</span><b>${over}</b></div>
     <div class="stat w"><span class="eyebrow">Remedials open</span><b>${base.filter(d=>["open","overdue"].includes(remState(d))).length}</b></div>
-    <div class="stat f"><span class="eyebrow">Remedials overdue</span><b>${base.filter(d=>remState(d)==="overdue").length}</b></div>`;
+    ${tile("f","rem","overdue","Remedials overdue",base.filter(d=>remState(d)==="overdue").length)}`;
+  $("#stats").querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{const f=b.dataset.sf;
+    if(f==="all")["outcome","review","rem"].forEach(x=>$("#fil-"+x).value="");else{const el=$("#fil-"+f);el.value=el.value===b.dataset.sv?"":b.dataset.sv}
+    selected=null;renderRegister();if(!$("#bompanel").hidden)renderBom()});
+  paceRender();
   $("#empty").hidden=f.length>0;
   if(rows.length&&!f.length)$("#empty").textContent="No inspections match these filters.";
   // with all jobs showing, each job gets its own block of rows under a heading
@@ -3047,6 +3154,11 @@ hydrateLocal(doors.flatMap(d=>d.photos||[])).then(softRender);
     rowsLoaded=true;renderRegister();applyDoorHash();applyRegHash();scheduleExcel();if(!$("#bompanel").hidden)renderBom();softRender();
   },e=>{$("#live").className="live";$("#live").innerHTML="<i></i><span>Connection lost</span>";const n=$("#conn");n.textContent="The register stopped updating ("+(e?.message||e?.code)+"). Reload the page to reconnect.";n.className="notice err";n.hidden=false;});
 })();
+// daily improvement 15 Dec: on phones the register tools sit in a sideways-scrolling row; fade its edge while more are hidden
+(()=>{const ra=document.querySelector(".reg-head .actions");if(!ra)return;
+  const f=()=>ra.classList.toggle("more",ra.scrollWidth-ra.clientWidth-ra.scrollLeft>4);
+  ra.addEventListener("scroll",f,{passive:true});addEventListener("resize",f);
+  if(window.ResizeObserver){const ro=new ResizeObserver(f);ro.observe(ra);[...ra.children].forEach(c=>ro.observe(c))}f();})();
 </script>
 
 </body></html>
